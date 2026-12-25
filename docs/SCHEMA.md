@@ -228,4 +228,5 @@ Disimpan di `localStorage` dengan kunci `oathwyrm.characters`, ditambah cadangan
 
 - `characters` berisi paling banyak 4 karakter. Setiap karakter memiliki dunia dan ingatan petualang sendiri.
 - `skill_bars` berisi 2 baris, masing-masing 10 slot. Isinya id skill, id item, atau `null`.
+- `skills` berisi level setiap skill, misalnya `{"skill.cleave": 1}`. `path` berisi nama advanced class, atau `null`.
 - Save versi 1 (`oathwyrm.save`) dinaikkan otomatis menjadi versi 2.

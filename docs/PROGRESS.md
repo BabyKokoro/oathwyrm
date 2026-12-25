@@ -1,42 +1,43 @@
 # PROGRESS: status terakhir
 
 **Diperbarui:** 26 Desember 2026
-**Tahap:** versi coba ketiga
+**Tahap:** versi coba keempat
 
-## Selesai pada versi ini (T-004)
+## Selesai pada versi ini (T-005)
 
-- [x] Tremor tanpa senjata hilang, dan ada tes yang mengukurnya
-- [x] Postur baru: longsword rendah di satu tangan, axe dan hammer di bahu
-- [x] Dodge ke empat arah
-- [x] Semua tombol dapat diganti, dan Ctrl untuk kursor
-- [x] Wajah baru: berkedip, melirik, tersenyum, dan mulut bergerak saat bicara. Warna mata dapat dipilih
-- [x] Pegunungan, hutan, awan, dan danau yang memantulkan langit
-- [x] Musik menu, kota, dan tempat latihan, serta efek suara
+- [x] Kepala tegak saat berjalan, dan roll belakang bangun sampai berdiri
+- [x] Postur longsword mengikuti rujukan pengguna
+- [x] Klik kanan berbeda untuk setiap senjata
+- [x] Combat mode, skill terkunci di kota
+- [x] Portal di tempat latihan dan Return to town di menu
+- [x] Skill tree berbentuk pohon dengan SP, Reset, Apply, dan tab class terkunci
+- [x] Jendela karakter baru dengan model yang bisa diputar dan Battle Power
+- [x] Skill baru: Ground Slam di level 3
+- [x] Kulit berpori dan berkilau halus, mata lebih kecil, crop top untuk karakter wanita
 
 ## Menunggu pengguna
 
-- [ ] Penilaian wajah, rambut, dan postur
-- [ ] Fps versi ini di laptop
-- [ ] Keputusan di `STORY.md` bagian 8
+- [ ] Merge pull request #2 dan mengaktifkan GitHub Pages
+- [ ] Fps versi ini
 
 ## Tugas berikutnya
 
 | ID | Tugas | Syarat mulai |
 |---|---|---|
-| T-005 | Pembuka Warrior: cutscene, 3 Goblin, loot, dan menggendong Liora | Wajah dasar disetujui |
-| T-006 | Pilihan bentuk wajah saat membuat karakter | Wajah dasar disetujui |
+| T-006 | Pembuka Warrior: cutscene, 3 Goblin, loot, dan menggendong Liora | Tidak ada |
 | T-007 | Combo berbeda per senjata dengan penutup memutar | Tidak ada |
-| T-008 | Skill tree dengan SP dan tab per class, info karakter baru | Tidak ada |
-| T-009 | Mencari tim dan melamar guild | T-005 selesai |
+| T-008 | Skill Warrior lainnya: Shoulder Charge, War Cry, Iron Body, Rising Slash, Whirlwind | Tidak ada |
+| T-009 | Pilihan bentuk wajah saat membuat karakter | Tidak ada |
+| T-010 | Mencari tim dan melamar guild | T-006 selesai |
 
 ## Belum ada atau masih sementara
 
-- Combo ketiga senjata masih sama
+- Combo klik kiri ketiga senjata masih sama
 - Tutorial masih melawan boneka jerami, dan pilihan kota masih muncul
-- Hanya Cleave yang berfungsi
-- Master Warrior belum ada
+- Menahan dengan longsword belum mengurangi damage karena belum ada musuh
+- Hadric belum ada
 
 ## Belum diuji
 
 - Fps, suhu, dan rasa bermain versi ini di laptop pengguna
-- Musik dan suara oleh telinga manusia
+- Pemasangan PWA dari GitHub Pages, karena Pages belum aktif

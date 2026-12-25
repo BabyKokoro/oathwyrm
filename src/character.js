@@ -62,10 +62,16 @@ function skinMaterial(m, body) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D faceMap; uniform float eyeAt; varying vec3 vRest;')
       .replace('#include <map_fragment>', `#include <map_fragment>
         vec2 fuv = vec2(vRest.x / 0.2 + 0.5, 1.0 - (vRest.y - eyeAt + 0.118) / 0.2);
-        if (vRest.z > 0.02 && fuv.x > 0.0 && fuv.x < 1.0 && fuv.y > 0.0 && fuv.y < 1.0) diffuseColor.rgb *= mix(vec3(1.0), texture2D(faceMap, fuv).rgb, smoothstep(0.02, 0.05, vRest.z));`)
+        if (vRest.z > 0.02 && fuv.x > 0.0 && fuv.x < 1.0 && fuv.y > 0.0 && fuv.y < 1.0) diffuseColor.rgb *= mix(vec3(1.0), texture2D(faceMap, fuv).rgb, smoothstep(0.02, 0.05, vRest.z));
+        float onFace = smoothstep(0.02, 0.05, vRest.z) * step(eyeAt - 0.12, vRest.y);`)
+      .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
+        float near = smoothstep(2.6, 0.7, length(vViewPosition)) * onFace;
+        if (near > 0.0) { vec2 e = vec2(1.6 / 1024.0, 0.0); float h0 = texture2D(faceMap, fuv).g; vec3 dx = dFdx(vRest), dy = dFdy(vRest); normal = normalize(normal + near * 1.1 * mat3(viewMatrix) * vec3(h0 - texture2D(faceMap, fuv + e).g, texture2D(faceMap, fuv + e.yx).g - h0, 0.0)); }`)
       .replace('#include <opaque_fragment>', `
         vec3 sunV = normalize((viewMatrix * vec4(0.62, 0.8, 0.52, 0.0)).xyz); float nl = dot(normal, sunV), rim = 1.0 - max(dot(normal, normalize(vViewPosition)), 0.0);
         outgoingLight += diffuseColor.rgb * (vec3(0.17, 0.05, 0.03) * smoothstep(-0.35, 0.05, nl) * (1.0 - smoothstep(0.05, 0.55, nl)) + vec3(0.20, 0.17, 0.16) * rim * rim * rim);
+        vec3 hv = normalize(sunV + normalize(vViewPosition)); float sp = max(dot(normal, hv), 0.0), oil = 0.55 + 0.45 * onFace * smoothstep(0.045, 0.0, abs(vRest.x));
+        outgoingLight += vec3(1.0, 0.90, 0.78) * (0.085 * pow(sp, 22.0) + 0.05 * pow(sp, 90.0)) * oil * smoothstep(0.0, 0.3, nl) * dot(diffuse, vec3(0.4)) * 1.6;
         #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'skin';
@@ -78,7 +84,7 @@ function eyeMaterial(m) {
     Object.assign(s.uniforms, u);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec2 gaze; uniform vec3 iris;')
       .replace('#include <map_fragment>', `vec2 euv = vMapUv - gaze; vec4 et = texture2D(map, euv); float er = length(euv - 0.5) * 2.0;
-        float grey = 1.0 - smoothstep(0.03, 0.10, max(et.r, max(et.g, et.b)) - min(et.r, min(et.g, et.b))), ir = 1.0 - smoothstep(0.55, 0.585, er);
+        float grey = 1.0 - smoothstep(0.03, 0.10, max(et.r, max(et.g, et.b)) - min(et.r, min(et.g, et.b))), ir = 1.0 - smoothstep(0.51, 0.545, er);
         float light = smoothstep(0.80, 0.95, et.r) * ir; diffuseColor.rgb *= mix(et.rgb, mix(et.rgb * iris * 1.7, vec3(1.15), light), ir);`);
   };
   m.customProgramCacheKey = () => 'eye';
@@ -273,7 +279,7 @@ export class Character {
     const w = this.weapon, name = this.currentName; let want = 0;
     if (w && this.drawn && !this.reach) {
       w.localToWorld(T.set(0, WEAPONS[this.weaponKind].second, 0)); B.grip_l.getWorldPosition(A);
-      want = /^(ready|roll|talk|walk|run|stand)/.test(name) ? 0 : A.distanceTo(T) < (this.hold > 0.5 ? 0.42 : 0.3) ? 1 : 0;
+      want = /^(ready|roll|talk|walk|run|stand|guard|riposte)/.test(name) ? 0 : /^(hook|slam)/.test(name) ? 1 : A.distanceTo(T) < (this.hold > 0.5 ? 0.42 : 0.3) ? 1 : 0;
     }
     this.hold += (want - this.hold) * (1 - Math.exp(-16 * dt));
     if (this.hold > 0.02 && w) this.gripSecond(w);

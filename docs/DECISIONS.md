@@ -66,13 +66,21 @@ Keputusan lama tidak dihapus. Jika berubah, buat catatan baru dan sebutkan yang 
 | D-060 | 26 Des 2026 | Musik dan efek suara dari OpenGameArt berlisensi CC0 | File diunduh pengguna | Pengguna |
 | D-061 | 26 Des 2026 | Nanti ada Archer, Cleric, Mage, enhance, jewel, heraldry, mount, pet, dan gacha. Gacha hanya memakai mata uang dalam game | Permintaan pengguna. Batas gacha mengikuti larangan pembelian di RULES | Pengguna |
 | D-062 | 26 Des 2026 | Class boleh berpenampilan remaja. Tubuh dan pakaiannya dibuat sopan dan sesuai umur, tanpa pengaturan bentuk dada | Batas Claude untuk karakter di bawah umur | Claude |
+| D-063 | 26 Des 2026 | Gadis yang diselamatkan bernama Liora, dan master Warrior bernama Hadric | Disetujui pengguna | Pengguna |
+| D-064 | 26 Des 2026 | Tab menampilkan "Combat mode: on" atau "Combat mode: off". Di kota, skill terkunci dan serangan biasa tetap bisa | Permintaan pengguna | Pengguna |
+| D-065 | 26 Des 2026 | Klik kanan: longsword menahan lalu menusuk, axe mengait, hammer menghantam. Tetap bisa dipakai di kota | Fungsi disetujui pada 25 Desember. Izin di kota adalah tafsiran Claude | Pengguna |
+| D-066 | 26 Des 2026 | Skill tree punya satu tab per tingkat class: Warrior, Advanced, Master, Awakened. Tab baru terbuka setelah pemain benar-benar mencapai class itu | Permintaan pengguna | Pengguna |
+| D-067 | 26 Des 2026 | 1 SP di level 1, lalu 2 SP setiap naik level. Skill maksimal level 5, dan reset gratis | Pilihan Claude agar pohon skill bisa dipakai | Claude |
+| D-068 | 26 Des 2026 | Jendela memakai bingkai baja gelap dengan judul emas, mengikuti susunan rujukan pengguna tanpa menyalin gambarnya | Permintaan pengguna dan aturan aset orisinal | Pengguna |
+| D-069 | 26 Des 2026 | Tempat latihan punya portal kembali, dan menu Esc punya Return to town | Permintaan pengguna | Pengguna |
+| D-070 | 26 Des 2026 | Pakaian awal karakter wanita dewasa berupa crop top. Karakter pria tetap memakai tank top | Permintaan pengguna | Pengguna |
 
 ## Menunggu keputusan
 
 | Pertanyaan | Saran |
 |---|---|
-| Nama Liora, nilai mata uang, dan master Warrior | Lihat `STORY.md` bagian 8 |
-| Wajah gaya A, 7 rambut, dan postur baru | Menunggu penilaian pengguna |
+| Nilai tukar copper, silver, dan gold | Lihat `STORY.md` bagian 8 |
+| Wajah | Arahnya disetujui, masih terus diperhalus |
 | Tambahan fitur untuk v0.1 | Dibahas sebelum v0.1 dikunci |
 | Level maksimum akhir | Dibahas nanti |
 | Nama tahap class level 45 | Dibahas nanti |

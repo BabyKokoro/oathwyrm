@@ -26,7 +26,7 @@ Warrior adalah **warga asli Hearthmere dan rekrut baru** penjaga kota, sehingga 
 
 Mata uang: 100 copper = 1 silver, 100 silver = 1 gold **[USULAN]**.
 
-Gadis itu diusulkan bernama **Liora**, orang dewasa muda, pedagang makanan dari kota lain yang jalurnya terputus **[USULAN]**.
+Gadis itu bernama **Liora [DISETUJUI]**, orang dewasa muda, pedagang makanan dari kota lain yang jalurnya terputus.
 
 Cutscene dimainkan langsung di dalam game, bukan video, dan dapat dilewati.
 
@@ -46,7 +46,7 @@ Cutscene dimainkan langsung di dalam game, bukan video, dan dapat dilewati.
 |---|---|---|---|---|
 | Serane | Oathkeeper: main quest. Ujian class pindah ke master class | Tenang, menyimpan rahasia tentang sumpah pertama | Batu sumpah | Sudah ada |
 | Corvane | Master of the Training Ground: memimpin semua master class **[DISETUJUI]** | Keras, diam-diam peduli | Tempat latihan | Sudah ada |
-| (nama menyusul) | Master Warrior, orang yang berbeda dari Corvane **[DISETUJUI]** | Usulan menyusul | Tempat latihan | Belum dibuat |
+| Hadric **[DISETUJUI]** | Master Warrior, orang yang berbeda dari Corvane **[DISETUJUI]** | Usulan menyusul | Tempat latihan | Belum dibuat |
 | Dunmar | Blacksmith: membeli dan meningkatkan senjata serta zirah | Ramah dan berisik | Barat jalan utama | Sudah ada |
 | Wrenna | Alchemist: ramuan | Pelupa dan jenius | Timur jalan utama | Sudah ada |
 | Hobb | Innkeeper: istirahat dan ganti hari | Hangat, mudah khawatir | Penginapan | Sudah ada |
@@ -100,6 +100,6 @@ Setiap combo ditutup dengan serangan memutar **[DISETUJUI]**. Klik kanan dan tah
 
 ## 8. Masih perlu diputuskan
 
-1. Nama Liora dan nilai tukar copper, silver, gold.
-2. Nama dan watak master Warrior.
+1. Nilai tukar copper, silver, gold.
+2. Watak Hadric.
 3. Bab 2 sampai 5 beserta NPC yang masih [USULAN].

@@ -71,6 +71,11 @@ def moves(jp,grip):
         an=math.atan2(v[0],v[2]);c,s=math.cos(-an),math.sin(-an);R=np.array([[c,0,s],[0,1,0],[-s,0,c]]);W={k:R@m for k,m in W.items()};p=p@R.T
         p=p-np.outer(np.linspace(0,1,n),[0,0,sp*dur]);W,p=seam_w(W,p);p[:,[0,2]]-=p[:,[0,2]].mean(0)
         W,p=plant(W,p,jp,sp,True);W,p=seam_w(W,p)
+        # the recorded person carried his head to one side: take the lean out, keep a little of the natural sway
+        for b,keep in(('spine_03',.8),('neck_01',.35),('head',.18)):
+            u,f=W[b][:,:,1],W[b][:,:,2];tilt=np.arctan2(-u[:,0],u[:,1]);yaw=np.arctan2(f[:,0],f[:,2]);k_=tilt.mean()+(tilt-tilt.mean())*(1-keep);y_=(yaw.mean()+(yaw-yaw.mean())*(1-keep))*(b!='spine_03')
+            for i in range(len(p)):
+                c,s=math.cos(-k_[i]),math.sin(-k_[i]);Z_=np.array([[c,-s,0],[s,c,0],[0,0,1]]);c,s=math.cos(-y_[i]),math.sin(-y_[i]);W[b][i]=np.array([[c,0,s],[0,1,0],[-s,0,c]])@Z_@W[b][i]
         # start every loop when the left foot is lowest and furthest ahead, so walk and run can blend in step
         P=fk(W,p,jp);k=int(np.argmax(P['foot_l'][:-1,2]));roll=lambda x:np.concatenate([x[k:-1],x[:k+1]]);W={b:roll(m) for b,m in W.items()};p=roll(p);print(nm,'speed',round(sp,2),'dur',round(dur,2),'err',round(e,2));return W,p,sp
     walk=loco('walk','007/07_01.bvh',110,150,range(20,150,3));run=loco('run','016/16_46.bvh',74,90,range(20,60,1));
@@ -80,12 +85,14 @@ def moves(jp,grip):
     ln=lambda x,y:np.linalg.norm(jp[x]-jp[y]);n=121;tm=np.linspace(0,2*np.pi,n);hipw=abs(jp['thigh_l'][0]);sh=abs(jp['upperarm_l'][0]);hy=jp['pelvis'][1]
     def limb(H,T,a,b_,pole):
         d=T-H;c=min(np.linalg.norm(d),(a+b_)*.992);d=nz(d);pole=np.array(pole,float);pole=nz(pole-d*(pole@d));x=(a*a-b_*b_+c*c)/(2*c);return H+d*x+pole*math.sqrt(max(0,a*a-x*x)),H+d*c
-    def pose(hip=0.,chest=0.,feet=((.13,.0,.15),(-.13,.0,-.15)),drop=.012,right=None,left=None,sway=1.,arch=.075,chin=-.03):
+    def pose(hip=0.,chest=0.,feet=((.13,.0,.15),(-.13,.0,-.15)),drop=.012,right=None,left=None,sway=1.,arch=.075,chin=-.03,lean=0.,N=None):
+        n=N or 121;tm=np.linspace(0,2*np.pi,121)[:n]
         W={b:np.zeros((n,3,3)) for b in JO};p=np.zeros((n,3))
         for i,u in enumerate(tm):
             br=math.sin(2*u);sw=math.sin(u)*sway;p[i]=[.010*sw,hy-drop-.0025*br,.004*math.cos(u)*sway];F={}
             F['pelvis']=ry(hip)@rz(-.012*sw)@rx(-.02);F['spine_01']=ry(hip*.7+chest*.3)@rz(.008*sw)@rx(-arch*.35);F['spine_02']=ry(hip*.35+chest*.65)@rz(.010*sw)@rx(-arch*.8-.006*br);F['spine_03']=ry(chest)@rz(.010*sw)@rx(-arch-.014*br)
             F['neck_01']=ry(chest*.45)@rx(.05);F['head']=ry(chest*.08+.05*math.sin(u+.8)*sway)@rx(chin+.008*br)
+            for b,l_ in(('pelvis',.55),('spine_01',.8),('spine_02',.95),('spine_03',1.),('neck_01',.7),('head',.25)):F[b]=F[b]@rx(lean*l_)
             for b in JO:
                 if b in F:W[b][i]=F[b]
                 elif PAR[b]:W[b][i]=W[PAR[b]][i]
@@ -112,11 +119,35 @@ def moves(jp,grip):
     hang=lambda g,o=.075,f=.035:dict(at=(g*o,-(ln('lowerarm_l','upperarm_l')+ln('hand_l','lowerarm_l'))*.972,f),elbow=(g*.35,0,-1),turn=0.)
     fist=lambda g:dict(at=(g*.10,-.43,.13),elbow=(g*.55,-.1,-1),turn=0.)
     STAND=pose(hip=-.06,chest=.0,feet=((hipw+.045,.045,.24),(-hipw-.045,-.045,-.30)),right=hang(-1),left=hang(1));put('stand',*STAND)
-    LOW=dict(at=(-.19,-.46,.03),elbow=(-.8,.1,-.9),blade=(-.34,-.40,.85),knuckles=(.05,-.9,-.35));put('ready',*pose(hip=-.42,chest=-.34,feet=((hipw+.03,.17,.12),(-hipw-.09,-.19,-.80)),drop=.045,right=LOW,left=fist(1),arch=.10,sway=.7));RD=C['ready']
+    LOW=dict(at=(-.20,-.47,-.03),elbow=(-.8,.1,-.9),blade=(-.30,-.70,-.52),knuckles=(.05,-.45,.88));put('ready',*pose(hip=-.50,chest=-.36,feet=((hipw+.03,.20,.10),(-hipw-.10,-.22,-.85)),drop=.075,right=LOW,left=fist(1),arch=.02,lean=.10,chin=-.06,sway=.7));RD=C['ready']
     SHL=dict(at=(.02,-.20,.27),elbow=(-.75,-.8,.1),blade=(-.10,.70,-.70),knuckles=(-.2,.6,.7));put('ready_heavy',*pose(hip=.10,chest=.06,feet=((hipw+.07,.08,.35),(-hipw-.08,-.07,-.42)),drop=.022,right=SHL,left=fist(1),arch=.10,sway=.8));RH=C['ready_heavy']
     TRAIL=pose(right=dict(at=(-.20,-.44,-.17),elbow=(-.7,.1,-.9),blade=(-.34,-.22,-.91),knuckles=(-.25,-.9,.3)),left=hang(1));WLK=pose(right=LOW,left=hang(1));LR=X.local(TRAIL[0]);LW=X.local(WLK[0]);guard={b:RD['L'][b][0] for b in JO};heavy={b:RH['L'][b][0] for b in JO}
     def mul(a,b):
         a=np.atleast_2d(a);b=np.atleast_2d(b);x1,y1,z1,w1=a.T;x2,y2,z2,w2=b.T;return np.stack([w1*x2+x1*w2+y1*z2-z1*y2,w1*y2-x1*z2+y1*w2+z1*x2,w1*z2+x1*y2-y1*x2+z1*w2,w1*w2-x1*x2-y1*y2-z1*z2],1)
+    def keyed(nm,K,**k):
+        "a clip from a few poses: (time, forward travel, pose settings)"
+        A=[]
+        for tt,z,kw in K:W,p=pose(N=1,**kw);A.append((tt,z,X.local(W),p[0]))
+        m=int(round(A[-1][0]*30))+1;L={b:np.zeros((m,4)) for b in JO};p=np.zeros((m,3));rt=[]
+        for i in range(m):
+            u=i/30;q=max(a for a in range(len(A)-1) if A[a][0]<=u+1e-6);a,b_=A[q],A[q+1];f=min(1,(u-a[0])/(b_[0]-a[0]));f=f*f*(3-2*f)
+            for b in JO:
+                qa,qb=(Quaternion((z_[2][b][0][3],*z_[2][b][0][:3])) for z_ in(a,b_));s_=qa.slerp(qb,f);L[b][i]=(s_.x,s_.y,s_.z,s_.w)
+            p[i]=a[3]*(1-f)+b_[3]*f;rt.append([0,round(a[1]*(1-f)+b_[1]*f,3)])
+        for b in JO:
+            for i in range(1,m):
+                if L[b][i]@L[b][i-1]<0:L[b][i]*=-1
+        put(nm,unlocal(L),p,root=rt,**k)
+    WIDE=lambda f,b:((hipw+.05,f,.12),(-hipw-.09,-b,-.75));CLOSE=dict(hip=-.30,chest=-.22,feet=WIDE(.18,.20),drop=.05,lean=.08,arch=.03)
+    G1=dict(at=(.12,-.20,.36),elbow=(-.7,-.8,.1),blade=(.42,.88,.12),knuckles=(.2,.0,1));G2=dict(at=(-.10,-.10,.36),elbow=(.9,-.7,.1),turn=0.)
+    GUARD=dict(hip=-.38,chest=-.20,feet=WIDE(.20,.22),drop=.085,lean=.10,arch=.02,chin=-.02,right=G1,left=G2);put('guard',*pose(sway=.4,**GUARD))
+    RDY=dict(hip=-.50,chest=-.36,feet=((hipw+.03,.20,.10),(-hipw-.10,-.22,-.85)),drop=.075,right=LOW,left=fist(1),arch=.02,lean=.10,chin=-.06)
+    keyed('riposte',[(0,0,GUARD),(.12,.02,dict(hip=-.75,chest=-.70,feet=WIDE(.16,.24),drop=.11,lean=.02,right=dict(at=(-.16,-.16,-.10),elbow=(-.8,.2,-.8),blade=(.10,.06,.99),knuckles=(-1,0,.1)),left=dict(at=(.02,-.12,.42),elbow=(.6,-.8,0),turn=0.))),(.25,.62,dict(hip=.10,chest=.42,feet=WIDE(.36,.34),drop=.17,lean=.22,right=dict(at=(.10,-.03,.56),elbow=(-.4,-.9,0),blade=(-.02,.02,1.),knuckles=(-1,.1,0)),left=dict(at=(.24,-.22,-.26),elbow=(.7,-.2,-.7),turn=0.))),(.42,.66,dict(hip=.08,chest=.38,feet=WIDE(.34,.34),drop=.16,lean=.20,right=dict(at=(.10,-.05,.54),elbow=(-.4,-.9,0),blade=(-.04,-.02,1.),knuckles=(-1,.1,0)),left=dict(at=(.24,-.24,-.24),elbow=(.7,-.2,-.7),turn=0.))),(.74,.66,RDY)])
+    SHLD=dict(hip=.10,chest=.06,feet=((hipw+.07,.08,.35),(-hipw-.08,-.07,-.42)),drop=.022,right=dict(at=(.02,-.20,.27),elbow=(-.75,-.8,.1),blade=(-.10,.70,-.70),knuckles=(-.2,.6,.7)),left=fist(1),arch=.10)
+    keyed('hook',[(0,0,SHLD),(.20,.0,dict(hip=-.55,chest=-.75,feet=WIDE(.16,.22),drop=.07,lean=.0,right=dict(at=(-.10,.04,.10),elbow=(-1,.1,-.4),blade=(-.62,.70,-.34),knuckles=(.6,.5,.6)),left=dict(at=(-.26,-.12,.34),elbow=(.4,-.9,.3),turn=0.))),(.38,.30,dict(hip=.10,chest=.18,feet=WIDE(.30,.28),drop=.12,lean=.26,right=dict(at=(.12,-.16,.50),elbow=(-.6,-.8,0),blade=(-.10,.05,.99),knuckles=(.95,.2,.1)),left=dict(at=(-.20,-.26,.36),elbow=(.7,-.7,0),turn=0.))),(.62,.12,dict(hip=-.45,chest=-.62,feet=WIDE(.18,.26),drop=.12,lean=.06,right=dict(at=(-.20,-.32,.04),elbow=(-.8,.0,-.8),blade=(.20,-.08,.97),knuckles=(.95,.2,-.1)),left=dict(at=(-.18,-.36,.26),elbow=(.8,-.5,-.2),turn=0.))),(.98,.12,SHLD)])
+    UPR=dict(hip=-.05,chest=-.05,feet=WIDE(.16,.18),drop=.03,lean=-.16,arch=.12,chin=-.12,right=dict(at=(.13,.36,.10),elbow=(-.8,.5,.2),blade=(.04,.42,-.90),knuckles=(0,.9,.42)),left=dict(at=(-.13,.32,.12),elbow=(.8,.5,.2),turn=0.))
+    DWN=dict(hip=-.05,chest=.0,feet=WIDE(.26,.26),drop=.20,lean=.62,arch=.0,chin=-.28,right=dict(at=(.12,-.30,.40),elbow=(-.8,-.2,-.2),blade=(.0,-.44,.90),knuckles=(0,.9,.44)),left=dict(at=(-.13,-.36,.34),elbow=(.8,-.2,-.2),turn=0.))
+    keyed('slam',[(0,0,CLOSE|dict(right=dict(at=(.02,-.20,.27),elbow=(-.75,-.8,.1),blade=(-.10,.70,-.70),knuckles=(-.2,.6,.7)),left=dict(at=(-.18,-.26,.24),elbow=(.8,-.6,0),turn=0.))),(.30,.06,UPR),(.36,.08,UPR),(.48,.42,DWN),(.70,.42,DWN),(1.06,.42,RDY)])
     # armed walk and run: recorded legs, body and free arm; the weapon arm is posed and only gives a little with each step
     AR=['clavicle_r','upperarm_r','lowerarm_r','hand_r']
     for nm,(W,p,sp),k,arm in(('walk_armed',walk,.14,{b:LW[b][0] for b in AR}),('run_armed',run,.20,{b:LR[b][0] for b in AR}),('walk_heavy',walk,.05,heavy),('run_heavy',run,.07,heavy)):
@@ -133,7 +164,20 @@ def moves(jp,grip):
     # dive and roll: starts as the hands go down, ends standing
     W,p=X.retarget(jp,'127/127_23.bvh',70,240,speed=1.0,heading=True);v=p[-1]-p[0];an=math.atan2(v[0],v[2]);c,s=math.cos(-an),math.sin(-an);R=np.array([[c,0,s],[0,1,0],[-s,0,c]]);W={k:R@m for k,m in W.items()};p=p@R.T
     P=fk(W,p,jp);low=np.min([P[b][:,1]-(.09 if b in('spine_02','spine_03','pelvis','head') else .05) for b in JO if b[:4]!='ball'],0);sl=np.min([np.min([q[:,1] for q in soles(W,P,jp,s)],0) for s in 'lr'],0);low=np.minimum(low,sl);p[:,1]-=gauss(np.minimum(low,np.percentile(low[-8:],50)+9)[:,None],2.2,False)[:,0]
-    r=gauss(p[:,[0,2]]-p[0,[0,2]],2.0,False);r-=r[0];r[:,0]*=.0;p[:,2]-=r[:,1];p[:,0]-=np.linspace(p[0,0],p[-1,0],len(p));put('roll',W,p,root=[[0,round(float(q[1]),3)] for q in r]);rb=[[0,round(float(r[len(r)-1-i,1]-r[-1,1]),3)] for i in range(len(r))];put('rollback',{b:m[::-1].copy() for b,m in W.items()},p[::-1].copy(),root=rb);print('roll travel',round(float(r[-1,1]),2),'dur',C['roll']['dur'])
+    r=gauss(p[:,[0,2]]-p[0,[0,2]],2.0,False);r-=r[0];r[:,0]*=.0;p[:,2]-=r[:,1];p[:,0]-=np.linspace(p[0,0],p[-1,0],len(p));put('roll',W,p,root=[[0,round(float(q[1]),3)] for q in r]);rb=[[0,round(float(r[len(r)-1-i,1]-r[-1,1]),3)] for i in range(len(r))];back_=({b:m[::-1].copy() for b,m in W.items()},p[::-1].copy(),rb);print('roll travel',round(float(r[-1,1]),2),'dur',C['roll']['dur'])
+    W_,p_,rb=back_;p_[:,2]-=p_[0,2];LB=X.local(W_);m0=len(p_);UPK=[(0,None),(6,dict(hip=-.10,chest=.05,feet=WIDE(.20,.24),drop=.34,lean=.95,arch=0.,chin=-.5,right=dict(at=(-.02,-.44,.22),elbow=(-.7,0,-.7),turn=0.),left=dict(at=(.02,-.44,.24),elbow=(.7,0,-.7),turn=0.))),(13,dict(hip=-.25,chest=-.10,feet=WIDE(.20,.22),drop=.22,lean=.46,arch=.0,chin=-.2,right=dict(at=(-.12,-.40,.16),elbow=(-.8,0,-.8),turn=0.),left=dict(at=(.10,-.38,.20),elbow=(.8,0,-.8),turn=0.))),(22,dict(hip=-.40,chest=-.28,feet=WIDE(.19,.21),drop=.07,lean=.10,arch=.03,right=LOW,left=fist(1)))]
+    keys_=[(0,{b:LB[b][-1:] for b in JO},p_[-1])]+[(f,X.local(pose(N=1,**kw)[0]),pose(N=1,**kw)[1][0]) for f,kw in UPK[1:]];ex={b:[] for b in JO};pe=[];re_=[]
+    for i in range(1,23):
+        q=max(a for a in range(len(keys_)-1) if keys_[a][0]<=i);q=min(q,len(keys_)-2);a,b_=keys_[q],keys_[q+1];f=(i-a[0])/(b_[0]-a[0]);f=f*f*(3-2*f) if q else f*(2-f)
+        for b in JO:
+            qa,qb=(Quaternion((z_[1][b][0][3],*z_[1][b][0][:3])) for z_ in(a,b_));s_=qa.slerp(qb,f);ex[b].append((s_.x,s_.y,s_.z,s_.w))
+        pe.append(a[2]*(1-f)+b_[2]*f);re_.append([0,round(rb[-1][1]-.22*(1-(1-i/22)**2),3)])
+    LB={b:np.concatenate([LB[b],np.array(ex[b])]) for b in JO}
+    for b in JO:
+        for i in range(1,len(LB[b])):
+            if LB[b][i]@LB[b][i-1]<0:LB[b][i]*=-1
+    p_=np.concatenate([p_,np.array(pe)]);LB={b:np.concatenate([q[:m0-4],gauss(q,1.3,False)[m0-4:]]) for b,q in LB.items()};LB={b:q/np.linalg.norm(q,axis=1)[:,None] for b,q in LB.items()};W_=unlocal(LB);P=fk(W_,p_,jp);low=np.min([np.min([q[:,1] for q in soles(W_,P,jp,s)],0) for s in 'lr'],0);fix=np.where(np.arange(len(p_))>=m0+3,-low,np.maximum(0,-low-.0)*(np.arange(len(p_))>=m0-3));p_[:,1]+=gauss(fix[:,None],1.2,False)[:,0]
+    rz_=gauss(np.array([q[1] for q in rb+re_])[:,None],4.5,False)[:,0];rz_-=rz_[0];put('rollback',W_,p_,root=[[0,round(float(q),3)] for q in rz_]);print('rollback dur',C['rollback']['dur'],'pelvis',p_[::6,1].round(2).tolist())
     # jumps: the climb is the game's job; the clip only keeps the shape of the body
     for nm,f,a,b in(('jump','127/127_22.bvh',74,166),('hop','016/16_05.bvh',118,226)):
         W,p=X.retarget(jp,f,a,b);v=p[-1]-p[0]

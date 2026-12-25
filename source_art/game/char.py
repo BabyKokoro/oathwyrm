@@ -129,9 +129,17 @@ def ao(parts,rays=40,dist=.35):
 def build(gender):
     reset();mods=MALE if gender=='m' else FEMALE;h=Human(mods);h.curl('r',72,34);h.curl('l',62,28);h.skin();v=h.v[:NB].copy()
     nip=np.clip(np.linalg.norm(tgt('breast/nipple-size-incr'),axis=1)[:NB],0,None);nip=nip/(nip.max()+1e-9);nip=(nip>.02).astype(float)
-    for _ in range(3):nip=np.maximum(nip,lap(nip)*1.4).clip(0,1)
+    for _ in range(3 if gender=='m' else 9):nip=np.maximum(nip,lap(nip)*1.4).clip(0,1)
     q=v.copy()
-    for _ in range(60):q=q*(1-nip[:,None])+lap(q)*nip[:,None]
+    for _ in range(60 if gender=='m' else 160):q=q*(1-nip[:,None])+lap(q)*nip[:,None]
+    if gender=='f':
+        # chest under cloth: average the depth over a few centimetres of space, so only the broad shape is left
+        q=v.copy();n0=nrm(q);tw=wsum('spine_02','spine_03','spine_01');z0,z1=h.pos('spine_01').z,h.pos('clavicle_l').z;ar=np.zeros(NB);fa=np.linalg.norm(np.cross(q[FB[:,2]]-q[FB[:,0]],q[FB[:,3]]-q[FB[:,1]]),axis=1)*.5
+        for i_ in range(4):np.add.at(ar,FB[:,i_],fa/4)
+        cand=np.nonzero((tw>.35)&(n0[:,1]<.15)&(q[:,1]<h.pos('spine_03').y))[0];src=q[cand];new=q.copy()
+        for i_ in cand:
+            d2=((src[:,[0,2]]-q[i_][[0,2]])**2).sum(1);w_=np.exp(-d2/(2*.021**2))*ar[cand];s_=(w_*src[:,1]).sum()/w_.sum();f_=np.clip((q[i_,2]-z0-.02)/.05,0,1)*np.clip((z1-.02-q[i_,2])/.05,0,1)*np.clip((-n0[i_,1]+.15)/.35,0,1)*np.clip((tw[i_]-.35)/.3,0,1);new[i_,1]=q[i_,1]*(1-f_)+(s_-.004)*f_
+        q=new
     v=q;n=nrm(v);J=lambda b,e='head':h.pos(b,e)
     S={}
     def sm(k):
@@ -154,9 +162,10 @@ def build(gender):
     th=np.maximum(wsum('thigh_l'),wsum('thigh_r'));zk=J('calf_l').z;zcut=hipz+(zk-hipz)*kneef
     ay=J('spine_03').y
     def tm0(p):
-        x=np.abs(p[:,0]);front=1/(1+np.exp((p[:,1]-ay)*60));a=(.60*sx+.80*np.clip(zs-.01-p[:,2],0,1)-x);s=np.clip((x-.20*sx)/(.20*sx),0,1);s=s*s*(3-2*s);zl=(zs-(.055 if gender=='m' else .030))*front+(zs+.005)*(1-front)+.24*s;return np.minimum(a,zl-p[:,2])
+        x=np.abs(p[:,0]);front=1/(1+np.exp((p[:,1]-ay)*60));a=((.60 if gender=='m' else .66)*sx+.80*np.clip(zs-.01-p[:,2],0,1)-x);s=np.clip((x-(.20 if gender=='m' else .37)*sx)/((.20 if gender=='m' else .15)*sx),0,1);s=s*s*(3-2*s);zl=(zs-(.055 if gender=='m' else .050))*front+(zs+(.005 if gender=='m' else -.035))*(1-front)+.24*s;return np.minimum(a,zl-p[:,2])
     armw=wsum('upperarm_l','upperarm_r','lowerarm_l','lowerarm_r')
-    hide=(tm0(v)>.028)&(v[:,2]>zh-.03)&(armw<.35)&(hand<.01)|((v[:,2]<zh)&(v[:,2]>zcut+.05)&(hand<.01)&(wsum('lowerarm_l','lowerarm_r')<.01))
+    zcrop=J('spine_02').z+(J('spine_03').z-J('spine_02').z)*.62;print('crop',gender,round(zh,3),round(J('spine_02').z,3),round(J('spine_03').z,3),round(zcrop,3)) # hem of the crop top, just under the ribs
+    hide=(tm0(v)>.028)&(v[:,2]>(zh-.03 if gender=='m' else zcrop+.035))&(armw<.35)&(hand<.01)|((v[:,2]<zh)&(v[:,2]>zcut+.05)&(hand<.01)&(wsum('lowerarm_l','lowerarm_r')<.01))
     bv0=BVHTree.FromPolygons([tuple(p) for p in v],[tuple(map(int,q)) for q in FB]);inn=np.zeros(NB,bool);ecz=h.v[grp('helper-l-eye')].mean(0)
     for i in np.nonzero(hd&(v[:,2]<ecz[2]-.02)&(v[:,2]>ecz[2]-.12)&(np.abs(v[:,0])<.05))[0]:
         c_=0;nv=Vector(n[i])
@@ -188,15 +197,22 @@ def build(gender):
     parts['skin']=merge([A,B_,la]);nl_=len(LP)
     # tank top
     def tk(p,nn):
-        q=p.copy();t=np.clip((zh+.12-q[:,2])/.16,0,1);q+=nn*(.010*t+.004*np.sin(q[:,2]*70+np.arctan2(q[:,1],q[:,0])*5)*t)[:,None];return q
-    ay=J('spine_03').y;X0=.60*sx
+        q=p.copy();t=np.clip(((zh if gender=='m' else zcrop)+.12-q[:,2])/.16,0,1);q+=nn*((.010 if gender=='m' else .006)*t+(.004 if gender=='m' else .0015)*np.sin(q[:,2]*70+np.arctan2(q[:,1],q[:,0])*5)*t)[:,None];return q
+    hem=zh-.035 if gender=='m' else zcrop;ay=J('spine_03').y;X0=(.60 if gender=='m' else .66)*sx
     def tmar(p):
         "positive inside the shirt"
-        x=np.abs(p[:,0]);front=1/(1+np.exp((p[:,1]-ay)*60));a=(X0+.80*np.clip(zs-.01-p[:,2],0,1)-x);s=np.clip((x-.20*sx)/(.20*sx),0,1);s=s*s*(3-2*s);zl=(zs-(.055 if gender=='m' else .030))*front+(zs+.005)*(1-front)+.24*s;b=zl-p[:,2];return np.minimum(np.minimum(a,b),(p[:,2]-(zh-.035))*1.0)
+        x=np.abs(p[:,0]);front=1/(1+np.exp((p[:,1]-ay)*60));a=(X0+.80*np.clip(zs-.01-p[:,2],0,1)-x);s=np.clip((x-(.20 if gender=='m' else .37)*sx)/((.20 if gender=='m' else .15)*sx),0,1);s=s*s*(3-2*s);zl=(zs-(.055 if gender=='m' else .050))*front+(zs+(.005 if gender=='m' else -.035))*(1-front)+.24*s;b=zl-p[:,2];return np.minimum(np.minimum(a,b),(p[:,2]-hem)*1.0)
     x,nn,d=sm(5);p=x+nn*(d+.0075)[:,None]
     q=p.copy()
-    for _ in range(14):q=lap(q)
-    kq=np.clip((zs-.07-p[:,2])/.05,0,1)*np.clip((p[:,2]-zh-.05)/.05,0,1);p=p*(1-kq[:,None])+(q+nn*.004)*kq[:,None];p=tk(p,nn);m=(torso+wsum('clavicle_l','clavicle_r','neck_01','thigh_l','thigh_r','upperarm_l','upperarm_r')>.6)&(wsum('head')<.1);s=m[FB].min(1);RT=RW.copy();aw=[JO.index(b+'_'+z) for z in 'lr' for b in('upperarm','lowerarm','hand')];RT[:,JO.index('spine_03')]+=RT[:,aw].sum(1);RT[:,aw]=0;bm=mkmesh(p,FB[s],FU[s],RT)
+    for _ in range(14 if gender=='m' else 8):q=lap(q)
+    kq=np.clip((zs-.07-p[:,2])/.05,0,1)*np.clip((p[:,2]-(zh if gender=='m' else zcrop-.03)-.05)/.05,0,1);p=p*(1-kq[:,None])+(q+nn*(.004 if gender=='m' else .012))*kq[:,None]
+    if gender=='f':  # cloth hangs smoothly over the chest and never lets skin through beside the arm
+        for _ in range(4):p=p*(1-.7*kq[:,None])+lap(p)*.7*kq[:,None]
+        push=np.maximum(0,.0045-np.einsum('ij,ij->i',p-v,n))
+        for _ in range(6):push=np.maximum(push*.6,lap(push))
+        p=p+n*push[:,None]
+        for _ in range(3):p=p*(1-.6*kq[:,None])+lap(p)*.6*kq[:,None]
+    p=p+0;p=tk(p,nn);m=(torso+wsum('clavicle_l','clavicle_r','neck_01','thigh_l','thigh_r','upperarm_l','upperarm_r')>.6)&(wsum('head')<.1);s=m[FB].min(1);RT=RW.copy();aw=[JO.index(b+'_'+z) for z in 'lr' for b in('upperarm','lowerarm','hand')];RT[:,JO.index('spine_03')]+=RT[:,aw].sum(1);RT[:,aw]=0;bm=mkmesh(p,FB[s],FU[s],RT)
     for _ in range(3):
         E_=[]
         for f_ in bm.faces:
@@ -211,6 +227,7 @@ def build(gender):
         for q,l in nb.items():
             if len(l)==2:q.co=q.co*.4+(l[0]+l[1])*.3
     tank=fin(toobj(bm,'t'),1700,.005,0)
+    tank['uv']=np.stack([tank['p'][:,0]*1.5+tank['p'][:,1]*.6,tank['p'][:,2]*1.5],1) # even weave, no pinched spots
     parts['tank']=tank
     # shorts
     def sh(p,nn):

@@ -10,10 +10,12 @@ export function upgrade(c) {
   const p = c.player, e = p.equipment ?? {};
   p.equipment = Object.fromEntries(['head', 'body', 'arms', 'thighs', 'feet', 'main_weapon', 'secondary_weapon', 'earrings', 'ring_left', 'ring_right', 'necklace'].map((k) => [k, e[k] ?? null]));
   p.equipment.main_weapon ??= 'item.wooden_' + (p.appearance.weapon ?? 'longsword');
+  if (p.appearance.body === 'f' && p.equipment.body === 'item.worn_tank_top') p.equipment.body = 'item.worn_crop_top';
   c.bag ??= [{ id: 'item.red_potion', n: 5 }, { id: 'item.blue_potion', n: 5 }];
   p.skill_bars ??= [['skill.cleave', ...Array(9).fill(null)], Array(10).fill(null)];
   if (c.version !== VERSION) { p.skill_bars[0][8] ??= 'item.red_potion'; p.skill_bars[0][9] ??= 'item.blue_potion'; if (c.side === 'bread' && !c.bag.some((b) => b.id === 'item.warm_loaf')) c.bag.push({ id: 'item.warm_loaf', n: 1 }); }
   if (c.version !== VERSION && c.player.appearance.styles !== 2) { const a = p.appearance; a.hair = [0, 4, 1][a.hair] ?? 1; a.styles = 2; }
+  p.skills ??= { 'skill.cleave': 1 }; p.path ??= null;
   delete c.companions; c.version = VERSION; c.gold ??= 0;
   return c;
 }
@@ -39,7 +41,7 @@ export function newSave(name, look, town) {
     created_at: new Date().toISOString(), saved_at: new Date().toISOString(), game_day: 1, home_town: town, tutorial_done: false, quest: 'oathkeeper', met: [], gold: 0,
     player: {
       name, class_id: 'class.warrior', level: 1, xp: 0, appearance: { ...look, styles: 2 },
-      equipment: { head: look.bandana ? 'item.cloth_bandana' : null, body: 'item.worn_tank_top', arms: 'item.worn_gloves', thighs: 'item.short_trousers', feet: 'item.old_sandals', main_weapon: 'item.wooden_' + look.weapon },
+      equipment: { head: look.bandana ? 'item.cloth_bandana' : null, body: look.body === 'f' ? 'item.worn_crop_top' : 'item.worn_tank_top', arms: 'item.worn_gloves', thighs: 'item.short_trousers', feet: 'item.old_sandals', main_weapon: 'item.wooden_' + look.weapon },
     },
   });
 }

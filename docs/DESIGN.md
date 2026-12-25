@@ -29,8 +29,9 @@ Jika karakter sudah ada, langkah 2 sampai 5 diganti layar pilih karakter, lalu p
 | W A S D | Bergerak |
 | Mouse | Kamera dan arah serangan |
 | Roda mouse | Mendekatkan atau menjauhkan kamera, dengan batas |
-| Tab | Mengambil atau menyimpan senjata |
+| Tab | Combat mode on atau off |
 | Klik kiri | Serangan biasa, dapat dirangkai |
+| Klik kanan | Serangan khusus senjata |
 | Space | Lompat |
 | Shift, atau arah dua kali | Dodge ke depan, belakang, kiri, atau kanan. Untuk Warrior berupa berguling |
 | Ctrl | Memunculkan atau menyembunyikan kursor |

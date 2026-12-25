@@ -9,16 +9,16 @@ export class Tutorial {
     const dummy = () => g.marker.show(g.dummies[1].pos.x, g.dummies[1].pos.y, g.dummies[1].pos.z, 2.5);
     this.steps = [
       { keys: ['mouse'], title: 'Look around', text: 'Click the game once, then move the mouse. Scroll to zoom.', start: () => { g.player.looked = 0; }, tick: () => g.player.looked > 420 },
-      { keys: ['W', 'A', 'S', 'D'], title: 'Walk to the drillmaster', text: 'The golden arrow at your feet shows the way.', start: () => g.marker.show(P.centre[0], g.zone.height(...P.centre), P.centre[1]), tick: () => Math.hypot(g.player.pos.x - P.centre[0], g.player.pos.z - P.centre[1]) < 1.6 },
+      { keys: ['W', 'A', 'S', 'D'], title: 'Walk to Corvane', text: 'The golden arrow at your feet shows the way.', start: () => g.marker.show(P.centre[0], g.zone.height(...P.centre), P.centre[1]), tick: () => Math.hypot(g.player.pos.x - P.centre[0], g.player.pos.z - P.centre[1]) < 1.6 },
       { keys: ['@talk'], title: 'Talk to Corvane', text: 'Stand close to someone and press @talk.', start: () => this.markPerson(T), on: { talked: (id) => id === 'trainer' } },
-      { keys: ['@weapon'], title: 'Draw your weapon', text: '@weapon takes it in hand. Press it again to put it away.', start: () => { g.marker.hide(); if (g.player.armed) this.next(); }, on: { weapon: (on) => on } },
+      { keys: ['@weapon'], title: 'Turn on combat mode', text: '@weapon takes your weapon in hand. Press it again to put it away.', start: () => { g.marker.hide(); if (g.player.armed) this.next(); }, on: { weapon: (on) => on } },
       { keys: ['click'], title: 'Strike the middle dummy', text: 'Click three times to link three attacks.', goal: 6, start: () => { n = 0; dummy(); }, on: { hit: () => ++n >= 6 }, count: () => n },
       { keys: ['@dash'], title: 'Dash', text: 'Hold any direction and press @dash, or tap that direction twice.', goal: 2, start: () => { n = 0; g.marker.hide(); g.ui.bubble(T, 'Now move your feet! Roll!'); }, on: { dodge: () => ++n >= 2 }, count: () => n },
       { keys: ['@jump'], title: 'Jump', text: 'Try it standing still and while running.', goal: 2, start: () => { n = 0; }, on: { jump: () => ++n >= 2 }, count: () => n },
-      { keys: ['1'], title: 'Use Cleave on the dummy', text: 'Skills cost MP and only work with your weapon in hand.', start: () => { dummy(); g.ui.bubble(T, 'Put your whole back into it. Cleave!'); }, on: { cleave: () => true } },
+      { keys: ['1'], title: 'Use Cleave on the dummy', text: 'Skills cost MP, only work in combat mode, and are sealed inside towns.', start: () => { dummy(); g.ui.bubble(T, 'Put your whole back into it. Cleave!'); }, on: { cleave: () => true } },
       { keys: ['@row'], title: 'Switch your slot row', text: '@row swaps between two rows of slots. Press it twice.', goal: 2, start: () => { n = 0; g.marker.hide(); }, on: { row: () => ++n >= 2 }, count: () => n },
       { keys: ['@talk'], title: 'Report to Corvane', text: 'Tell him you are ready.', start: () => this.markPerson(T), on: { talked: (id) => id === 'trainer' } },
-      { keys: ['@talk'], title: 'Take the road to Hearthmere', text: 'Follow the stones past the signpost.', start: () => { g.exitOpen = true; g.marker.show(P.exit[0], g.zone.height(...P.exit), P.exit[1]); } },
+      { keys: ['@talk'], title: 'Step through the portal', text: 'Follow the stones to the glowing arch and press @talk.', start: () => { g.exitOpen = true; g.marker.show(P.exit[0], g.zone.height(...P.exit), P.exit[1]); } },
     ];
   }
   markPerson(p) { this.game.marker.show(p.pos.x, p.pos.y, p.pos.z, 2.75); }
@@ -38,7 +38,7 @@ export class Tutorial {
       const c = await g.ui.talk(T, ['Your grip is honest and your feet are quick enough. The rest comes with years.', 'Go to Hearthmere. Find Serane, the Oathkeeper, beside the old stone. Tell her Corvane sent you.'], ['I will not let you down.', 'Do I go alone?']);
       if (c === 1) await g.ui.talk(T, ['For now. Hearthmere is full of people looking for a good partner. Give them a reason to pick you.']);
       g.ui.endTalk(); g.give(100); g.emit('talked', 'trainer');
-    } else { await g.ui.talk(T, [this.i < 2 ? 'Get your bearings first.' : this.i > 9 ? 'The road is that way. Past the signpost.' : 'Less talking. More training.']); g.ui.endTalk(); }
+    } else { await g.ui.talk(T, [this.i < 2 ? 'Get your bearings first.' : this.i > 9 ? 'The portal is that way. Past the signpost.' : 'Less talking. More training.']); g.ui.endTalk(); }
   }
 }
 

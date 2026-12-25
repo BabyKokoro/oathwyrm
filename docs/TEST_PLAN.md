@@ -81,8 +81,8 @@ Laporan memuat jumlah tes yang lulus, gagal, dan tidak dijalankan. Tes yang tida
 
 | Tes | Jumlah | Yang diperiksa |
 |---|---|---|
-| `test/rules.test.mjs` | 9 | Nama, XP, save lama, tas, angka karakter, percakapan, manifest |
+| `test/rules.test.mjs` | 10 | Nama, XP, save lama, tas, angka karakter, percakapan, manifest |
 | `test/offline.mjs` | 1 | Game terbuka dan kedua zona dimuat tanpa internet |
-| `test/flow.mjs` | 71 | Dari membuat karakter sampai quest pertama, semua jendela, portal, dodge empat arah, tremor, ganti tombol, kursor, musik, dan petualang selama sepuluh menit game |
+| `test/flow.mjs` | 85 | Dari membuat karakter sampai quest pertama, semua jendela, portal, dodge empat arah, tremor, ganti tombol, kursor, musik, dan petualang selama sepuluh menit game |
 
 `test/poses.mjs` hanya membuat lembar gambar karakter untuk dinilai mata. Tes ini berjalan tanpa kartu grafis, jadi fps dan rasa bermain tetap harus dicoba di laptop.

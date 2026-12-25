@@ -1,12 +1,12 @@
 import { el, $, icon } from './ui.js';
-import { SKILLS, ITEMS, EQUIP, ACCESSORIES, lookup } from './data.js';
-import { STAT_ROWS } from './stats.js';
+import { SKILLS, ITEMS, EQUIP, ACCESSORIES, TIERS, SKILL_MAX, lookup, powerAt, spTotal, spUsed, blocked } from './data.js';
+import { STAT_GROUPS, battlePower } from './stats.js';
 import { BAG_SIZE, xpToNext, LEVEL_CAP } from './save.js';
 import { sfx, setVolume, setMusic } from './audio.js';
 import { ACTIONS } from './keys.js';
-import { Stage } from './stage.js';
+import { Stage, Portrait } from './stage.js';
 
-const FIXED = [['Left click', 'Attack'], ['Mouse wheel', 'Zoom in and out'], ['Esc', 'Menu']];
+const FIXED = [['Left click', 'Attack'], ['Right click', 'Special attack'], ['Mouse wheel', 'Zoom in and out'], ['Esc', 'Menu']];
 
 /** Windows float over the running game. The game never stops while they are open. */
 export class Windows {
@@ -21,8 +21,8 @@ export class Windows {
     w.append(bar, ...[body].flat()); this.root.append(w); this.open.set(name, w); document.body.classList.toggle('windowed', true); this.drag(w, bar); (name === 'inventory' ? sfx.bag : name === 'character' ? sfx.gear : sfx.click)(); g.keys = {}; g.release();
   }
   refresh(name) { const w = this.open.get(name); if (!w) return; const [, body] = this[name](); w.replaceChildren(w.firstChild, ...[body].flat()); }
-  refreshAll() { for (const n of ['inventory', 'character', 'skills']) if (n !== 'skills') this.refresh(n); }
-  close(name, quiet) { const w = this.open.get(name); if (!w) return; if (name === 'shortkeys') this.unbind?.(); w.remove(); this.open.delete(name); document.body.classList.toggle('windowed', this.open.size > 0); this.tip?.remove(); if (name === 'skills') this.preview = null; if (!quiet) { sfx.click(); if (!this.any) this.game.capture(); } }
+  refreshAll() { for (const n of ['inventory', 'character', 'skills']) this.refresh(n); }
+  close(name, quiet) { const w = this.open.get(name); if (!w) return; if (name === 'shortkeys') this.unbind?.(); w.remove(); this.open.delete(name); document.body.classList.toggle('windowed', this.open.size > 0); this.tip?.remove(); if (name === 'skills') this.preview = this.draft = null; if (name === 'character') this.mirror = null; if (!quiet) { sfx.click(); if (!this.any) this.game.capture(); } }
   closeAll(quiet) { for (const n of [...this.open.keys()]) this.close(n, true); if (!quiet) this.game.capture(); }
   closeTop() { const n = [...this.open.keys()].pop(); if (n) this.close(n); return !!n; }
   drag(w, bar) {
@@ -49,35 +49,48 @@ export class Windows {
     return ['Inventory', [grid, info, el('p', { class: 'gold' }, `${s.gold} gold`, el('span', {}, `${s.bag.length} of ${BAG_SIZE} slots`))]];
   }
 
+  /** Live pictures inside open windows. Called once per frame, before the world is drawn. */
+  drawViews(renderer, dt) { if (this.preview) this.stage.render(renderer, this.preview, dt); if (this.mirror?.isConnected) this.portrait.render(renderer, this.mirror, dt); }
+
   character() {
-    const g = this.game, p = g.save.player, st = g.player.stats, cell = (label, id) => { const it = ITEMS[id]; const c = el('div', { class: 'gear' + (it ? '' : ' empty') }, el('span', { class: 'cell' }, it ? icon(it.icon) : null), el('div', {}, el('small', {}, label), el('strong', {}, it?.name ?? 'Empty'))); return c; };
-    const list = (rows, from) => rows.map(([l, k]) => cell(l, from?.[k]));
-    const pages = {
-      Equipment: () => [el('h3', {}, 'Equipment'), ...list(EQUIP, p.equipment)], Accessories: () => [el('h3', {}, 'Accessories'), ...list(ACCESSORIES, p.equipment)],
-      Costume: () => [el('h3', {}, 'Costume'), ...list(EQUIP), ...list(ACCESSORIES), ...list([['Decal'], ['Wings']])],
-    }, left = el('div', { class: 'gearlist' }), tabs = Object.keys(pages).map((t) => el('button', { onclick: () => { sfx.click(); draw(t); } }, t));
-    const draw = (t) => { this.tab = t; tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === t))); left.replaceChildren(...pages[t]()); }; draw(this.tab ?? 'Equipment');
-    const live = [['HP', `${Math.round(g.player.hp)} / ${st.hp}`], ['MP', `${Math.round(g.player.mp)} / ${st.mp}`]];
-    return [p.name, [el('p', { class: 'sub' }, `Level ${p.level} Warrior`, el('span', {}, p.level >= LEVEL_CAP ? 'Highest level' : `${p.xp} / ${xpToNext(p.level)} XP`)), el('div', { class: 'tabs' }, tabs), el('div', { class: 'cols' }, left, el('div', {}, el('h3', {}, 'Details'), el('dl', { class: 'stats' }, [...live, ...STAT_ROWS.slice(2).map(([n, f]) => [n, String(f(st))])].map(([a, b]) => [el('dt', {}, a), el('dd', {}, b)]).flat())))]];
+    const g = this.game, p = g.save.player, st = g.player.stats, note = el('p', { class: 'note' }, 'Point at an item to read its name.'), row = ([n, v]) => [el('dt', {}, n), el('dd', {}, String(v))];
+    const slot = (label, id) => { const it = ITEMS[id], text = `${label}: ${it?.name ?? 'empty'}`; return el('span', { class: 'gear' + (it ? '' : ' empty'), title: text, tabindex: 0, 'aria-label': text, onmouseenter: () => { note.textContent = text; }, onfocus: () => { note.textContent = text; } }, it ? icon(it.icon) : el('small', {}, label)); };
+    const right = el('div', { class: 'worn' }), below = el('div', { class: 'jewels' }), costume = () => this.tab === 'Costume', tabs = ['Basic Info', 'Costume'].map((n) => el('button', { onclick: () => { sfx.click(); this.tab = n; draw(); } }, n));
+    const draw = () => { tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === (this.tab ?? 'Basic Info')))); right.replaceChildren(...EQUIP.map(([l, k]) => slot(l, costume() ? null : p.equipment[k]))); below.replaceChildren(...ACCESSORIES.map(([l, k]) => slot(l, costume() ? null : p.equipment[k])), ...(costume() ? [slot('Decal'), slot('Wings')] : [])); }; draw();
+    this.mirror = el('canvas', { class: 'mirror', 'aria-label': 'Your character. Drag to turn.' }); this.portrait ??= new Portrait(); this.portrait.look(p.appearance);
+    this.mirror.addEventListener('pointerdown', (e) => { this.mirror.setPointerCapture(e.pointerId); this.mirror.onpointermove = (m) => { this.portrait.turn += m.movementX * 0.012; }; }); this.mirror.addEventListener('pointerup', () => { this.mirror.onpointermove = null; });
+    const live = [['Class', p.path ?? 'Warrior'], ['Lv.', p.level], ['EXP', p.level >= LEVEL_CAP ? 'Highest level' : `${p.xp} / ${xpToNext(p.level)}`], ['HP', `${Math.round(g.player.hp)} / ${st.hp}`], ['MP', `${Math.round(g.player.mp)} / ${st.mp}`], ['MP Recovery', st.mpRegen], ['Battle Power', battlePower(st)]];
+    return ['Character', el('div', { class: 'sheet' },
+      el('div', { class: 'facts' }, el('p', { class: 'plate' }, p.name), el('div', { class: 'tabs' }, tabs, el('button', { disabled: true, title: 'Opens in a later update' }, 'Title')), el('dl', { class: 'stats' }, live.flatMap(row)), STAT_GROUPS.map(([title, rows]) => [el('h3', {}, title), el('dl', { class: 'stats' }, rows.map(([n, f]) => [n, f(st)]).flatMap(row))]).flat()),
+      el('div', { class: 'doll' }, el('div', { class: 'glass' }, this.mirror, right), below, note))];
   }
 
+  /** One tab per class tier. Changes are a draft until Apply is pressed. */
   skills() {
-    const g = this.game, p = g.save.player, side = el('div', { class: 'detail' }), nodes = {};
+    const g = this.game, p = g.save.player, tab = (this.tier ??= 0), side = el('div', { class: 'detail' }), nodes = {}; this.draft ??= { ...p.skills }; const draft = this.draft;
+    const reached = (i) => i === 0 || (i === 1 && !!p.path), branch = tab === 0 ? 'Warrior' : p.path, ids = Object.keys(SKILLS).filter((id) => SKILLS[id].branch === branch);
+    const changed = () => JSON.stringify(draft) !== JSON.stringify(p.skills), redraw = () => this.refresh('skills');
     const pick = (id) => {
-      const k = SKILLS[id], open = p.level >= k.level && k.ready, view = el('div', { class: 'view' }); this.pick = id; for (const [i, n] of Object.entries(nodes)) n.setAttribute('aria-pressed', String(i === id));
-      if (k.ready) { this.stage ??= new Stage(g); this.stage.save = structuredClone(g.save); this.stage.player.body.setLook({ ...p.appearance }); this.stage.skill = id; this.stage.reset(); this.preview = view; } else { this.preview = null; view.classList.add('none'); view.append(el('span', {}, 'The preview appears here once this skill is made.')); }
-      side.replaceChildren(view, el('div', { class: 'about' }, el('strong', {}, k.name), el('span', { class: 'kind' }, `${k.type} skill, ${k.branch}, level ${k.level}`), el('p', {}, k.text), el('dl', { class: 'stats' }, [['MP cost', k.mp || 'None'], ['Cooldown', k.cooldown ? `${k.cooldown} s` : 'None'], ...(k.power ? [['Damage', `${Math.round(k.power * 100)}% of Attack Power`]] : [])].map(([a, b]) => [el('dt', {}, a), el('dd', {}, String(b))]).flat()),
-        open && k.type !== 'Passive' ? this.slotPicker(id) : el('p', { class: 'hint' }, k.ready ? `Opens at level ${k.level}.` : `Planned for level ${k.level}. Not in this build yet.`)));
+      const k = SKILLS[id], n = draft[id] ?? 0, why = blocked(id, draft, p.level), view = el('canvas', { class: 'view' }); this.pick = id; for (const [i, e] of Object.entries(nodes)) e.setAttribute('aria-pressed', String(i === id));
+      if (k.ready) { this.stage ??= new Stage(g); this.stage.save = structuredClone(g.save); this.stage.player.body.setLook({ ...p.appearance }); this.stage.skill = id; this.stage.reset(); this.preview = view; } else this.preview = null;
+      const now = Math.max(1, n), rows = [['MP cost', k.mp || 'None'], ['Cooldown', k.cooldown ? `${k.cooldown} s` : 'None'], ...(k.power ? [['Damage', `${Math.round(powerAt(id, now) * 100)}%`], ...(n && n < SKILL_MAX ? [['Next level', `${Math.round(powerAt(id, n + 1) * 100)}%`]] : [])] : [])];
+      side.replaceChildren(...[k.ready ? view : el('div', { class: 'view none' }, 'The preview appears here once this skill is made.'), el('div', { class: 'about' }, el('strong', {}, k.name), el('span', { class: 'kind' }, `${k.type} skill, ${n ? `level ${n} of ${SKILL_MAX}` : 'not learned'}`), el('p', {}, k.text), el('dl', { class: 'stats' }, rows.map(([a, b]) => [el('dt', {}, a), el('dd', {}, String(b))]).flat()),
+        el('button', { class: 'learn', disabled: !!why, onclick: () => { sfx.click(); draft[id] = n + 1; redraw(); } }, why ?? (n ? 'Raise level, 1 SP' : 'Learn, 1 SP')), p.skills[id] && k.type !== 'Passive' ? this.slotPicker(id) : null)].filter(Boolean));
     };
-    const node = (id) => { const k = SKILLS[id], open = p.level >= k.level && k.ready, n = open ? this.token(id) : el('button', { class: 'token' }, icon(k.icon)); n.classList.toggle('shut', !open); n.classList.add('node'); n.append(el('small', {}, `Lv ${k.level}`)); n.setAttribute('aria-label', `${k.name}, level ${k.level}`); n.addEventListener('click', () => { sfx.click(); pick(id); }); nodes[id] = n; return n; };
-    const of = (b) => Object.keys(SKILLS).filter((i) => SKILLS[i].branch === b).sort((a, c) => SKILLS[a].level - SKILLS[c].level).map(node);
-    const tree = el('div', { class: 'tree' }, el('h3', {}, 'Warrior'), el('div', { class: 'trunk' }, of('Warrior')), el('p', { class: 'fork' }, 'Choose one path at level 15'), el('div', { class: 'branches' }, el('div', {}, el('h3', {}, 'Oathblade'), el('div', { class: 'trunk' }, of('Oathblade'))), el('div', {}, el('h3', {}, 'Warbreaker'), el('div', { class: 'trunk' }, of('Warbreaker')))));
-    pick(this.pick ?? 'skill.cleave'); return ['Skills', el('div', { class: 'split' }, tree, side)];
+    const node = (id) => { const k = SKILLS[id], n = draft[id] ?? 0, has = !!p.skills[id], b = has && k.type !== 'Passive' ? this.token(id) : el('button', { class: 'token' }, icon(k.icon)); b.classList.add('node'); b.classList.toggle('shut', !n); b.classList.toggle('can', !blocked(id, draft, p.level)); b.style.gridArea = `${k.at[1] + 1} / ${k.at[0] + 1}`; b.append(el('small', {}, `${n}/${SKILL_MAX}`)); b.setAttribute('aria-label', `${k.name}, level ${n} of ${SKILL_MAX}, needs character level ${k.level}`); b.addEventListener('click', () => { sfx.click(); pick(id); }); nodes[id] = b; return b; };
+    const W = 136, H = 92, X = (c) => c * W + 34, Y = (r) => r * H + 40, lines = ids.filter((id) => SKILLS[id].from).map((id) => { const a = SKILLS[SKILLS[id].from].at, b = SKILLS[id].at, on = draft[SKILLS[id].from] ? 'on' : '', x0 = X(a[0]), y0 = Y(a[1]) + 30, x1 = X(b[0]), y1 = Y(b[1]) - 36, turn = a[0] === b[0] ? `M${x0} ${y0}V${y1}` : `M${x0 + (b[0] > a[0] ? 58 : -34)} ${Y(a[1])}H${x1}V${y1}`; return `<path class="${on}" d="${turn}"/><path class="tip ${on}" d="M${x1 - 6} ${y1 - 3}L${x1} ${y1 + 6}L${x1 + 6} ${y1 - 3}Z"/>`; }).join('');
+    const art = el('span', { class: 'lines', 'aria-hidden': 'true' }); art.innerHTML = `<svg viewBox="0 0 ${W * 3} ${H * 4}" width="${W * 3}" height="${H * 4}">${lines}</svg>`;
+    const tabs = TIERS.map((t, i) => el('button', { class: 'tier', disabled: !reached(i), 'aria-pressed': i === tab, title: reached(i) ? '' : `Opens after you reach this class at level ${t.level}`, onclick: () => { sfx.click(); this.tier = i; this.pick = null; redraw(); } }, i === 1 && p.path ? p.path : t.name, reached(i) ? null : el('small', {}, `Lv ${t.level}`)));
+    const used = spUsed(draft), total = spTotal(p.level), box = (a, b) => [el('dt', {}, a), el('dd', {}, String(b))];
+    const left = el('div', { class: 'tiers' }, tabs, el('dl', { class: 'sp' }, box('SP Used', used), box(branch, `${ids.reduce((s, id) => s + (draft[id] ?? 0), 0)} / ${ids.length * SKILL_MAX}`), box('SP Remaining', total - used)), el('p', { class: 'charlv' }, `Character level: ${p.level}`));
+    const foot = el('footer', {}, el('button', { onclick: () => { sfx.click(); this.draft = { 'skill.cleave': 1 }; redraw(); } }, 'Reset'), el('button', { class: 'main', disabled: !changed(), onclick: () => { p.skills = { ...draft }; g.ui.dropUnlearned(); g.persist(); g.sound('level'); g.emit('learn'); redraw(); } }, 'Apply'));
+    const tree = el('div', { class: 'tree' }, art, el('div', { class: 'nodes' }, ids.map(node))); pick(ids.includes(this.pick) ? this.pick : ids[0]);
+    return ['Skill', el('div', { class: 'split' }, left, el('div', { class: 'trunk' }, el('p', { class: 'hint' }, 'Drag a learned skill onto the bar.'), tree, foot), side)];
   }
 
   menu() {
     const g = this.game, b = (t, f, cls) => el('button', { class: cls, onclick: () => { sfx.click(); f(); } }, t);
-    return ['Menu', el('nav', {}, b('Character', () => { this.close('menu', true); this.show('character'); }), b('Inventory', () => { this.close('menu', true); this.show('inventory'); }), b('Skills', () => { this.close('menu', true); this.show('skills'); }), b('Shortkeys', () => this.show('shortkeys')), b('Settings', () => this.show('settings')), g.tutorial ? b('Skip tutorial', () => { this.closeAll(true); g.travel(); }) : null, b('Select character', () => { this.closeAll(true); g.toSelect(); }), b('Exit game', () => { this.closeAll(true); g.exit(); }))];
+    return ['Menu', el('nav', {}, b('Character', () => { this.close('menu', true); this.show('character'); }), b('Inventory', () => { this.close('menu', true); this.show('inventory'); }), b('Skills', () => { this.close('menu', true); this.show('skills'); }), b('Shortkeys', () => this.show('shortkeys')), b('Settings', () => this.show('settings')), g.zone.name !== 'town' && g.save.tutorial_done ? b('Return to town', () => { this.closeAll(true); g.travel('town'); }) : null, g.tutorial ? b('Skip tutorial', () => { this.closeAll(true); g.travel(); }) : null, b('Select character', () => { this.closeAll(true); g.toSelect(); }), b('Exit game', () => { this.closeAll(true); g.exit(); }))];
   }
   portal() {
     const g = this.game, go = (name, text, to) => el('button', { disabled: !to, onclick: () => { this.closeAll(true); g.travel(to); } }, el('strong', {}, name), el('span', {}, text));

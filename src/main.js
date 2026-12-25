@@ -20,7 +20,7 @@ import { Tutorial, Quests } from './story.js';
 import { createCharacter } from './creation.js';
 import * as store from './save.js';
 
-const TIPS = ['Skills need your weapon in your hands.', 'Press ~ to reach your second row of slots.', 'Adventurers remember you. Greet them twice.', 'Press Enter to talk to anyone nearby.', 'Drag a skill or a potion onto any slot of the bar.', 'Tap any direction twice to roll that way.', 'Press Ctrl to show the cursor, and again to hide it.', 'Every key can be changed under Menu, Shortkeys.', 'The board in the square changes every in-game day.', 'Hobb lets you rest until morning, free of charge.', 'Scroll to look at your character up close.'];
+const TIPS = ['Skills need your weapon in your hands.', 'Press ~ to reach your second row of slots.', 'Adventurers remember you. Greet them twice.', 'Press Enter to talk to anyone nearby.', 'Drag a skill or a potion onto any slot of the bar.', 'Tap any direction twice to roll that way.', 'Press Ctrl to show the cursor, and again to hide it.', 'Hold the right mouse button with a longsword to guard, then let go to thrust.', 'Axe and hammer have their own right click attack.', 'Every key can be changed under Menu, Shortkeys.', 'The board in the square changes every in-game day.', 'Hobb lets you rest until morning, free of charge.', 'Scroll to look at your character up close.'];
 const QUALITY = { low: 0.65, high: 1, ultra: 1.4 }; // ultra draws more pixels than the screen has, then shrinks the picture
 
 class Game {
@@ -113,7 +113,7 @@ class Game {
     if (name === 'train') {
       for (const k of ['dummy1', 'dummy2', 'dummy3']) this.dummy(P[k], { x: 0, z: -3.4 });
       this.villager('trainer', P.trainer); this.ui.setQuests([]); this.ui.setGuide(null);
-      if (s.tutorial_done) this.exitOpen = true; else { this.tutorial = new Tutorial(this); this.tutorial.next(); }
+      if (s.tutorial_done) { this.exitOpen = true; p.place(P.exit[0], P.exit[1] + 6, 0); } else { this.tutorial = new Tutorial(this); this.tutorial.next(); }
     } else {
       this.tutorial = null; this.ui.setGuide(null);
       for (const id of ['oathkeeper', 'smith', 'alchemist', 'innkeeper']) this.villager(id, P[id]);
@@ -146,7 +146,7 @@ class Game {
     return n;
   }
   hitDummy(d, damage, who, kind) {
-    const mine = who === this.player, at = d.pos.clone(); at.y += 1.2; d.hit(who.pos, kind === 'cleave' ? 4.4 : mine ? 2.6 : 1.8);
+    const mine = who === this.player, at = d.pos.clone(); at.y += 1.2; const from = kind === 'pull' ? d.pos.clone().multiplyScalar(2).sub(who.pos) : who.pos; d.hit(from, kind === 'cleave' || kind === 'slam' ? 4.4 : kind === 'pull' ? 3.8 : mine ? 2.6 : 1.8);
     if (d.pos.distanceTo(this.player.pos) > 16) return; const near = at.clone().lerp(who.pos.clone().setY(at.y), 0.18);
     this.particles.burst(near, mine ? 12 : 6, { color: '#d9b96c', speed: 2.6, up: 2.4, size: 0.04 }); if (mine) { this.particles.burst(near, 5, { color: '#fff2c8', speed: 4.5, up: 1.4, size: 0.03, life: 0.25, gravity: 0 }); this.ui.float(at, String(damage), this.player.crit ? 'crit' : kind ?? ''); sfx.hit(); }
   }
@@ -156,7 +156,7 @@ class Game {
   emit(name, data) { this.tutorial?.event(name, data); if (name === 'hit' || name === 'cleave') this.quests?.hit(); }
   give(xp, title) {
     if (title) this.ui.toast(title, 'good'); this.ui.toast(`+${xp} XP`); sfx.quest(); const p = this.save.player, ups = store.gainXp(p, xp);
-    if (ups) { sfx.level(); this.player.refresh(true); this.after(0.7, () => this.ui.banner(`Level ${p.level}`, 'You feel stronger')); const q = this.player.pos.clone(); q.y += 0.2; this.particles.burst(q, 46, { color: '#ffd98a', speed: 1.6, up: 3.4, size: 0.055, life: 1.3, gravity: 1.2 }); }
+    if (ups) { sfx.level(); this.player.refresh(true); this.after(0.7, () => this.ui.banner(`Level ${p.level}`, `+${ups * 2} SP. Open the skill window to use it.`)); const q = this.player.pos.clone(); q.y += 0.2; this.particles.burst(q, 46, { color: '#ffd98a', speed: 1.6, up: 3.4, size: 0.055, life: 1.3, gravity: 1.2 }); }
     this.party(); this.windows.refreshAll(); this.persist();
   }
   stoneFlash() { const s = this.zone.info.poi.stone, q = new THREE.Vector3(s[0], this.zone.height(...s) + 1.6, s[1]); this.particles.burst(q, 60, { color: '#7ff0c0', speed: 2.4, up: 3.2, size: 0.07, life: 1.6, gravity: 0.2 }); }
@@ -168,8 +168,8 @@ class Game {
   nearby() { const p = this.player; let best = null, score = 2.7; for (const w of this.people) { if (w.away || w.fighting) continue; const d = w.distance(p.pos) + (w.companion ? 0.9 : 0) - (w.title ? 1 : 0); if (w.distance(p.pos) > 2.7) continue; if (d < score) { score = d; best = w; } } return best; }
   spot() {
     if (this.mode !== 'play' || this.player.locked || this.player.move || this.player.dodge || !this.player.grounded) return null; const p = this.player.pos, P = this.zone.info.poi, near = (s, r) => Math.hypot(p.x - s[0], p.z - s[1]) < r;
-    if (this.exitOpen && near(P.exit, 2.6)) return { text: 'Travel to Hearthmere', go: () => this.travel() };
-    if (P.portal && near(P.portal, 2.4)) return { text: 'Enter the portal', go: () => this.windows.show('portal') };
+    if (this.exitOpen && near(P.exit, 2.4)) return { text: this.save.tutorial_done ? 'Return to Hearthmere' : 'Travel to Hearthmere', go: () => this.travel() };
+    if (this.zone.name === 'town' && near(P.portal, 2.4)) return { text: 'Enter the portal', go: () => this.windows.show('portal') };
     const board = P.board && near(P.board, 2.4), w = this.nearby(), post = w && Object.values(this.villagers).includes(w);
     if (w && (post || !board)) { const id = Object.keys(this.villagers).find((k) => this.villagers[k] === w); return { text: `Talk to ${w.name}`, go: () => id === 'trainer' ? (this.tutorial ? this.tutorial.talkTrainer() : Tutorial.after(this)) : id ? this.quests.talk(id) : this.quests.adventurer(w) }; }
     if (board) return { text: 'Read the notice board', go: () => this.quests.board() };
@@ -198,9 +198,9 @@ class Game {
     document.addEventListener('pointerlockerror', () => { if (++this.lockFails > 1) this.noLock = true; });
     this.lockFails = 0;
     c.addEventListener('contextmenu', (e) => e.preventDefault());
-    c.addEventListener('mousedown', (e) => { startAudio(); if (this.freeCursor && this.mode === 'play' && e.button === 0) this.freeCursor = false; if (this.mode === 'create') { drag = { hero: true }; return; } if (this.mode !== 'play') return; if (this.captured) { if (e.button === 0) this.player.attack(); return; } drag = { d: 0, b: e.button }; if (!this.noLock) this.capture(); });
+    c.addEventListener('mousedown', (e) => { startAudio(); if (this.freeCursor && this.mode === 'play' && e.button === 0) this.freeCursor = false; if (this.mode === 'create') { drag = { hero: true }; return; } if (this.mode !== 'play') return; if (this.captured) { if (e.button === 0) this.player.attack(); if (e.button === 2) this.player.heavy(true); return; } if (this.noLock && e.button === 2) this.player.heavy(true); drag = { d: 0, b: e.button }; if (!this.noLock) this.capture(); });
     addEventListener('mousemove', (e) => { const m = this.settings.mouse; if (this.mode === 'create' && drag && this.hero) { this.hero.spin += e.movementX * 0.011; return; } if (this.mode !== 'play') return; if (this.captured) { if (Math.abs(e.movementX) < 400) this.player.look(e.movementX * m, e.movementY * m); } else if (drag) { drag.d += Math.abs(e.movementX) + Math.abs(e.movementY); this.player.look(e.movementX * 1.4 * m, e.movementY * 1.4 * m); } });
-    addEventListener('mouseup', () => { if (drag && !drag.hero && !this.captured && this.noLock && !this.windows.any && drag.b === 0 && drag.d < 6) this.player.attack(); drag = null; });
+    addEventListener('mouseup', (e) => { if (e.button === 2 && this.mode === 'play') this.player.heavy(false); if (drag && !drag.hero && !this.captured && this.noLock && !this.windows.any && drag.b === 0 && drag.d < 6) this.player.attack(); drag = null; });
     c.addEventListener('wheel', (e) => { e.preventDefault(); if (this.mode === 'play' && !this.player.locked) this.player.wheel(e.deltaMode ? e.deltaY * 33 : e.deltaY); }, { passive: false });
     const press = { jump: () => this.player.jump(), dash: () => this.player.roll(), weapon: () => this.player.toggleWeapon(), row: () => this.ui.swapRow(), walk: () => { this.player.walking = !this.player.walking; this.ui.toast(this.player.walking ? 'Walking' : 'Running'); }, talk: () => this.near?.go(), chat: () => this.ui.openSay(), cursor: () => this.toggleCursor(), inventory: () => this.windows.toggle('inventory'), character: () => this.windows.toggle('character'), skills: () => this.windows.toggle('skills') };
     const tapped = {};
@@ -216,7 +216,7 @@ class Game {
       if (does?.startsWith('slot')) { const id = this.save.player.skill_bars[this.ui.row][Number(does.slice(4)) - 1]; if (id) this.player.use(id); } else press[does]?.();
     });
     addEventListener('beforeunload', (e) => { if (this.mode === 'play' && !this.manual) { this.persist(); e.preventDefault(); } });
-    addEventListener('keyup', (e) => { this.keys[e.code] = false; }); addEventListener('blur', () => { this.keys = {}; });
+    addEventListener('keyup', (e) => { this.keys[e.code] = false; }); addEventListener('blur', () => { this.keys = {}; this.player?.heavy(false); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.persist(); });
   }
 
@@ -225,7 +225,7 @@ class Game {
     requestAnimationFrame(this.loop); if (this.manual) return; const gap = 1000 / this.settings.cap; this.last ??= now - gap; if (now - this.last < gap - 2.5) return; const real = (now - this.last) / 1000; this.last = now;
     this.adapt(real); this.step(Math.min(0.05, real)); this.draw(Math.min(0.05, real));
   }
-  draw(dt) { this.renderer.render(this.scene, this.camera); if (this.windows.preview) this.windows.stage.render(this.renderer, this.windows.preview, dt); }
+  draw(dt) { this.windows.drawViews(this.renderer, dt); this.renderer.render(this.scene, this.camera); }
   step(dt) {
     const cam = this.camera; this.time += dt;
     if (this.mode === 'create' && this.hero) { const h = this.hero, y = h.group.position.y, wide = cam.aspect > 1.15; h.group.children[0].rotation.y = h.spin; h.body.update(dt); h.body.settle(dt); h.body.shade(this.zone.sunAt(0, 3.6)); const z = (h.zoom = THREE.MathUtils.damp(h.zoom ?? 0, this.closer ? 1 : 0, 4, dt)); cam.position.set(wide ? -0.15 + z * 0.02 : 0, y + 1.28 + z * 0.27, 3.6 + (wide ? 3.0 - z * 1.78 : 4.6 - z * 1.6)); cam.lookAt(wide ? -0.86 + z * 0.52 : 0, y + (wide ? 1.0 + z * 0.54 : 0.35 + z * 0.6), 3.6); }

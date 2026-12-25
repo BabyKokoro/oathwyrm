@@ -29,17 +29,17 @@ def skin(gender):
     a=np.array(im.pixels[:]).reshape(1024,1024,4)[::-1,:,:3];a[a.sum(2)==0]=1;Image.fromarray((np.clip(a,0,1)**(1/2.2)*255).astype(np.uint8)).resize((1024,1024)).save(T+f'skin_{gender}.jpg',quality=88)
 for q in 'mf':skin(q)
 # eye front view: grey iris that the game tints, dark rim, lid shadow and two small lights
-S=512;y,x=np.mgrid[0:S,0:S];X_=(x-S/2)/(S/2);Y_=(y-S/2)/(S/2);r=np.hypot(X_,Y_)*math.sin(1.25);an=np.arctan2(Y_,X_);IR=.555;im=np.zeros((S,S,3));im[:]=(.90,.885,.87);k=np.clip((r-.60)/.35,0,1)[...,None];im=im*(1-k)+np.array((.74,.56,.53))*k
+S=512;y,x=np.mgrid[0:S,0:S];X_=(x-S/2)/(S/2);Y_=(y-S/2)/(S/2);r=np.hypot(X_,Y_)*math.sin(1.25);an=np.arctan2(Y_,X_);IR=.515;im=np.zeros((S,S,3));im[:]=(.80,.775,.755);k=np.clip((r-.56)/.36,0,1)[...,None];im=im*(1-k)+np.array((.66,.44,.41))*k
 fib=.5+.5*np.sin(an*61+3*np.sin(an*9)+r*9);fib2=.5+.5*np.sin(an*27+2*np.sin(an*5+1));q=np.clip(r/IR,0,1);v=.44+.50*np.clip(Y_*math.sin(1.25)/IR*.75+.42,0,1);v=v*(.78+.26*fib*fib2)*(1-.72*np.clip((q-.80)/.2,0,1)**1.4)*(1-.45*np.clip((.52-q)/.2,0,1));a=np.clip((IR-r)/.022,0,1)[...,None];im=im*(1-a)+v[...,None]*a
-p=np.clip((.225-r)/.022,0,1)[...,None];im=im*(1-p)+.012*p;im*=(1-.50*np.clip((-Y_-.12)/.42,0,1)**1.2)[...,None]
-for cx,cy,rad,al in((-.17,-.20,.105,1.),(.17,.19,.055,.55)):
+p=np.clip((.225-r)/.022,0,1)[...,None];im=im*(1-p)+.012*p;im*=(1-.62*np.clip((-Y_-.06)/.44,0,1)**1.1)[...,None]
+for cx,cy,rad,al in((-.15,-.18,.075,.95),(.15,.17,.045,.30)):
     d=np.hypot(X_-cx,Y_-cy);g_=np.clip((rad-d)/.02,0,1)[...,None]*al;im=im*(1-g_)+g_
 Image.fromarray((np.clip(im,0,1)**(1/2.2)*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.7)).transpose(Image.FLIP_TOP_BOTTOM).save(T+'eye.png')
 # hair: left half opaque strands, right half four locks that split into finer points
 S=1024;im=np.zeros((S,S,4));yy=np.linspace(0,1,S)
 def strands(w,k):
     b=np.convolve(g.random(w+40),np.ones(k)/k,'same')[20:20+w];return (b-b.min())/(b.max()-b.min()+1e-9)
-base=.45*strands(S,3)+.55*strands(S,11);fine=np.array(Image.fromarray((g.random((S//40,S))*255).astype(np.uint8)).resize((S,S),Image.BICUBIC))/255;col=.60+.34*base[None]+.10*(fine-.5);im[...,:3]=np.clip(col,0,1)[...,None];im[:,:S//2,3]=1
+base=.45*strands(S,3)+.55*strands(S,11);fine=np.array(Image.fromarray((g.random((S//40,S))*255).astype(np.uint8)).resize((S,S),Image.BICUBIC))/255;col=.44+.56*base[None]**1.25+.12*(fine-.5);im[...,:3]=np.clip(col,0,1)[...,None];im[:,:S//2,3]=1
 for c in range(4):
     w=S//8;x0=S//2+c*w;u=(np.arange(w)+.5)/w;tips=np.zeros(w);cen=np.sort(g.uniform(.10,.90,5+c%2))
     for q in cen:tips=np.maximum(tips,g.uniform(.80,1.0)*np.clip(1-(np.abs(u-q)/g.uniform(.13,.2))**1.5*.42,0,1))

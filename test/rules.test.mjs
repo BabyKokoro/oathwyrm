@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gainXp, xpToNext, validName, newSave, upgrade, addItem, takeItem, count, LEVEL_CAP } from '../src/save.js';
-import { SKILLS, ITEMS } from '../src/data.js';
+import { SKILLS, ITEMS, blocked, spTotal, spUsed, levelFor, SKILL_MAX } from '../src/data.js';
 import { stats } from '../src/stats.js';
 import { EXCHANGES, INTENTS } from '../src/lines.js';
 import { readFileSync } from 'node:fs';
@@ -43,4 +43,10 @@ test('saves from the first build are upgraded once and keep progress', () => {
 test('skills and items have everything the windows need', () => {
   for (const [id, k] of Object.entries({ ...SKILLS, ...ITEMS })) { assert.match(id, /^(skill|item)\./); assert.ok(k.name && k.text && k.icon, id); }
   for (const k of Object.values(SKILLS)) assert.ok(['Active', 'Passive', 'Buff'].includes(k.type) && k.level >= 1 && k.level <= LEVEL_CAP);
+});
+test('skill points: order, level and SP all count', () => {
+  const start = newSave('Aldric', { weapon: 'axe' }, 'town.hearthmere').player.skills; assert.deepEqual(start, { 'skill.cleave': 1 }); assert.equal(spTotal(1) - spUsed(start), 0);
+  assert.match(blocked('skill.ground_slam', start, 1), /level 3/); assert.equal(blocked('skill.ground_slam', start, 3), null); assert.match(blocked('skill.ground_slam', {}, 3), /Cleave first/); assert.match(blocked('skill.cleave', { 'skill.cleave': SKILL_MAX }, 24), /Highest/);
+  assert.match(blocked('skill.cleave', { 'skill.cleave': 1, 'skill.ground_slam': 4 }, 3), /No SP/); assert.ok(levelFor('skill.whirlwind', SKILL_MAX) <= LEVEL_CAP);
+  for (const [id, k] of Object.entries(SKILLS)) { assert.equal(k.at.length, 2, id); if (k.from) assert.ok(SKILLS[k.from].branch === k.branch && SKILLS[k.from].at[1] < k.at[1] && SKILLS[k.from].level <= k.level, id); }
 });

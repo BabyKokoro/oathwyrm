@@ -58,7 +58,13 @@ class Face:
         bx0,bx1=ex0-.0040,ex1+(.0065 if f else .0060);bt=(X-bx0)/(bx1-bx0);base=top+(.0105 if f else .0070);arc=np.interp(bt,[0,.35,.68,1],[-.0006,.0016,.0032,-.0008] if f else [-.0022,.0008,.0034,.0006]);bz=base+arc;wd=(.0020 if f else .0029)*(1-.62*np.clip((bt-.35)/.65,0,1)**1.3)*np.clip((bt+.06)/.14,.45,1)
         an=.95-1.05*np.clip(bt,0,1);aa=(X-bx0)*np.sin(an)-(z-bz)*np.cos(an);str_=rng.random(900);hair=np.interp((aa*2600)%900,np.arange(900),gf(str_,1.0,mode='wrap'));hair=(hair-hair.min())/np.ptp(hair);e=np.abs(z-bz)/wd;k=np.clip(1.25-e**1.5+(hair-.5)*.9,0,1)*np.clip((bt+.05)/.14,0,1)*np.clip((1.03-bt)/.10,0,1);k=np.where(e<1.7,k,0);c=mix(gf(k,1.0)*(.94 if not f else .86),(.13,.085,.07))
         # quiet skin grain, white outside so it melts into the body picture
-        c*=1+(gf(rng.random((S,S)),1.2)-.5)[...,None]*.05;ed=np.clip((HALF-X)/.016,0,1)*np.clip((z-LOW)/.016,0,1)*np.clip((LOW+2*HALF-z)/.02,0,1)*np.clip((.082-np.hypot(X,np.clip(-.045-z,0,1)*.75))/.016,0,1);c=1*(1-ed[...,None])+c*ed[...,None]
+        nz1=lambda q:(lambda a:(a-a.mean())/a.std())(gf(rng.random((S,S)),q))
+        # living skin is never one colour: large warm and cool patches, small freckles, fine pores
+        c=c*(1+.016*nz1(26)[...,None]*np.array((.2,1.,1.1)))*(1+.012*nz1(9)[...,None]*np.array((.4,1.,.9)));c=c*(1-.030*np.clip(nz1(1.0),-1.5,2.5)[...,None]*np.array((.7,1.,1.05))*np.clip(1-body*.8,0,1)[...,None])
+        fr=np.clip(nz1(1.7)-2.35,0,1)*np.exp(-((X-.026)/.024)**2-((z+.026)/.020)**2);c=mix(np.clip(fr*1.2,0,1)*.40,(.66,.44,.34))
+        fold=np.exp(-((X-(.0175+.55*np.clip(s.tip-.004-z,0,.05)))/.0026)**2)*np.clip((s.tip+.002-z)/.006,0,1)*np.clip((z-s.mz.mean()+.004)/.012,0,1);c=mix(gf(fold,3)*(.20 if f else .30),(.72,.52,.47))
+        bag=np.exp(-((z-Lw+.0085+.004*(t-.5)**2*4)/.0016)**2)*np.clip(t+.05,0,1)*np.clip(1.0-t,0,1)*2.2;c=mix(gf(np.clip(bag,0,1),2)*(.16 if f else .24),(.74,.54,.52))
+        ed=np.clip((HALF-X)/.016,0,1)*np.clip((z-LOW)/.016,0,1)*np.clip((LOW+2*HALF-z)/.02,0,1)*np.clip((.082-np.hypot(X,np.clip(-.045-z,0,1)*.75))/.016,0,1);c=1*(1-ed[...,None])+c*ed[...,None]
         Image.fromarray((np.clip(c,0,1)**(1/2.2)*255).astype(np.uint8)).save(out+f'face_{g}.jpg',quality=92,subsampling=0)
     def lashes(s):
         "short dark blades along the upper lid; returns vertices, triangles"

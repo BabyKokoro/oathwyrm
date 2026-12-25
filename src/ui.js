@@ -44,6 +44,8 @@ export class UI {
   relabel() { const c = this.game.controls; this.slots.forEach((s, i) => { s.firstChild.textContent = c.name(`slot${i + 1}`); }); this.rowKey.firstChild.textContent = c.name('row'); this.pt = null; }
   /** Put a skill or item on a slot of the row that is showing. */
   assign(i, id) { const bar = this.game.save.player.skill_bars[this.row]; if (id) for (let k = 0; k < 10; k++) if (bar[k] === id) bar[k] = null; bar[i] = id; this.fillBar(); this.game.persist(); this.game.emit('assign', id); }
+  /** A skill that was reset leaves the bar. */
+  dropUnlearned() { const p = this.game.save.player; for (const bar of p.skill_bars) bar.forEach((id, i) => { if (id?.startsWith('skill.') && !p.skills[id]) bar[i] = null; }); this.fillBar(); }
   fillBar() {
     const s = this.game.save, ids = s.player.skill_bars[this.row];
     this.rowKey.lastChild.textContent = String(this.row + 1);
@@ -66,6 +68,8 @@ export class UI {
   }
   setPrompt(text) { if (this.pt === text) return; this.pt = text; this.prompt.hidden = !text; if (text) this.prompt.replaceChildren(el('kbd', {}, this.game.controls.name('talk')), el('span', {}, text)); }
   toast(text, kind = '') { const t = el('div', { class: 'toast ' + kind }, text); this.toasts.append(t); while (this.toasts.childElementCount > 3) this.toasts.firstChild.remove(); setTimeout(() => t.classList.add('out'), 2600); setTimeout(() => t.remove(), 3100); }
+  /** Tab shows which mode the character is in. */
+  mode(on) { this.modeBox?.remove(); const t = (this.modeBox = el('div', { class: 'mode ' + (on ? 'on' : '') }, 'Combat mode: ', el('b', {}, on ? 'on' : 'off'))); this.hud.append(t); setTimeout(() => t.remove(), 1900); }
   banner(title, sub) { const b = el('div', { class: 'banner' }, el('strong', {}, title), el('span', {}, sub)); this.root.append(b); setTimeout(() => b.remove(), 4600); }
   feed(text, kind = 'info') { this.addLog(el('p', { class: kind }, text)); }
   addLog(p) { this.log.append(p); while (this.log.childElementCount > 40) this.log.firstChild.remove(); this.log.scrollTop = 1e6; }
@@ -85,7 +89,7 @@ export class UI {
     const g = this.game, cam = g.camera.position;
     const names = [], boxes = [];
     for (const who of [...g.people].sort((a, b) => a.pos.distanceToSquared(g.player.pos) - b.pos.distanceToSquared(g.player.pos))) {
-      const d = who.pos.distanceTo(g.player.pos), show = !who.away && d < 13 && who.group.visible && !this.talking && !g.windows.preview;
+      const d = who.pos.distanceTo(g.player.pos), show = !who.away && d < 13 && who.group.visible && !this.talking;
       let t = this.tags.get(who);
       if (!show) { if (t) { t.remove(); this.tags.delete(who); } continue; }
       const key = (who.title ?? `Lv ${who.level}`) + (who.guild && d < 6 ? ` · ${who.guild}` : '');
