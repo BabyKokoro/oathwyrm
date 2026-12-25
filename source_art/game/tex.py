@@ -44,7 +44,7 @@ for c in range(4):
     w=S//8;x0=S//2+c*w;u=(np.arange(w)+.5)/w;tips=np.zeros(w);cen=np.sort(g.uniform(.10,.90,5+c%2))
     for q in cen:tips=np.maximum(tips,g.uniform(.80,1.0)*np.clip(1-(np.abs(u-q)/g.uniform(.13,.2))**1.5*.42,0,1))
     ed=np.clip(np.minimum(u,1-u)/.10,0,1)**.7;ln=(tips-.05*g.random(w))*(.35+.65*ed);im[:,x0:x0+w,3]=np.clip((ln[None]-yy[:,None])*28+.5,0,1)
-    rt=np.convolve(np.pad(g.random(w),2,'wrap'),np.ones(5)/5,'valid')[:w];rt=(rt-rt.min())/np.ptp(rt)*.075+.012*g.random(w);im[:,x0:x0+w,3]*=np.clip((yy[:,None]-rt[None])*60+.5,0,1) # fine roots instead of a square edge
+    rt=np.convolve(np.pad(g.random(w),2,'wrap'),np.ones(5)/5,'valid')[:w];rt=(rt-rt.min())/np.ptp(rt)*.0-.02;im[:,x0:x0+w,3]*=np.clip((yy[:,None]-rt[None])*60+.5,0,1) # fine roots instead of a square edge
     im[:,x0:x0+w,:3]*=(.86+.14*np.clip(np.minimum(u,1-u)/.2,0,1))[None,:,None]
 Image.fromarray((im.clip(0,1)*255).astype(np.uint8)).save(T+'hair.png')
 # cloth weave
