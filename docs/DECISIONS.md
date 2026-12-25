@@ -76,6 +76,7 @@ Keputusan lama tidak dihapus. Jika berubah, buat catatan baru dan sebutkan yang 
 | D-070 | 26 Des 2026 | Pakaian awal karakter wanita dewasa berupa crop top. Karakter pria tetap memakai tank top | Permintaan pengguna | Pengguna |
 | D-071 | 26 Des 2026 | Setiap patch dicatat di `CHANGELOG.md`. Nomornya v0.0.x sampai rilis pertama v0.1.0 | Permintaan catatan patch dari pengguna. Penomoran adalah pilihan Claude | Pengguna |
 | D-072 | 26 Des 2026 | Patch baru diunduh diam-diam, lalu dipakai saat game ditutup dan dibuka lagi | Mencegah file berganti di tengah permainan | Claude |
+| D-073 | 26 Des 2026 | Identitas PWA adalah `/oathwyrm/` dan tidak boleh diubah lagi | `./` terbaca sebagai alamat utama dan bentrok dengan aplikasi pengguna yang lain | Claude |
 
 ## Menunggu keputusan
 

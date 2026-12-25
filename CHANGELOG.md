@@ -2,9 +2,11 @@
 
 Patch terbaru berada di atas. Rencana patch berikutnya ada di [ROADMAP](docs/ROADMAP.md).
 
-## v0.0.5 (sedang dikerjakan)
+## v0.0.5 (26 Desember 2026)
 
 **Diperbaiki**
+- Oathwyrm punya identitas aplikasi sendiri. Sebelumnya Chrome menganggapnya sama dengan aplikasi lain di alamat `babykokoro.github.io`
+- File offline yang terhapus oleh aplikasi lain di alamat yang sama disimpan ulang secara otomatis
 - Patch baru tidak lagi mengganti file saat game sedang dimainkan. Patch dipakai setelah game ditutup dan dibuka lagi
 - Jika browser tidak mendukung 3D, layar loading sekarang menjelaskan sebabnya
 

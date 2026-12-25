@@ -11,6 +11,7 @@ writeFileSync(join(root, 'sw.js'), `const CACHE = 'oathwyrm-${version}';
 const FILES = ${JSON.stringify(['./', ...files.map((f) => './' + f)])};
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('oathwyrm-') && n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
+self.addEventListener('message', (e) => { if (e.data === 'refill') e.waitUntil(caches.open(CACHE).then(async (c) => { for (const f of FILES) if (!(await c.match(f, { ignoreVary: true }))) await c.add(f).catch(() => {}); })); });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(caches.open(CACHE).then((c) => c.match(e.request, { ignoreSearch: true, ignoreVary: true })).then((hit) => hit ?? fetch(e.request)));

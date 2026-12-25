@@ -258,4 +258,7 @@ class Game {
 
 const start = async () => { const game = new Game(); window.oathwyrm = game; /* used by the automated tests */ await game.boot(); };
 start().catch((e) => { console.error(e); $('#loading .what').textContent = 'The game could not start'; $('#loading .tip').textContent = /WebGL/i.test(String(e)) ? 'This browser has no 3D support. Turn on hardware acceleration, then reload.' : 'Check your connection, then reload the page.'; });
-if (import.meta.env.PROD && 'serviceWorker' in navigator && !import.meta.env.VITE_NO_SW) navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js').catch(() => {});
+if (import.meta.env.PROD && 'serviceWorker' in navigator && !import.meta.env.VITE_NO_SW) {
+  // Other apps on the same address may delete our stored files. Fetch them again, but never while a new version is on its way.
+  navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js').then(async () => { const r = await navigator.serviceWorker.ready; await r.update(); if (!r.installing && !r.waiting) r.active.postMessage('refill'); }).catch(() => {});
+}

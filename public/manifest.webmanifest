@@ -2,7 +2,7 @@
   "name": "Oathwyrm",
   "short_name": "Oathwyrm",
   "description": "An offline 3D action RPG with companions and adventurers who live their own lives.",
-  "id": "./",
+  "id": "/oathwyrm/",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

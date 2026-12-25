@@ -1,7 +1,7 @@
 # PROGRESS: status terakhir
 
 **Diperbarui:** 26 Desember 2026
-**Tahap:** v0.0.4 sudah tayang, v0.0.5 dikerjakan
+**Tahap:** v0.0.4 sudah tayang, v0.0.5 menunggu merge
 
 ## Selesai pada versi ini (T-005)
 
