@@ -1,0 +1,24 @@
+# Godot
+.godot/
+.import/
+build/
+export_presets.cfg
+
+# Blender backups
+*.blend1
+*.blend2
+
+# Python
+__pycache__/
+
+# Local output
+source_art/**/out/
+
+# Secrets and personal saves
+.env
+*.key
+saves/
+
+# System
+.DS_Store
+Thumbs.db
