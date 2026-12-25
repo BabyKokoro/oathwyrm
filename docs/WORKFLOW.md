@@ -7,7 +7,7 @@ GitHub menampilkan diagram di bawah ini secara otomatis.
 ```mermaid
 flowchart TD
     A[Kesepakatan dan PRD] --> B[Dokumen inti lengkap]
-    B --> C[Repositori GitHub dan proyek Godot kosong]
+    B --> C[Repositori GitHub dan proyek kosong]
     C --> D[Uji performa di laptop]
     D --> E{Minimal 30 fps?}
     E -- Tidak --> F[Turunkan batas aset atau ganti renderer]

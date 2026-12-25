@@ -27,3 +27,15 @@ cd source_art/hero && python3 batch.py full
 `CAM=1` is the town road and `CAM=2` is the square.
 
 These scenes are high-detail targets. They are not game-ready: the game needs lighter models that follow the limits in `docs/IO_CONTRACT.md`.
+
+## Aset yang dipakai di dalam game (`game/`)
+
+| Skrip | Hasil |
+|---|---|
+| `char.py`, `export.py`, `bvh.py`, `tex.py` | `char_m.glb`, `char_f.glb`, tekstur kulit, mata, rambut, dan kain |
+| `textures.py` | Tekstur tanah, batu, kayu, atap, dan daun |
+| `zone.py` | Pembuat bangunan, pohon, dan cahaya yang dihitung di awal |
+| `town.py`, `train.py` | Hearthmere dan tempat latihan |
+| `sky.py` | Langit dan pegunungan |
+
+Butuh Python dengan paket `bpy`, data MPFB2 (`MPFB_DATA`), dan rekaman gerak CMU dalam format BVH (`CMU_MOCAP`). Hasilnya masuk ke `source_art/game/out/`, lalu disalin ke `public/assets/`. Setelah itu jalankan `node tools/make-lods.mjs`.

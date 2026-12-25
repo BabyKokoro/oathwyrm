@@ -14,7 +14,7 @@ flowchart LR
     G --> H{Pengguna setuju?}
     H -- Revisi --> C
     H -- Setuju --> I[Ekspor .glb]
-    I --> J[Impor ke Godot dan tes]
+    I --> J[Impor ke game dan tes]
 ```
 
 ## 2. Siapa membuat apa
@@ -63,5 +63,5 @@ Blender di laptop bersifat opsional karena CPU laptop berada di bawah persyarata
 - [ ] Jumlah segitiga dan ukuran tekstur dalam batas
 - [ ] Skala dan titik asal benar
 - [ ] Tidak ada permukaan terbalik
-- [ ] Impor Godot tanpa galat
+- [ ] Impor ke game tanpa galat
 - [ ] Pratinjau disetujui

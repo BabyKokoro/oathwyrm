@@ -6,7 +6,7 @@ Repo: https://github.com/BabyKokoro/oathwyrm
 
 | Langkah | Pelaksana |
 |---|---|
-| Membuat repo privat dan memberi akses ke Claude | Pengguna |
+| Membuat repo (publik) dan memberi akses ke Claude | Pengguna |
 | Apply patch, tes, commit, push ke branch fitur | Claude |
 | Membuat pull request | Claude |
 | Review dan merge ke `main` | Pengguna |
@@ -60,7 +60,7 @@ Tipe berikut memakai Git LFS: `.blend`, `.glb`, `.png`, `.jpg`, `.wav`, `.ogg`, 
 ## 7. Yang tidak boleh masuk repo
 
 - Kata sandi, token, atau kunci
-- Folder `.godot/` dan hasil build
+- Folder `node_modules/`, `dist/`, `.godot/`, dan hasil build lain
 - File save pribadi
 - Aset tanpa lisensi
 

@@ -17,7 +17,9 @@
 
 Teks pemain disimpan sebagai data, tidak ditulis langsung di kode.
 
-## 3. Kode GDScript
+## 3. Kode
+
+Aturan nama `snake_case` dan tipe data berlaku jika Godot dipilih. Kode JavaScript memakai `camelCase` untuk fungsi dan variabel.
 
 1. Gunakan tipe data pada variabel, parameter, dan nilai kembali.
 2. File dan fungsi memakai `snake_case`, class memakai `PascalCase`, konstanta memakai `UPPER_CASE`.
@@ -26,7 +28,9 @@ Teks pemain disimpan sebagai data, tidak ditulis langsung di kode.
 5. Angka keseimbangan berada di `data/`.
 6. Keacakan memakai pembangkit dengan benih yang dapat diatur supaya hasil tes dapat diulang.
 7. Galat tidak boleh disembunyikan. Tampilkan pesan yang menjelaskan apa dan di mana.
-8. Peringatan baru dari Godot diperlakukan sebagai masalah.
+8. Peringatan baru saat membangun atau menjalankan game diperlakukan sebagai masalah.
+9. Pilihan tampilan yang penting, misalnya rambut, wajah, dan zirah, ditunjukkan sebagai pilihan kepada pengguna sebelum dianggap final.
+10. Setiap fitur harus tetap berjalan tanpa internet dan setelah dipasang sebagai PWA.
 
 ## 4. Data dan save
 

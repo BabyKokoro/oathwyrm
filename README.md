@@ -2,16 +2,47 @@
 
 An offline 3D action RPG where your companions fight, level up, and remember the journey with you.
 
-**Status:** planning. No playable build yet.
+**Status:** first playable prototype. It covers character creation, the tutorial, and the town of Hearthmere.
 
-![Hearthmere, target look](docs/preview/screen-hud.jpg)
+![Hearthmere in the game](docs/preview/game-hearthmere.jpg)
 
-*Target image made in Blender. This is not a screenshot from the game yet.*
+*Screenshot from the prototype.*
+
+## Play it on your computer
+
+You need [Node.js](https://nodejs.org) 22 or newer.
+
+```bash
+npm ci
+npm run build
+npm run preview
+```
+
+Then open the address shown in the terminal. After the first visit, the game also starts without internet.
+
+| Key | Action |
+|---|---|
+| W A S D | Move |
+| Mouse | Look |
+| Left click | Attack |
+| Space | Dodge |
+| 1 to 0 | Skills |
+| ~ | Switch skill row |
+| F | Talk |
+| Enter | Chat with people nearby |
+| C | Character |
+| Esc | Menu |
 
 ## Built with
 
-- Godot 4.8 (GDScript)
+- three.js and JavaScript
 - Blender for 3D models
+
+## Tests
+
+```bash
+npm test
+```
 
 ## Documents
 

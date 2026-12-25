@@ -68,7 +68,7 @@
 }
 ```
 
-`slot`: `head`, `body`, `arms`, `thighs`, `feet`, `main_weapon`, `secondary_weapon`, atau `costume`. Untuk Warrior, `secondary_weapon` berisi `gauntlet`. Costume tidak boleh memiliki `stats`.
+`slot`: `head`, `body`, `arms`, `thighs`, `feet`, `main_weapon`, `secondary_weapon`, `earrings`, `ring_left`, `ring_right`, atau `necklace`. Item costume memakai `"costume": true` dengan slot yang sama, ditambah `decal` dan `wings`. Untuk Warrior, `secondary_weapon` berisi `gauntlet`. Costume tidak boleh memiliki `stats`.
 
 ## 5. Enemy
 
@@ -136,7 +136,7 @@ Struktur yang sama dipakai pemain dan rekan. Field `ai` hanya dimiliki rekan.
   "level": 2,
   "xp": 35,
   "appearance": {"hair_style": "long", "hair_color": "#A8322D", "skin_color": "#F0C6A0", "cloth_color": "#7E2B3F"},
-  "equipment": {"head": null, "body": "item.worn_cuirass", "arms": null, "thighs": null, "feet": "item.worn_boots", "main_weapon": "item.worn_longsword", "secondary_weapon": null},
+  "equipment": {"head": null, "body": "item.worn_tank_top", "arms": "item.worn_gloves", "thighs": "item.short_trousers", "feet": "item.old_sandals", "main_weapon": "item.wooden_longsword", "secondary_weapon": null, "earrings": null, "ring_left": null, "ring_right": null, "necklace": null},
   "skill_bars": [
     ["skill.cleave", null, null, null, null, null, null, null, null, null],
     [null, null, null, null, null, null, null, null, null, null]

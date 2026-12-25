@@ -16,11 +16,19 @@
 ## 2. Menjalankan tes otomatis
 
 ```bash
-godot --headless --path . --import
-godot --headless --path . -s tests/run_tests.gd
+npm ci
+npm test
 ```
 
-Kode keluar 0 berarti lulus. Kode lain berarti gagal, dan pekerjaan tidak dilanjutkan. Skrip `tests/run_tests.gd` dibuat pada tugas T-002.
+Kode keluar 0 berarti lulus. Kode lain berarti gagal, dan pekerjaan tidak dilanjutkan. Perintah itu membangun game, lalu menjalankan tiga tes:
+
+| File | Isi |
+|---|---|
+| `test/rules.test.mjs` | Nickname, XP, save baru, slot, percakapan, dan manifest PWA |
+| `test/offline.mjs` | Game dibuka ulang tanpa internet |
+| `test/flow.mjs` | Memainkan game dari nickname sampai quest di kota selesai, lalu mengamati petualang AI selama 10 menit waktu game |
+
+`npm run shots` menjalankan tes alur sambil menyimpan gambar layar di `test/shots/`. Tes yang sama berjalan otomatis di GitHub pada setiap pull request.
 
 ## 3. Tes wajib v0.1
 
@@ -45,9 +53,9 @@ Tes AI tercantum di `AI_BEHAVIOR.md` bagian 9.
 
 1. Pastikan suhu saat diam sudah normal. Jika GPU masih sekitar 90 °C saat hampir tanpa beban, tunda pengujian.
 2. Tutup browser dan aplikasi berat, lalu sambungkan pengisi daya.
-3. Jalankan scene uji selama 10 menit pada 1280×720.
+3. Buka game, tekan Esc, lalu nyalakan **Show FPS**. Bermain di Hearthmere selama 10 menit.
 4. Catat fps rata-rata, fps terendah, RAM, dan suhu.
-5. Ulangi dengan renderer lain, lalu bandingkan.
+5. Ulangi dengan **Quality: Low** dan **Frame limit: 30 FPS**, lalu bandingkan.
 
 | Tanggal | Renderer | Fps rata-rata | Fps terendah | RAM | Suhu | Hasil |
 |---|---|---|---|---|---|---|

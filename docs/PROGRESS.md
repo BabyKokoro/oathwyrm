@@ -1,41 +1,48 @@
 # PROGRESS: status terakhir
 
 **Diperbarui:** 25 Desember 2026
-**Tahap:** 0. Persiapan
+**Tahap:** versi coba pertama (alur awal, tutorial, dan masuk kota)
 
 ## Selesai
 
-- [x] Nama dan logo dipilih: Oathwyrm
-- [x] Rantai alat diuji: Blender ke `.glb` ke Godot 4.8 dengan satu tes otomatis lulus
-- [x] Draf seluruh dokumen inti
-- [x] Nama class Advanced: Oathblade dan Warbreaker
-- [x] Pratinjau alur awal: loading, nickname, class, kustomisasi, dan pilih kota
-- [x] Model Warrior semi-realistis untuk pratinjau, dengan 3 senjata, 3 gaya rambut, dan pilihan warna
-- [x] HUD ringkas dengan 20 slot skill dalam 2 baris
-- [x] Gambar sasaran 3D Hearthmere: jalan masuk kota dan alun-alun
+- [x] Nama, logo, dan dokumen inti
+- [x] Pratinjau layar dan gambar sasaran
+- [x] Prototipe yang dapat dimainkan di browser: loading, nickname, class, kustomisasi, pilih kota, tutorial 9 langkah, dan Hearthmere
+- [x] Karakter awal dengan kaus kutang, celana pendek, sandal, glove usang, bandana opsional, dan senjata kayu
+- [x] Combo 3 serangan, menghindar, dan Cleave dengan efek berbeda untuk setiap senjata
+- [x] Brannoc dan Ysolde mengikuti pemain
+- [x] 12 petualang AI yang berjalan, mengobrol, berlatih, berbelanja, pergi menjalankan quest, naik level, dan mengingat pemain
+- [x] 1 main quest dua bagian, 1 side quest, 1 daily quest, dan istirahat di penginapan
+- [x] Jendela karakter dengan slot equipment, aksesori, dan costume yang disepakati
+- [x] PWA dan tes otomatis
 
 ## Menunggu pengguna
 
-- [ ] Memberi izin tulis GitHub kepada Claude untuk repo `oathwyrm`
-- [ ] Menilai Warrior tanpa jubah dan posisi lambang guild
-- [ ] Menentukan cara kerja guild
-- [ ] Menambahkan fitur untuk v0.1 sebelum isinya dikunci
-- [ ] Memeriksa suhu laptop yang tercatat 92 °C pada beban GPU 5%
-- [ ] Memastikan sisa ruang SSD. Angka 477 GB mungkin kapasitas total
+- [ ] Memilih engine: three.js (saran) atau Godot
+- [ ] Memilih arah gaya rambut
+- [ ] Mencoba prototipe di laptop dan mencatat fps
+- [ ] Meninjau dan merge pull request
+- [ ] Mengaktifkan GitHub Pages
 
 ## Tugas berikutnya
 
 | ID | Tugas | Syarat mulai |
 |---|---|---|
-| T-001 | Memasukkan dokumen ke repo BabyKokoro/oathwyrm | Izin tulis diberikan |
-| T-002 | Proyek Godot kosong, struktur folder, dan penjalan tes | T-001 di-merge |
-| T-003 | Potongan Hearthmere versi ringan yang dapat dijelajahi, untuk uji performa | T-002 di-merge |
-| T-004 | Uji performa di laptop | T-003 selesai dan suhu aman |
-| T-005 | Prototipe gerak dan combo Warrior | T-004 lulus |
+| T-003 | Perbaikan dari hasil uji main pertama | Pengguna sudah mencoba |
+| T-004 | Rambut dan wajah baru | Arah dipilih |
+| T-005 | Pakaian warga kota dan zirah pertama, dengan lambang guild di dada kiri dan tanpa pelat paha | Rancangan disetujui |
+| T-006 | Skill Warrior berikutnya | Rasa Cleave disetujui |
+| T-007 | Musuh dan stage pertama | T-006 selesai |
+
+## Belum ada atau masih sementara
+
+- Seluruh warga kota memakai pakaian awal yang sama dengan warna berbeda
+- Rambut masih draf dan terlihat kaku dari dekat
+- Musuh, dungeon, perubahan equipment, uang, dan toko belum ada
+- Gambar sasaran lama masih menampilkan lambang di bahu dan pelat paha
 
 ## Belum diuji
 
-- Kemampuan laptop menampilkan versi ringan Hearthmere
-- Performa Godot di laptop
-- Renderer Mobile dan Compatibility di laptop
-- Kualitas aset animasi gratis
+- Fps, RAM, dan suhu di laptop pengguna
+- Rasa kontrol mouse oleh manusia
+- Pemasangan PWA dari GitHub Pages

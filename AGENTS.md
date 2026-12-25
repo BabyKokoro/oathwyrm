@@ -1,6 +1,6 @@
 # AGENTS: instruksi untuk semua agen AI
 
-Oathwyrm adalah action RPG 3D offline untuk satu pemain, dibuat dengan Godot 4.8 dan GDScript. Perangkat target adalah laptop 2 core dengan grafis terintegrasi.
+Oathwyrm adalah action RPG 3D offline untuk satu pemain, dibagikan sebagai PWA. Prototipe memakai JavaScript dan three.js. Pilihan engine akhir menunggu keputusan pengguna, lihat `docs/ARCHITECTURE.md`. Perangkat target adalah laptop 2 core dengan grafis terintegrasi.
 
 ## Baca sebelum bekerja
 
@@ -36,6 +36,7 @@ Permintaan terbaru pengguna → PRD → RULES → IO_CONTRACT → dokumen lainny
 
 ## Larangan
 
+- Menganggap pilihan tampilan penting sudah final tanpa menunjukkannya kepada pengguna.
 - Merge atau push langsung ke `main`.
 - Mengubah file di luar kartu tugas.
 - Mengarang hasil tes, performa, atau lisensi.

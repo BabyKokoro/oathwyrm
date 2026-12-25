@@ -30,10 +30,10 @@ Persetujuan   : keputusan yang harus diambil pengguna
 | Pekerjaan | Input | Output | Tes wajib | Pratinjau |
 |---|---|---|---|---|
 | Dokumen | Keputusan pengguna | File `.md` | Tidak bertentangan dengan PRD | File terbaca |
-| Sistem game | PRD, SCHEMA, kartu tugas | Kode GDScript dan tes | Tes otomatis tanpa layar | Log atau rekaman |
+| Sistem game | PRD, SCHEMA, kartu tugas | Kode game dan tes | Tes otomatis tanpa layar | Log atau rekaman |
 | Data (item, skill, musuh) | SCHEMA | File data | Validasi skema dan rentang angka | Tabel ringkas |
 | Perilaku AI | AI_BEHAVIOR, SCHEMA | Kode dan data kepribadian | Simulasi skenario berulang | Log keputusan |
-| Model 3D | ART_BIBLE, batas poligon | `.blend` dan `.glb` | Jumlah segitiga, skala, impor Godot | Render beberapa sudut |
+| Model 3D | ART_BIBLE, batas poligon | `.blend` dan `.glb` | Jumlah segitiga, skala, impor ke game | Render beberapa sudut |
 | Antarmuka | ART_BIBLE, DESIGN | Scene UI | Terbaca pada 1280×720 | Gambar layar |
 | Dungeon | DESIGN, aset | Scene | Dapat diselesaikan, tanpa celah | Gambar dan rekaman |
 | Performa | Versi yang bisa dimainkan | Catatan fps, RAM, suhu | Memenuhi target PRD | Tabel hasil |
@@ -59,11 +59,11 @@ Angka ini adalah titik awal dan dikoreksi setelah uji performa di laptop.
 
 | Aset | Segitiga maksimum | Tekstur maksimum |
 |---|---|---|
-| Karakter pemain dan rekan | 8.000 | 1024×1024 |
+| Karakter dari dekat | 13.000. Otomatis turun ke sekitar 5.500 dan 3.500 saat jauh | 1024×1024 |
 | Musuh biasa | 5.000 | 1024×1024 |
 | Boss | 12.000 | 2048×2048 |
 | Properti kecil | 800 | 512×512 atau atlas bersama |
-| Seluruh layar | 150.000 | Tidak berlaku |
+| Seluruh layar | 250.000, dikoreksi setelah uji di laptop | Tidak berlaku |
 
 ## 6. Siapa mengerjakan apa
 

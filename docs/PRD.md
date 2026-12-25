@@ -3,7 +3,8 @@
 | | |
 |---|---|
 | Nama | Oathwyrm |
-| Versi dokumen | 0.4 (memuat keputusan pengguna) |
+| Versi dokumen | 0.5 (memuat keputusan pengguna) |
+| Cara dibagikan | PWA: dibuka di browser, dapat dipasang, berjalan tanpa internet |
 | Tanggal | 25 Desember 2026 |
 | Tujuan proyek | Pribadi, dimainkan sendiri |
 | Bahasa game | Inggris sepenuhnya |
@@ -53,12 +54,13 @@ Setiap class memiliki skill sendiri. Class Advanced mendapat **ultimate di level
 - Memori mencatat kejadian penting, misalnya diselamatkan, ditinggalkan, atau mengalahkan boss bersama.
 - Hubungan dengan pemain berubah menurut kejadian tersebut dan memengaruhi dialog serta perilaku.
 
-### Tahap B: petualang lain (versi belum ditentukan)
+### Tahap B: petualang lain
 
-- Sekitar 12 petualang AI yang hidup di dunia yang sama **[USULAN]**.
+- Banyak petualang AI hidup di dunia yang sama dan harus terasa hidup. Prototipe memakai 12 orang, lalu jumlahnya dinaikkan setelah uji performa di laptop.
 - Mereka punya jadwal, menjalankan misi, naik level, dan berganti perlengkapan.
 - Saat tidak terlihat, mereka disimulasikan secara ringkas, bukan dijalankan penuh, supaya CPU tidak terbebani.
 - Mereka dapat ditemui di kota dan direkrut.
+- Mereka juga menjadi anggota guild.
 
 ### Aturan level AI **[USULAN]**
 
@@ -85,7 +87,7 @@ Sistem dialog dibuat di balik satu antarmuka (`DialogueProvider`), sehingga LLM 
 | CPU | AMD Ryzen 3 3250U, 2 core, 4 thread | AI dihitung bergiliran, tidak setiap frame |
 | GPU | Radeon Graphics terintegrasi | Tanpa ray tracing, bayangan dan efek dibatasi |
 | RAM | 9,9 GB, memori GPU berbagi dari sini | Tekstur kecil, aset dimuat per area |
-| Suhu GPU | 92 °C pada penggunaan 5% | Harus diperiksa sebelum uji performa panjang |
+| Suhu GPU | Pernah tercatat 92 °C. Pengguna menyatakan suhu sudah aman | Pilihan batas 30 fps tetap disediakan |
 | Penyimpanan | SSD, 477 GB menurut pengguna. Perlu dipastikan apakah ini kapasitas total atau sisa ruang | Sediakan sekitar 20 GB ruang kosong **[USULAN]** |
 
 **Target performa [USULAN]:** minimal 30 fps pada 1280×720 dengan 1 pemain, 2 rekan, dan 6 musuh. Angka ini wajib dibuktikan lewat uji di laptop sebelum aset akhir dibuat.
@@ -100,15 +102,18 @@ Dragon Nest menjadi rujukan suasana, bukan untuk ditiru. Kualitas dicapai lewat 
 
 | Kebutuhan | Pilihan |
 |---|---|
-| Engine | Godot 4.8 |
-| Renderer | Mobile atau Compatibility, dipilih dari hasil uji di laptop |
+| Cara dibagikan | PWA |
+| Engine | **Menunggu keputusan.** Prototipe memakai three.js, rencana awal Godot 4.8. Alasan ada di `ARCHITECTURE.md` |
+| Renderer | WebGL 2 |
 | Model 3D | Blender |
-| Bahasa kode | GDScript |
-| Versi dan arsip | GitHub, repositori privat |
+| Bahasa kode | JavaScript untuk prototipe |
+| Versi dan arsip | GitHub, repositori publik |
 
 ## 9. Scope rilis pertama (v0.1)
 
 Status scope: **terbuka**. Pengguna masih akan menambahkan fitur sebelum versi ini dikunci.
+
+**Versi coba pertama** berisi alur awal, tutorial, dan masuk kota (D-034). Bagian lain di bawah menyusul.
 
 **Bahan awal**
 
@@ -118,12 +123,12 @@ Status scope: **terbuka**. Pengguna masih akan menambahkan fitur sebelum versi i
 4. Level 1 sampai 24
 5. 1 dungeon dengan 3 stage, 3 jenis musuh, dan 1 boss
 6. 2 rekan AI yang naik level dan berganti class
-7. Equipment 7 slot (kepala, badan, lengan, paha, kaki, senjata utama, senjata secondary), loot, dan upgrade dasar
+7. Equipment 7 slot (helmet, clothes, gloves, pants, shoes, main weapon, secondary weapon), 4 slot aksesori (earrings, ring kiri, ring kanan, necklace), loot, dan upgrade dasar
 8. NPC serta main, daily, dan side quest
 9. Dialog tertulis dinamis
 10. Save dan load
 
-Fitur lain yang sudah disebut (petualang AI, guild, Dragon Lair, costume, tunggangan, ultimate, class level 45, dan Awakening) disimpan di `ROADMAP.md` **tanpa nomor versi**. Isi setiap versi dibahas bersama sebelum versi itu dimulai.
+Fitur lain yang sudah disebut (guild, Dragon Lair, costume, tunggangan, ultimate, class level 45, dan Awakening) disimpan di `ROADMAP.md` **tanpa nomor versi**. Isi setiap versi dibahas bersama sebelum versi itu dimulai.
 
 **Tidak termasuk**
 
@@ -155,6 +160,7 @@ Fitur lain yang sudah disebut (petualang AI, guild, Dragon Lair, costume, tungga
 
 ## 12. Pertanyaan terbuka
 
-1. Cara kerja guild di game offline.
+1. Engine setelah PWA menjadi syarat.
 2. Fitur tambahan untuk rilis pertama, sebelum isinya dikunci.
-3. Level maksimum akhir dan nama tahap class level 45, dibahas nanti.
+3. Gaya rambut karakter.
+4. Level maksimum akhir dan nama tahap class level 45, dibahas nanti.

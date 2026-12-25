@@ -11,6 +11,8 @@
 
 **Status: terbuka, masih dapat ditambah.**
 
+**Versi coba pertama:** alur awal, tutorial, dan masuk kota, dimainkan lewat browser.
+
 Bahan awal yang sudah dibahas:
 
 - Alur awal: loading, nickname, class, kustomisasi, pilih kota, tutorial
@@ -26,10 +28,10 @@ Bahan awal yang sudah dibahas:
 
 | Fitur | Ketergantungan |
 |---|---|
-| Petualang AI lain di dunia | Rekan AI sudah berjalan baik |
+| Menambah jumlah dan kedalaman petualang AI | Uji performa di laptop |
 | Guild dan lambang guild | Petualang AI, karena anggotanya adalah karakter AI |
 | Dragon Lair | Combat dan boss sudah matang |
-| Costume | Sistem equipment |
+| Costume, termasuk decal dan wings | Sistem equipment |
 | Tunggangan | Area yang cukup luas |
 | Ultimate class Advanced | Batas level minimal 40 |
 | Pilihan class level 45 | Batas level minimal 45 |
@@ -55,4 +57,4 @@ Tahap ini menjelaskan urutan kerja, bukan pembatasan fitur.
 | 6. Dunia | Kota, NPC, quest, equipment | Quest dapat diselesaikan |
 | 7. Visual | Model, animasi, efek, suara | Tetap memenuhi target performa |
 | 8. Dungeon | Stage dan boss | Dapat diselesaikan dari awal sampai akhir |
-| 9. Rilis | File game untuk Windows | Kriteria PRD terpenuhi |
+| 9. Rilis | PWA di GitHub Pages | Kriteria PRD terpenuhi |

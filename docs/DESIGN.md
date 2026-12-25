@@ -141,23 +141,29 @@ Naga dan pertarungannya dirancang orisinal.
 
 | Fitur | Aturan |
 |---|---|
-| Equipment | 7 slot, lihat tabel di bawah. Memengaruhi statistik |
+| Equipment | 7 slot dan 4 slot aksesori, lihat tabel di bawah. Memengaruhi statistik |
 | Rarity | Common, Uncommon, Rare, Epic, Legendary |
 | Upgrade | +0 sampai +10, tidak pernah menghancurkan item **[USULAN]** |
-| Costume | Hanya mengubah tampilan, dapat dipasang di atas equipment |
+| Costume | Hanya mengubah tampilan, dipasang di atas equipment. Memiliki semua slot equipment dan aksesori, ditambah **decal** dan **wings** |
 | Tunggangan | Mempercepat perjalanan di luar combat, tidak dapat dipakai di dungeon |
 
 Tidak ada pembelian dengan uang nyata. Semua didapat dengan bermain.
 
-| Slot | Bagian | Contoh untuk Warrior |
-|---|---|---|
-| 1 | Kepala | Helm |
-| 2 | Badan | Pelat dada dan pelindung bahu |
-| 3 | Lengan | Pelindung lengan atas dan siku |
-| 4 | Paha | Pelindung paha dan lutut |
-| 5 | Kaki | Pelindung betis dan sepatu zirah |
-| 6 | Senjata utama | Longsword, great axe, atau great hammer |
-| 7 | Senjata secondary | Gauntlet |
+| Slot | Nama di game | Bagian tubuh | Isi saat karakter baru |
+|---|---|---|---|
+| 1 | Helmet | Kepala | Kosong atau bandana |
+| 2 | Clothes | Badan | Kaus kutang |
+| 3 | Gloves | Lengan | Glove usang |
+| 4 | Pants | Paha | Celana pendek |
+| 5 | Shoes | Kaki | Sandal |
+| 6 | Main weapon | Tangan | Wooden longsword, great axe, atau great hammer |
+| 7 | Secondary weapon | Tangan | Kosong. Untuk Warrior nantinya gauntlet |
+| 8 | Earrings | Telinga | Kosong |
+| 9 | Ring, left | Jari kiri | Kosong |
+| 10 | Ring, right | Jari kanan | Kosong |
+| 11 | Necklace | Leher | Kosong |
+
+Zirah tidak memakai pelat di paha. Celana tampil sebagai kain atau kulit.
 
 Senjata secondary berbeda untuk setiap class. Setiap bagian yang dipasang terlihat pada karakter. Helm dapat disembunyikan dari tampilan **[USULAN]**.
 
@@ -184,15 +190,28 @@ Keputusan mereka tetap dihitung dari kepribadian dan pengalaman, sehingga kecend
 
 Status: fitur yang diminta pengguna. Versinya belum ditentukan.
 
-**Yang sudah ditetapkan:** akan ada sistem guild, dan lambang guild dipakai pada karakter.
+**Yang sudah ditetapkan:**
+
+- Anggota guild adalah petualang AI yang memiliki level, kepribadian, dan hubungan sendiri.
+- Lambang guild berada di dada kiri dan menempel rata pada pakaian atau zirah. Sebelum bergabung, tempat itu polos.
 
 **Rancangan awal [USULAN]:**
 
-- Game ini offline, jadi anggota guild adalah petualang AI yang memiliki level, kepribadian, dan hubungan sendiri.
 - Pemain dapat bergabung dengan guild yang ada atau mendirikan guild sendiri.
 - Lambang disusun dari bentuk, simbol, dan warna.
-- Lambang tampil di dua tempat: medali di bahu kiri dan kain pinggang. Sebelum bergabung dengan guild, tempat itu polos.
 - Jubah berlambang guild dapat menjadi hadiah peringkat guild, bukan pakaian bawaan.
 - Kegiatan guild: misi bersama, peringkat, dan markas.
 
 Pada gambar pratinjau, lambang Oathwyrm dipakai sebagai contoh sementara.
+
+## 12. Standar skill
+
+Setiap skill harus lulus daftar ini sebelum dianggap selesai:
+
+1. **Sesuai class.** Longsword cepat dan mengiris udara. Great axe lebar dan berat. Great hammer mengguncang tanah.
+2. **Terbaca.** Arah, jangkauan, dan saat mengenai sasaran terlihat jelas di siang hari.
+3. **Terasa berat.** Ada jeda singkat saat kena, reaksi sasaran, suara, dan getaran kamera yang dapat dimatikan.
+4. **Mulus.** Gerakan berasal dari rekaman gerak manusia, menyambung ke serangan berikutnya, dan tidak melompat.
+5. **Ringan.** Tidak menurunkan fps di bawah target saat 3 karakter memakai skill bersamaan.
+
+Contoh pertama adalah **Cleave**. Longsword menghasilkan dua sabetan hijau bersilang. Great axe menghasilkan satu busur lebar jingga. Great hammer menghasilkan gelombang dan retakan emas di tanah.

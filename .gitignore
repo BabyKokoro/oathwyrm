@@ -22,3 +22,9 @@ saves/
 # System
 .DS_Store
 Thumbs.db
+
+# Web build
+node_modules/
+dist/
+test/shots/
+dist-text

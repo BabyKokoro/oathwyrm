@@ -1,0 +1,71 @@
+:root{--ink:#10211D;--deep:rgba(10,22,19,.86);--cream:#F1E7CF;--soft:#C9D6C9;--mint:#9AD8BA;--green:#7CC7A2;--gold:#E8BC62;--line:#6F8F82;--bad:#FFB19C}
+*{box-sizing:border-box}
+body,button,input{font-family:'Alegreya Sans',sans-serif;font-weight:500;color:var(--cream)}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+.captured #view{cursor:none}
+#ui{position:fixed;inset:0;font-size:16px;line-height:21px;pointer-events:none;user-select:none}
+#ui button,#ui input,.panel,.talk{pointer-events:auto}
+#fade{position:fixed;inset:0;z-index:15;background:var(--ink);opacity:0;pointer-events:none;transition:opacity .4s}#fade.on{opacity:1}
+strong,b{font-weight:700}
+kbd{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border:1px solid var(--gold);border-bottom-width:2px;border-radius:4px;background:var(--ink);color:var(--gold);font:700 14px/1 'Alegreya Sans',sans-serif}
+button{border:1px solid var(--line);background:var(--ink);border-radius:3px;padding:8px 14px;font-size:17px;line-height:22px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--cream)}button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+button.main{background:#D9A441;border-color:#D9A441;color:var(--ink);font-weight:700}button.main:hover:not(:disabled){background:var(--gold)}
+button:disabled{opacity:.5;cursor:default}
+/* hud */
+.hud{position:absolute;inset:0}
+.party{position:absolute;left:14px;top:14px;width:146px;display:grid;gap:4px}
+.party>div{padding:3px 8px 6px;background:var(--deep);border-radius:3px}.party p{margin:0 0 2px;display:flex;justify-content:space-between;font-size:14px;line-height:18px}
+.hp,.st,.xp{display:block;height:5px;background:#2B3B36;border-radius:3px;overflow:hidden}.hp i,.st i,.xp i{display:block;height:100%;background:var(--green);transform-origin:left}.st i{background:var(--gold)}.xp i{background:#A9CBE8}
+.quests{position:absolute;right:14px;top:14px;width:196px;padding:7px 10px;background:var(--deep);border-radius:3px;display:grid;gap:6px;font-size:14px;line-height:17px}
+.quests div{display:grid}.quests .main strong{color:var(--gold)}.quests .side strong{color:var(--mint)}.quests .daily strong{color:#A9CBE8}.quests span{color:#DDE5DA}
+.guide{position:absolute;left:50%;top:14px;translate:-50% 0;display:flex;align-items:center;gap:12px;max-width:min(470px,calc(100vw - 400px));padding:9px 14px;background:var(--deep);border-left:3px solid var(--gold);border-radius:3px}
+.guide div{display:grid}.guide strong{font-size:18px}.guide span{color:var(--soft)}.guide .keys{margin:0;display:flex;gap:3px;color:var(--gold)}.guide .ico{width:30px;height:32px}.guide>b{color:var(--gold);white-space:nowrap}
+.prompt{position:absolute;left:50%;bottom:150px;translate:-50% 0;display:flex;gap:8px;align-items:center;padding:6px 12px 6px 7px;background:var(--deep);border-radius:3px;font-size:17px}
+.reticle{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(241,231,207,.65);box-shadow:0 0 3px #000}body:not(.captured) .reticle{display:none}
+.bar{position:absolute;left:50%;bottom:12px;translate:-50% 0;display:grid;gap:4px}
+.vitals{display:grid;grid-template-columns:1fr 1fr;gap:6px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}.vitals .hp,.vitals .st{height:7px}.bar .xp{height:3px}
+.slots{display:flex;gap:3px}
+.slot{position:relative;width:38px;height:38px;border:1px solid var(--line);border-radius:3px;background:var(--deep);display:grid;place-items:center;overflow:hidden}
+.slot b{position:absolute;left:3px;top:0;font-size:13px;line-height:15px;z-index:1;text-shadow:0 0 3px #000}.slot small{position:absolute;bottom:2px;font-size:12px;line-height:12px}.slot .ico{width:25px;height:25px;margin-top:5px}.slot em{position:absolute;inset:0;background:rgba(10,22,19,.82);transform:scaleY(0);transform-origin:bottom}
+.slot.row{background:#D9A441;color:var(--ink);border-color:#D9A441;margin-right:4px}.slot.row b{position:static;font-size:18px;margin-top:-12px;text-shadow:none}.slot.locked{color:var(--soft);border-style:dashed}.slots .slot:nth-last-child(2){margin-left:5px}
+.ico svg{display:block;width:100%;height:100%}
+.chat{position:absolute;left:14px;bottom:14px;width:min(300px,24vw);display:grid;gap:5px}
+.log{max-height:128px;overflow:hidden;font-size:14px;line-height:18px;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 6px #000;-webkit-mask:linear-gradient(transparent,#000 26%);mask:linear-gradient(transparent,#000 26%)}
+.log p{margin:0 0 2px}.log b{color:var(--mint)}.log .info{color:var(--soft)}.log .good{color:var(--gold)}
+.typing .log{max-height:230px}.say{width:100%;padding:7px 10px;border:1px solid var(--gold);border-radius:3px;background:var(--ink);font-size:16px}
+.toasts{position:absolute;left:50%;top:24%;translate:-50% 0;display:grid;justify-items:center;gap:5px}.toast{padding:5px 14px;background:var(--deep);border-radius:3px;font-size:17px;animation:in .25s}.toast.good{color:var(--gold);font-weight:700}.toast.out{opacity:0;transition:opacity .4s}
+.banner{position:absolute;left:50%;top:27%;translate:-50% 0;display:grid;justify-items:center;text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.75),0 0 4px rgba(0,0,0,.6);animation:banner 4.6s both}.banner strong{font:800 72px/76px 'Grenze Gotisch',serif}.banner span{font-size:20px}
+.fps{position:absolute;right:14px;bottom:14px;padding:3px 8px;background:var(--deep);border-radius:3px;font-size:13px}
+/* people */
+.world{position:absolute;inset:0;overflow:hidden}.world>*{position:absolute;left:0;top:0;will-change:transform}
+.tag{display:grid;justify-items:center;font-size:13px;line-height:15px;white-space:nowrap;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 7px #000}.tag strong{font-size:15px;line-height:17px}.tag.ally strong{color:#B5E8CF}.tag.npc strong{color:var(--gold)}
+.bubble{max-width:240px;width:max-content;padding:6px 11px;border-radius:9px;background:var(--cream);color:var(--ink);font-size:15px;line-height:19px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.float{font-weight:700;font-size:21px;color:var(--cream);text-shadow:0 0 3px #000,0 2px 3px #000}.float.cleave{font-size:29px;color:#A5FFD8}
+/* dialogue */
+.talking>*{visibility:hidden}
+.talk{position:absolute;left:50%;bottom:28px;translate:-50% 0;width:min(700px,calc(100vw - 32px));padding:16px 22px 18px;background:rgba(16,33,29,.95);border-top:3px solid var(--gold);border-radius:3px;cursor:pointer;animation:in .2s}
+.talk header{display:flex;gap:10px;align-items:baseline;margin-bottom:4px}.talk header strong{font-size:21px;color:var(--gold)}.talk header span{color:var(--soft)}.talk p{margin:0;min-height:54px;font-size:20px;line-height:27px}.more{display:block;text-align:right;color:var(--soft)}
+.choices{display:grid;gap:6px;margin-top:8px}.choices button{display:flex;gap:10px;align-items:center;text-align:left}
+/* panels */
+.panel{background:rgba(16,33,29,.95);border-radius:4px}.panel h2{margin:0;font:800 38px/42px 'Grenze Gotisch',serif}.panel h3{margin:0 0 4px;font-size:18px;color:var(--mint)}.panel p{margin:0}
+fieldset{border:0;padding:0;margin:0;min-width:0}legend,label{padding:0;margin-bottom:5px;color:var(--mint)}
+.options{display:flex;flex-wrap:wrap;gap:6px}.options button{padding:5px 12px;font-size:16px}
+footer{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.create{position:absolute;left:4vw;top:50%;translate:0 -50%;width:min(440px,46vw);max-height:calc(100vh - 32px);overflow:auto;padding:20px 24px;display:grid;gap:14px;font-size:17px;line-height:23px}
+.create form{display:grid;gap:8px}.create input{width:100%;padding:10px 12px;font-size:22px;border:1px solid var(--line);border-radius:3px;background:var(--ink)}
+.steps{list-style:none;display:flex;gap:16px;margin:0;padding:0;color:var(--soft)}.steps [aria-current]{color:var(--gold);font-weight:700}.steps .done{color:var(--mint)}
+.hint{color:var(--soft);font-size:16px}.hint.bad{color:var(--bad)}
+.cards{display:grid;gap:8px}.cards button{display:grid;text-align:left;padding:9px 13px}.cards strong{font-size:19px}.cards span{color:var(--soft);font-size:16px;line-height:20px}
+.swatches{display:flex;gap:9px}.swatch{width:34px;height:34px;padding:0;border-radius:50%;background:var(--c);border:2px solid rgba(241,231,207,.35)}.swatch[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--gold)}
+.title{position:absolute;left:7vw;top:50%;translate:0 -50%;width:min(390px,86vw);padding:26px 28px;display:grid;gap:12px}.title h1{margin:0;font:800 84px/76px 'Grenze Gotisch',serif}.title p{font-size:19px;color:var(--soft)}
+.shade{position:absolute;inset:0;background:rgba(6,14,12,.55);display:grid;place-items:center;pointer-events:auto}
+.menu,.sheet{width:min(700px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:22px 26px;display:grid;gap:16px}.panel header{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}.panel header span{color:var(--soft)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:26px}.cols>div{display:grid;gap:12px;align-content:start}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}dt{color:var(--gold);font-weight:700}dd{margin:0}input[type=range]{width:100%;accent-color:#D9A441}
+.tabs{margin-left:auto;display:flex;gap:6px}.sheet ul{list-style:none;margin:0;padding:0}.sheet li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #2B3B36}.sheet li span{color:var(--soft)}.sheet .empty strong{font-weight:500;color:#8FA79C}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}@keyframes banner{0%{opacity:0;transform:translateY(12px)}14%,78%{opacity:1;transform:none}100%{opacity:0}}
+@media (max-width:900px){.guide{top:auto;bottom:150px;max-width:calc(100vw - 32px)}.prompt{bottom:230px}.chat{bottom:84px;width:200px}.slot{width:30px;height:30px}.create{left:12px;width:min(440px,calc(100vw - 24px));top:auto;bottom:12px;translate:none;max-height:62vh}}
+@media (max-width:640px){.cols{grid-template-columns:1fr}.banner strong{font-size:52px;line-height:56px}}
+@media (prefers-reduced-motion:reduce){.banner,.toast,.talk{animation-duration:.01s}.banner{animation:none}}

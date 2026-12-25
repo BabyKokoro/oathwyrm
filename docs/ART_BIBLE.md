@@ -43,7 +43,10 @@ Teks minimal 16 px pada menu dan 13 px pada HUD, diukur pada 1280×720. Ukuran H
 - Pelindung bahu, senjata, dan kain pinggang menjadi pembeda siluet utama.
 - Warrior tidak memakai jubah secara bawaan.
 - Warna kain pinggang menjadi penanda pribadi.
-- Lambang guild ditempatkan di medali bahu kiri dan kain pinggang.
+- Lambang guild ditempatkan di dada kiri, menempel rata mengikuti lekuk pakaian atau zirah.
+- Paha tidak memakai pelat zirah. Celana tampil sebagai kain atau kulit.
+- Karakter baru memakai pakaian sederhana dan senjata kayu, sehingga perkembangan equipment terlihat.
+- Rambut, wajah, dan rancangan zirah ditunjukkan sebagai pilihan kepada pengguna sebelum dianggap final.
 - Wajah, tangan, dan proporsi berasal dari model dasar yang sama untuk semua manusia, sehingga animasi dapat dipakai bersama.
 
 ## 5. Kamera

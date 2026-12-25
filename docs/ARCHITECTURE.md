@@ -7,6 +7,36 @@
 3. **Ringan untuk CPU 2 core.** Pekerjaan berat dibagi ke beberapa frame.
 4. **Modul berbicara lewat sinyal**, bukan saling memanggil langsung.
 
+## 1a. Engine untuk PWA
+
+**Status: menunggu keputusan pengguna.** Game harus dibagikan sebagai PWA (D-027), sedangkan Godot dipilih sebelum syarat itu ada.
+
+| Hal | Godot 4.8, ekspor web | three.js |
+|---|---|---|
+| Tampilan di browser | Hanya renderer Compatibility (WebGL 2) | WebGL 2, shader dapat diatur sendiri |
+| Unduhan mesin | Mesin WebAssembly penuh | Sekitar 0,3 MB terkompresi, termasuk kode game |
+| Pemasangan PWA | Tersedia pada opsi ekspor | Dibuat sendiri, sudah diuji berjalan tanpa internet |
+| Editor visual | Ada | Tidak ada. Dunia disusun lewat skrip Blender |
+| Fisika, animasi, dan antarmuka | Tersedia lengkap | Ditulis sendiri atau memakai pustaka |
+| Versi Windows biasa | Mudah | Perlu pembungkus tambahan |
+
+**Saran Claude: three.js**, karena sasaran utamanya browser di laptop 2 core. Kekurangannya, lebih banyak sistem harus ditulis sendiri dan tidak ada editor visual. Jika Godot tetap dipilih, model, animasi, tekstur, dan teks dapat dipindahkan. Kodenya ditulis ulang.
+
+Prototipe di `src/` memakai three.js. Bagian lapisan, sinyal, dan pemisahan data di bawah tetap berlaku untuk pilihan mana pun. Susunan folder di bawah masih versi Godot dan diperbarui setelah keputusan diambil.
+
+### Isi prototipe
+
+| File | Isi |
+|---|---|
+| `src/main.js` | Alur game, zona, input, dan putaran frame |
+| `src/player.js` | Gerak, combo, menghindar, skill, dan kamera |
+| `src/people.js`, `src/nav.js`, `src/lines.js` | Karakter AI, pencarian jalan, dan ucapan |
+| `src/story.js`, `src/creation.js` | Tutorial, quest, dan pembuatan karakter |
+| `src/world.js`, `src/character.js`, `src/weapons.js`, `src/fx.js` | Dunia, karakter, senjata, dan efek |
+| `src/save.js` | Save, XP, dan aturan nickname, tanpa bergantung pada tampilan |
+| `tools/service-worker.mjs` | Membuat daftar file untuk mode tanpa internet |
+| `source_art/game/` | Skrip Blender yang membuat aset |
+
 ## 2. Lapisan
 
 ```mermaid
