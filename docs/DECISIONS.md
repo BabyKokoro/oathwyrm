@@ -74,6 +74,8 @@ Keputusan lama tidak dihapus. Jika berubah, buat catatan baru dan sebutkan yang 
 | D-068 | 26 Des 2026 | Jendela memakai bingkai baja gelap dengan judul emas, mengikuti susunan rujukan pengguna tanpa menyalin gambarnya | Permintaan pengguna dan aturan aset orisinal | Pengguna |
 | D-069 | 26 Des 2026 | Tempat latihan punya portal kembali, dan menu Esc punya Return to town | Permintaan pengguna | Pengguna |
 | D-070 | 26 Des 2026 | Pakaian awal karakter wanita dewasa berupa crop top. Karakter pria tetap memakai tank top | Permintaan pengguna | Pengguna |
+| D-071 | 26 Des 2026 | Setiap patch dicatat di `CHANGELOG.md`. Nomornya v0.0.x sampai rilis pertama v0.1.0 | Permintaan catatan patch dari pengguna. Penomoran adalah pilihan Claude | Pengguna |
+| D-072 | 26 Des 2026 | Patch baru diunduh diam-diam, lalu dipakai saat game ditutup dan dibuka lagi | Mencegah file berganti di tengah permainan | Claude |
 
 ## Menunggu keputusan
 
@@ -81,6 +83,7 @@ Keputusan lama tidak dihapus. Jika berubah, buat catatan baru dan sebutkan yang 
 |---|---|
 | Nilai tukar copper, silver, dan gold | Lihat `STORY.md` bagian 8 |
 | Wajah | Arahnya disetujui, masih terus diperhalus |
+| Isi setiap patch | Usulan di `ROADMAP.md` bagian 2 |
 | Tambahan fitur untuk v0.1 | Dibahas sebelum v0.1 dikunci |
 | Level maksimum akhir | Dibahas nanti |
 | Nama tahap class level 45 | Dibahas nanti |

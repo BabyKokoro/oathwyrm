@@ -1,7 +1,7 @@
 # PROGRESS: status terakhir
 
 **Diperbarui:** 26 Desember 2026
-**Tahap:** versi coba keempat
+**Tahap:** v0.0.4 sudah tayang, v0.0.5 dikerjakan
 
 ## Selesai pada versi ini (T-005)
 
@@ -17,7 +17,9 @@
 
 ## Menunggu pengguna
 
-- [ ] Merge pull request #2 dan mengaktifkan GitHub Pages
+- [x] Merge pull request #2 dan mengaktifkan GitHub Pages
+- [ ] Memasang PWA dan mengirim daftar pembenahan
+- [ ] Persetujuan rencana patch di `ROADMAP.md` bagian 2
 - [ ] Fps versi ini
 
 ## Tugas berikutnya
@@ -40,4 +42,4 @@
 ## Belum diuji
 
 - Fps, suhu, dan rasa bermain versi ini di laptop pengguna
-- Pemasangan PWA dari GitHub Pages, karena Pages belum aktif
+- Memasang PWA di laptop pengguna. Situs sudah tayang dan isinya sama dengan build yang lulus tes

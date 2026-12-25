@@ -1,6 +1,6 @@
 {
   "name": "oathwyrm",
-  "version": "0.1.0",
+  "version": "0.0.5",
   "description": "An offline 3D action RPG where your companions fight, level up, and remember the journey with you.",
   "type": "module",
   "private": true,

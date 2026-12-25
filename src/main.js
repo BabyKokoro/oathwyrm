@@ -256,7 +256,6 @@ class Game {
   }
 }
 
-const game = new Game();
-window.oathwyrm = game; // used by the automated tests
-game.boot().catch((e) => { console.error(e); $('#loading .what').textContent = 'The game could not start'; $('#loading .tip').textContent = /WebGL/i.test(String(e)) ? 'This browser has no 3D support. Turn on hardware acceleration, then reload.' : 'Check your connection, then reload the page.'; });
+const start = async () => { const game = new Game(); window.oathwyrm = game; /* used by the automated tests */ await game.boot(); };
+start().catch((e) => { console.error(e); $('#loading .what').textContent = 'The game could not start'; $('#loading .tip').textContent = /WebGL/i.test(String(e)) ? 'This browser has no 3D support. Turn on hardware acceleration, then reload.' : 'Check your connection, then reload the page.'; });
 if (import.meta.env.PROD && 'serviceWorker' in navigator && !import.meta.env.VITE_NO_SW) navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js').catch(() => {});

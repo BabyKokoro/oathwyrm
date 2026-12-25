@@ -57,6 +57,7 @@ Project documents are written in Indonesian.
 | [SCHEMA](docs/SCHEMA.md) | Data formats |
 | [AI_BEHAVIOR](docs/AI_BEHAVIOR.md) | Companion AI |
 | [ART_BIBLE](docs/ART_BIBLE.md) | Visual direction |
+| [CHANGELOG](CHANGELOG.md) | What changed in every version |
 | [ROADMAP](docs/ROADMAP.md) | Versions and stages |
 | [WORKFLOW](docs/WORKFLOW.md) | Flow diagrams |
 | [PROGRESS](docs/PROGRESS.md) | Current status |
