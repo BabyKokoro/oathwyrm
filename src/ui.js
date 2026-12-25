@@ -29,17 +29,19 @@ export class UI {
   // ---------- hud ----------
   buildBar() {
     this.slots = Array.from({ length: 10 }, (_, i) => {
-      const s = el('div', { class: 'slot' }, el('b', {}, String((i + 1) % 10)));
+      const s = el('div', { class: 'slot' }, el('b', {}, this.game.controls.name(`slot${i + 1}`)));
       s.addEventListener('dragover', (e) => { e.preventDefault(); s.classList.add('over'); }); s.addEventListener('dragleave', () => s.classList.remove('over'));
       s.addEventListener('drop', (e) => { e.preventDefault(); s.classList.remove('over'); const id = e.dataTransfer.getData('text/plain'); if (lookup(id)) this.assign(i, id); });
       s.addEventListener('contextmenu', (e) => { e.preventDefault(); this.assign(i, null); }); s.addEventListener('click', () => { const id = this.game.save.player.skill_bars[this.row][i]; if (id) this.game.player.use(id); });
       return s;
     });
-    this.rowKey = el('button', { class: 'row', 'aria-label': 'Switch slot row', onclick: () => this.swapRow() }, el('b', {}, '~'), el('small', {}, '1'));
+    this.rowKey = el('button', { class: 'row', 'aria-label': 'Switch slot row', onclick: () => this.swapRow() }, el('b', {}, this.game.controls.name('row')), el('small', {}, '1'));
     const gauge = (cls, name) => { const fill = el('i', {}), text = el('span', {}, ''); return [el('div', { class: 'gauge ' + cls }, fill, el('b', {}, name), text), fill, text]; };
     let hp, mp; [hp, this.hp, this.hpText] = gauge('hp', 'HP'); [mp, this.mp, this.mpText] = gauge('mp', 'MP'); this.xp = el('i', {}); this.levelText = el('strong', {}, '');
     this.bar.append(el('div', { class: 'vitals' }, hp, this.levelText, mp), el('div', { class: 'slots' }, this.rowKey, this.slots), el('span', { class: 'xp' }, this.xp));
   }
+  /** Show the current keys after one was changed. */
+  relabel() { const c = this.game.controls; this.slots.forEach((s, i) => { s.firstChild.textContent = c.name(`slot${i + 1}`); }); this.rowKey.firstChild.textContent = c.name('row'); this.pt = null; }
   /** Put a skill or item on a slot of the row that is showing. */
   assign(i, id) { const bar = this.game.save.player.skill_bars[this.row]; if (id) for (let k = 0; k < 10; k++) if (bar[k] === id) bar[k] = null; bar[i] = id; this.fillBar(); this.game.persist(); this.game.emit('assign', id); }
   fillBar() {
@@ -60,9 +62,9 @@ export class UI {
   setDistance(m) { const e = this.quests.querySelector('em'), t = m > 3.4 ? `${Math.round(m)} m` : 'Here'; if (e && e.textContent !== t) e.textContent = t; }
   setGuide(step) {
     this.guide.hidden = !step; if (!step) return;
-    this.guide.replaceChildren(el('p', { class: 'keys' }, step.keys.map((k) => k === 'mouse' ? icon('<rect x="10" y="4" width="16" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M18 9v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>') : k === 'click' ? icon('<rect x="10" y="4" width="16" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M18 5a7 7 0 0 0-7 7v5h7z" fill="currentColor"/>') : el('kbd', {}, k))), el('div', {}, el('strong', {}, step.title), el('span', {}, step.text)), ...(step.count ? [el('b', {}, step.count)] : []));
+    this.guide.replaceChildren(el('p', { class: 'keys' }, step.keys.map((k) => k === 'mouse' ? icon('<rect x="10" y="4" width="16" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M18 9v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>') : k === 'click' ? icon('<rect x="10" y="4" width="16" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M18 5a7 7 0 0 0-7 7v5h7z" fill="currentColor"/>') : el('kbd', {}, k.startsWith('@') ? this.game.controls.name(k.slice(1)) : k))), el('div', {}, el('strong', {}, step.title), el('span', {}, step.text.replace(/@(\w+)/g, (_, id) => this.game.controls.name(id)))), ...(step.count ? [el('b', {}, step.count)] : []));
   }
-  setPrompt(text) { if (this.pt === text) return; this.pt = text; this.prompt.hidden = !text; if (text) this.prompt.replaceChildren(el('kbd', {}, 'F'), el('span', {}, text)); }
+  setPrompt(text) { if (this.pt === text) return; this.pt = text; this.prompt.hidden = !text; if (text) this.prompt.replaceChildren(el('kbd', {}, this.game.controls.name('talk')), el('span', {}, text)); }
   toast(text, kind = '') { const t = el('div', { class: 'toast ' + kind }, text); this.toasts.append(t); while (this.toasts.childElementCount > 3) this.toasts.firstChild.remove(); setTimeout(() => t.classList.add('out'), 2600); setTimeout(() => t.remove(), 3100); }
   banner(title, sub) { const b = el('div', { class: 'banner' }, el('strong', {}, title), el('span', {}, sub)); this.root.append(b); setTimeout(() => b.remove(), 4600); }
   feed(text, kind = 'info') { this.addLog(el('p', { class: kind }, text)); }
@@ -109,7 +111,7 @@ export class UI {
   talk(who, lines, choices = []) {
     this.game.setTalking(true); this.talking = who; this.setPrompt(null);
     return new Promise((done) => {
-      let i = 0, typing = 0; const text = el('p', {}), opts = el('div', { class: 'choices' }), more = el('span', { class: 'more' }, el('kbd', {}, 'F'), ' Continue');
+      let i = 0, typing = 0; const text = el('p', {}), opts = el('div', { class: 'choices' }), more = el('span', { class: 'more' }, el('kbd', {}, this.game.controls.name('talk')), ' Continue');
       this.talkBox?.remove(); const box = (this.talkBox = el('section', { class: 'talk', role: 'dialog', 'aria-label': who.name }, el('header', {}, el('strong', {}, who.name), el('span', {}, who.title ?? `Level ${who.level}`)), text, opts, more)); this.root.append(box);
       const finish = (n) => { clearInterval(typing); removeEventListener('keydown', key, true); box.remove(); this.talkBox = null; done(n); };
       const show = () => {
@@ -118,7 +120,7 @@ export class UI {
       };
       const end = () => { clearInterval(typing); typing = 0; text.textContent = lines[i]; if (i === lines.length - 1 && choices.length) { more.hidden = true; opts.replaceChildren(...choices.map((c, k) => el('button', { onclick: (e) => { e.stopPropagation(); sfx.click(); finish(k); } }, el('kbd', {}, String(k + 1)), c))); } };
       const next = () => { if (typing) return end(); if (i < lines.length - 1) { i++; show(); } else if (!choices.length) finish(-1); };
-      const key = (e) => { if (e.repeat) return; if (['KeyF', 'Space', 'Enter'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); if (!(e.code === 'Enter' && e.target.tagName === 'BUTTON')) next(); else e.target.click(); } const k = Number(e.key) - 1; if (!typing && i === lines.length - 1 && k >= 0 && k < choices.length) { e.stopPropagation(); sfx.click(); finish(k); } };
+      const key = (e) => { if (e.repeat) return; if (['Space', 'Enter'].includes(e.code) || this.game.controls.action(e.code) === 'talk') { e.preventDefault(); e.stopPropagation(); if (!(e.code === 'Enter' && e.target.tagName === 'BUTTON')) next(); else e.target.click(); } const k = Number(e.key) - 1; if (!typing && i === lines.length - 1 && k >= 0 && k < choices.length) { e.stopPropagation(); sfx.click(); finish(k); } };
       box.addEventListener('click', next); addEventListener('keydown', key, true); show();
     });
   }

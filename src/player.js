@@ -63,7 +63,7 @@ export class Player {
   skill(id) {
     const k = SKILLS[id], say = (t) => { this.game.ui.toast(t); return false; };
     if (!k?.ready || this.locked) return false;
-    if (!this.armed) return say('Draw your weapon first (Tab)');
+    if (!this.armed) return say(`Draw your weapon first (${this.game.controls.name('weapon')})`);
     if (this.dodge || !this.grounded || (this.cool[id] ?? 0) > this.game.time) return false;
     if (this.mp < k.mp) return say('Not enough MP');
     if (this.body.reach || (this.move && !this.move.free)) { this.queue = id; return false; }
@@ -88,14 +88,19 @@ export class Player {
     this.aimYaw = aim ? Math.atan2(aim.x - this.pos.x, aim.z - this.pos.z) : free;
     this.move = { name, m, t: 0, pace, hit: false, trail: false, free: false, aim, root: this.body.info[name].root, at: 0 }; this.queue = null;
   }
-  /** Shift or a double tap on W: dive, roll over the shoulder, and stand up again. */
+  /**
+   * Shift or a double tap: roll the way the keys point and stand up again.
+   * Forward and to the sides the body dives into the roll, but it always ends facing where the camera looks. Backward it rolls over the back.
+   */
   roll() {
     if (this.busy || (this.cool.roll ?? 0) > this.game.time || (this.move && this.move.t < this.move.m.from)) return;
     this.cool.roll = this.game.time + ROLL.wait; this.move = null; this.queue = null; this.game.trail.stop();
-    const y = this.inputYaw() ?? this.yaw; this.yaw = y; const root = this.body.info.roll.root;
-    this.dodge = { t: 0, at: 0, root, end: (root.length - 1) / 30 };
-    this.body.play('roll', 0.1, { once: true, speed: ROLL.rate, restart: true }); sfx.dodge();
-    this.game.after(0.3, () => this.dust(12)); this.game.emit('dodge');
+    const want = this.inputYaw(), front = want === null ? this.yaw : this.cam.yaw + Math.PI, off = want === null ? 0 : Math.atan2(Math.sin(want - front), Math.cos(want - front)), back = Math.abs(off) > 2;
+    const name = back ? 'rollback' : 'roll', root = this.body.info[name].root, side = Math.abs(off) > 1.2 && !back;
+    this.yaw = back ? want + Math.PI : side ? this.yaw : want ?? this.yaw;
+    this.dodge = { t: 0, at: 0, root, end: (root.length - 1) / 30, way: back ? want + Math.PI : want ?? this.yaw, front: side ? front : null, kind: back ? 'back' : side ? (off > 0 ? 'left' : 'right') : 'front' };
+    this.body.play(name, 0.1, { once: true, speed: ROLL.rate, restart: true }); sfx.dodge();
+    this.game.after(0.3, () => this.dust(12)); this.game.emit('dodge', this.dodge.kind);
   }
   jump() {
     if (this.busy || this.move) return;
@@ -107,14 +112,14 @@ export class Player {
   dust(n) { const p = this.pos.clone(); p.y += 0.05; this.game.particles.burst(p, n, { color: '#b9ab8c', speed: 1.4, up: 0.5, size: 0.2, life: 0.6, gravity: 0.3, grow: 1.7, alpha: 0.34 }); }
   /** Direction from the keys, relative to the camera, or null. */
   inputYaw() {
-    const k = this.game.keys, x = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), z = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0);
+    const g = this.game, x = g.held('right') - g.held('left'), z = g.held('forward') - g.held('back');
     if ((!x && !z) || this.locked) return null;
     return this.cam.yaw + Math.PI + Math.atan2(-x, z);
   }
   /** Follow the distance the recorded person really covered, so the feet do not slide. */
-  travel(s, dt, rate, scale) {
+  travel(s, dt, rate, scale, way = this.yaw) {
     const at = Math.min(s.root.length - 1, s.at + dt * rate * 30), get = (k) => { const i = Math.floor(k), f = k - i, a = s.root[i], b = s.root[Math.min(i + 1, s.root.length - 1)]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
-    const a = get(s.at), b = get(at), x = (b[0] - a[0]) * scale, z = (b[1] - a[1]) * scale, c = Math.cos(this.yaw), n = Math.sin(this.yaw); s.at = at;
+    const a = get(s.at), b = get(at), x = (b[0] - a[0]) * scale, z = (b[1] - a[1]) * scale, c = Math.cos(way), n = Math.sin(way); s.at = at;
     this.pos.x += x * c + z * n; this.pos.z += -x * n + z * c;
   }
 
@@ -123,7 +128,7 @@ export class Player {
     this.hp = Math.min(st.hp, this.hp + st.hpRegen * dt); this.mp = Math.min(st.mp, this.mp + st.mpRegen * dt);
     const target = new THREE.Vector3(); let rate = 11;
     if (this.dodge) {
-      const d = this.dodge; d.t += dt * ROLL.rate; this.travel(d, dt, ROLL.rate, ROLL.reach); this.vel.set(0, 0, 0);
+      const d = this.dodge, late = d.front !== null && d.t > d.end * 0.66; d.t += dt * ROLL.rate; this.yaw = turn(this.yaw, late ? d.front : d.way, 1 - Math.exp(-(late ? 13 : 26) * dt)); this.travel(d, dt, ROLL.rate, ROLL.reach, d.way); this.vel.set(0, 0, 0);
       if (d.t > d.end || (d.t > d.end * 0.8 && want !== null)) { this.dodge = null; if (want !== null) this.vel.set(Math.sin(want), 0, Math.cos(want)).multiplyScalar(2.6); }
     } else if (this.move) this.stepMove(dt, target);
     else if (want !== null) {

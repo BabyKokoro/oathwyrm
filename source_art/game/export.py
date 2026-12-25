@@ -100,6 +100,8 @@ class GLB:
     def mesh(s,name,a,mat,skin=False):
         at=dict(POSITION=s.acc(y_up(a['p']),5126,'VEC3',34962,mm=True),**(dict(NORMAL=s.acc(y_up(a['n']),5126,'VEC3',34962)) if a.get('n') is not None else {}),TEXCOORD_0=s.acc(np.stack([a['uv'][:,0],1-a['uv'][:,1]],1),5126,'VEC2',34962))
         c=np.clip(a['c'],0,1);at['COLOR_0']=s.acc(np.concatenate([c*255,np.full((len(c),1),255)],1).round(),5121,'VEC4',34962,True)
+        for q in('_BLINK','_SMILE','_TALK'):
+            if q in a:at[q]=s.acc(y_up(a[q]),5126,'VEC3',34962)
         if skin:
             w=a['w'];o=np.argsort(-w,1)[:,:4];q=np.take_along_axis(w,o,1);q/=q.sum(1)[:,None]+1e-9;qi=(q*255).round().astype(int);qi[:,0]+=255-qi.sum(1);at['JOINTS_0']=s.acc(o,5121,'VEC4',34962);at['WEIGHTS_0']=s.acc(qi,5121,'VEC4',34962,True)
         s.j['meshes'].append(dict(name=name,primitives=[dict(attributes=at,indices=s.acc(a['i'],5123 if len(a['p'])<65536 else 5125,'SCALAR',34963),material=mat)]));return len(s.j['meshes'])-1

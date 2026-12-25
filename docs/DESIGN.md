@@ -32,7 +32,8 @@ Jika karakter sudah ada, langkah 2 sampai 5 diganti layar pilih karakter, lalu p
 | Tab | Mengambil atau menyimpan senjata |
 | Klik kiri | Serangan biasa, dapat dirangkai |
 | Space | Lompat |
-| Shift, atau W dua kali | Dash. Untuk Warrior berupa berguling lalu bangkit |
+| Shift, atau arah dua kali | Dodge ke depan, belakang, kiri, atau kanan. Untuk Warrior berupa berguling |
+| Ctrl | Memunculkan atau menyembunyikan kursor |
 | X | Berjalan atau berlari |
 | 1 sampai 9, lalu 0 | 10 slot pada baris yang aktif, untuk skill, ultimate, dan item |
 | ~ | Berpindah antara dua baris slot |

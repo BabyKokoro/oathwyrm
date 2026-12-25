@@ -90,3 +90,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}dt{color:va
 @media (max-width:900px){.guide{top:auto;bottom:150px;max-width:calc(100vw - 32px)}.prompt{bottom:230px}.chat{bottom:84px;width:200px}.slot{width:30px;height:30px}.split{grid-template-columns:1fr 300px}.create{left:12px;width:min(440px,calc(100vw - 24px));top:auto;bottom:12px;translate:none;max-height:62vh}}
 @media (max-width:640px){.cols,.split{grid-template-columns:1fr}.select{width:calc(100vw - 24px);left:12px;top:auto;bottom:12px;translate:none}.banner strong{font-size:52px;line-height:56px}}
 @media (prefers-reduced-motion:reduce){.banner,.toast,.talk{animation-duration:.01s}.banner{animation:none}}
+#ui .shortkeys{width:min(660px,calc(100vw - 24px))}.binds{display:grid;grid-template-columns:1.15fr 1fr;gap:0 26px}.bind{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 0;min-height:32px}.bind button{min-width:86px;padding:2px 10px;min-height:28px}.bind button.wait{border-color:var(--gold);color:var(--gold)}
+.settings{grid-template-columns:1fr 1fr;width:min(620px,calc(100vw - 24px))!important}.settings>.grab,.settings>footer,.settings>p{grid-column:1/-1}
+@media (max-width:640px){.binds,.settings{grid-template-columns:1fr}}
+.select footer,.create footer{position:sticky;bottom:-1px;margin-bottom:0;padding:8px 0;background:var(--ink)}

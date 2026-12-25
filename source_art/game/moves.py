@@ -75,22 +75,54 @@ def moves(jp,grip):
         P=fk(W,p,jp);k=int(np.argmax(P['foot_l'][:-1,2]));roll=lambda x:np.concatenate([x[k:-1],x[:k+1]]);W={b:roll(m) for b,m in W.items()};p=roll(p);print(nm,'speed',round(sp,2),'dur',round(dur,2),'err',round(e,2));return W,p,sp
     walk=loco('walk','007/07_01.bvh',110,150,range(20,150,3));run=loco('run','016/16_46.bvh',74,90,range(20,60,1));
     put('walk',*walk);put('run',*run)
-    # calm two-handed guard: one averaged pose that breathes, instead of a short shaking loop
-    W0,p0=X.retarget(jp,'002/02_07.bvh',1,60);W0,p0=plant(W0,p0,jp,0,False,ground=None);n=97;t=np.linspace(0,2*np.pi,n);L0=X.local(W0);mean={}
-    for b,q in L0.items():m=q.mean(0);mean[b]=m/np.linalg.norm(m)
-    ax=lambda k,a:np.stack({'x':[np.sin(a/2),0*a,0*a,np.cos(a/2)],'y':[0*a,np.sin(a/2),0*a,np.cos(a/2)],'z':[0*a,0*a,np.sin(a/2),np.cos(a/2)]}[k],1)
+    # poses are built from upright joints, so they stand tall and never shake; only breathing and a slow sway move them
+    G0,GR=grip;ry=lambda a:np.array([[math.cos(a),0,math.sin(a)],[0,1,0],[-math.sin(a),0,math.cos(a)]]);rx=lambda a:np.array([[1,0,0],[0,math.cos(a),-math.sin(a)],[0,math.sin(a),math.cos(a)]]);rz=lambda a:np.array([[math.cos(a),-math.sin(a),0],[math.sin(a),math.cos(a),0],[0,0,1]])
+    ln=lambda x,y:np.linalg.norm(jp[x]-jp[y]);n=121;tm=np.linspace(0,2*np.pi,n);hipw=abs(jp['thigh_l'][0]);sh=abs(jp['upperarm_l'][0]);hy=jp['pelvis'][1]
+    def limb(H,T,a,b_,pole):
+        d=T-H;c=min(np.linalg.norm(d),(a+b_)*.992);d=nz(d);pole=np.array(pole,float);pole=nz(pole-d*(pole@d));x=(a*a-b_*b_+c*c)/(2*c);return H+d*x+pole*math.sqrt(max(0,a*a-x*x)),H+d*c
+    def pose(hip=0.,chest=0.,feet=((.13,.0,.15),(-.13,.0,-.15)),drop=.012,right=None,left=None,sway=1.,arch=.075,chin=-.03):
+        W={b:np.zeros((n,3,3)) for b in JO};p=np.zeros((n,3))
+        for i,u in enumerate(tm):
+            br=math.sin(2*u);sw=math.sin(u)*sway;p[i]=[.010*sw,hy-drop-.0025*br,.004*math.cos(u)*sway];F={}
+            F['pelvis']=ry(hip)@rz(-.012*sw)@rx(-.02);F['spine_01']=ry(hip*.7+chest*.3)@rz(.008*sw)@rx(-arch*.35);F['spine_02']=ry(hip*.35+chest*.65)@rz(.010*sw)@rx(-arch*.8-.006*br);F['spine_03']=ry(chest)@rz(.010*sw)@rx(-arch-.014*br)
+            F['neck_01']=ry(chest*.45)@rx(.05);F['head']=ry(chest*.08+.05*math.sin(u+.8)*sway)@rx(chin+.008*br)
+            for b in JO:
+                if b in F:W[b][i]=F[b]
+                elif PAR[b]:W[b][i]=W[PAR[b]][i]
+            for s,g in(('l',1),('r',-1)):W['clavicle_'+s][i]=W['spine_03'][i]@rz(g*(-.02+.010*br))@ry(-g*.05)
+            P={}
+            for b in JO:q=PAR[b];P[b]=p[i].copy() if q is None else P[q]+W[q][i]@(jp[b]-jp[q])
+            for s,(fx,fz,fy) in zip('lr',feet):
+                A=np.array([fx,jp['foot_'+s][1],fz]);H=P['thigh_'+s];K,A=limb(H,A,ln('calf_'+s,'thigh_'+s),ln('foot_'+s,'calf_'+s),[math.sin(fy)*1.0,0,1]);T_=ry(fy)
+                W['thigh_'+s][i]=between(T_@(jp['calf_'+s]-jp['thigh_'+s]),K-H)@T_;W['calf_'+s][i]=between(T_@(jp['foot_'+s]-jp['calf_'+s]),A-K)@T_;W['foot_'+s][i]=T_;W['ball_'+s][i]=T_
+            S3=W['spine_03'][i];o=P['spine_03']
+            for s,arm in(('r',right),('l',left)):
+                if arm is None:continue
+                H=P['spine_03']+S3@(jp['clavicle_'+s]-jp['spine_03'])+W['clavicle_'+s][i]@(jp['upperarm_'+s]-jp['clavicle_'+s])
+                T=H+ry(chest)@(np.array(arm['at'])+np.array([0,.004*br,.003*sw]));K,T=limb(H,T,ln('lowerarm_'+s,'upperarm_'+s),ln('hand_'+s,'lowerarm_'+s),ry(chest)@np.array(arm['elbow'],float))
+                W['upperarm_'+s][i]=between(jp['lowerarm_'+s]-jp['upperarm_'+s],K-H);W['lowerarm_'+s][i]=between(W['upperarm_'+s][i]@(jp['hand_'+s]-jp['lowerarm_'+s]),T-K)@W['upperarm_'+s][i];M=W['lowerarm_'+s][i]
+                if 'blade' in arm:
+                    M=between(M@GR[:,1],np.array(arm['blade'],float))@M
+                    # roll the hand around the shaft until the knuckles point where wanted, half of it already in the forearm
+                    ax_=nz(np.array(arm['blade'],float));f=M@GR[:,2];k=nz(np.array(arm['knuckles'],float));k=nz(k-ax_*(k@ax_));f=nz(f-ax_*(f@ax_));an=math.atan2(np.cross(f,k)@ax_,f@k);M=np.array(Matrix.Rotation(an*arm.get('roll',1.),3,Vector(ax_)))@M
+                elif 'turn' in arm:
+                    ax_=nz(T-K);M=np.array(Matrix.Rotation(arm['turn'],3,Vector(ax_)))@M;W['lowerarm_'+s][i]=np.array(Matrix.Rotation(arm['turn']*.5,3,Vector(ax_)))@W['lowerarm_'+s][i];M=between(M@(jp['middle_'+s]-jp['hand_'+s]) if 'middle_'+s in jp else ax_,nz(np.array(arm['fingers'],float)))@M if 'fingers' in arm else M
+                W['hand_'+s][i]=M
+        return W,p
+    hang=lambda g,o=.075,f=.035:dict(at=(g*o,-(ln('lowerarm_l','upperarm_l')+ln('hand_l','lowerarm_l'))*.972,f),elbow=(g*.35,0,-1),turn=0.)
+    fist=lambda g:dict(at=(g*.10,-.43,.13),elbow=(g*.55,-.1,-1),turn=0.)
+    STAND=pose(hip=-.06,chest=.0,feet=((hipw+.045,.045,.24),(-hipw-.045,-.045,-.30)),right=hang(-1),left=hang(1));put('stand',*STAND)
+    LOW=dict(at=(-.19,-.46,.03),elbow=(-.8,.1,-.9),blade=(-.34,-.40,.85),knuckles=(.05,-.9,-.35));put('ready',*pose(hip=-.42,chest=-.34,feet=((hipw+.03,.17,.12),(-hipw-.09,-.19,-.80)),drop=.045,right=LOW,left=fist(1),arch=.10,sway=.7));RD=C['ready']
+    SHL=dict(at=(.02,-.20,.27),elbow=(-.75,-.8,.1),blade=(-.10,.70,-.70),knuckles=(-.2,.6,.7));put('ready_heavy',*pose(hip=.10,chest=.06,feet=((hipw+.07,.08,.35),(-hipw-.08,-.07,-.42)),drop=.022,right=SHL,left=fist(1),arch=.10,sway=.8));RH=C['ready_heavy']
+    TRAIL=pose(right=dict(at=(-.20,-.44,-.17),elbow=(-.7,.1,-.9),blade=(-.34,-.22,-.91),knuckles=(-.25,-.9,.3)),left=hang(1));WLK=pose(right=LOW,left=hang(1));LR=X.local(TRAIL[0]);LW=X.local(WLK[0]);guard={b:RD['L'][b][0] for b in JO};heavy={b:RH['L'][b][0] for b in JO}
     def mul(a,b):
         a=np.atleast_2d(a);b=np.atleast_2d(b);x1,y1,z1,w1=a.T;x2,y2,z2,w2=b.T;return np.stack([w1*x2+x1*w2+y1*z2-z1*y2,w1*y2-x1*z2+y1*w2+z1*x2,w1*z2+x1*y2-y1*x2+z1*w2,w1*w2-x1*x2-y1*y2-z1*z2],1)
-    br=np.sin(t);L={b:np.tile(mean[b],(n,1)) for b in JO};L['spine_01']=mul(L['spine_01'],ax('x',.012*br));L['spine_03']=mul(L['spine_03'],ax('x',-.022*br));L['neck_01']=mul(L['neck_01'],ax('x',.012*br));L['head']=mul(L['head'],ax('y',.05*np.sin(t+.8)));
-    for s,g in(('l',1),('r',-1)):L['upperarm_'+s]=mul(L['upperarm_'+s],ax('x',.018*np.sin(t-.4)))
-    p=np.tile(p0.mean(0)*np.array([0,1,0]),(n,1));p[:,1]-=.052+.006*br;p[:,0]+=.006*np.sin(t);W=unlocal(L);W,p=plant(W,p,jp,0,False,vth=9,hth=1,ground=0.);put('ready',W,p);guard={b:mean[b] for b in JO}
-    # armed walk and run: recorded legs, both hands stay on the weapon and give a little with each step
-    ARM=['clavicle_l','clavicle_r','upperarm_l','upperarm_r','lowerarm_l','lowerarm_r','hand_l','hand_r']
-    for nm,(W,p,sp),k,low in(('walk_armed',walk,.12,.10),('run_armed',run,.16,.24)):
+    # armed walk and run: recorded legs, body and free arm; the weapon arm is posed and only gives a little with each step
+    AR=['clavicle_r','upperarm_r','lowerarm_r','hand_r']
+    for nm,(W,p,sp),k,arm in(('walk_armed',walk,.14,{b:LW[b][0] for b in AR}),('run_armed',run,.20,{b:LR[b][0] for b in AR}),('walk_heavy',walk,.05,heavy),('run_heavy',run,.07,heavy)):
         L={b:q.copy() for b,q in X.local({b:m.copy() for b,m in W.items()}).items()}
-        for b in ARM:
-            m=L[b].mean(0);m/=np.linalg.norm(m);inv=m*np.array([-1,-1,-1,1]);sway=mul(np.tile(inv,(len(p),1)),L[b]);sway=np.where(sway[:,3:]<0,-sway,sway);sway=np.concatenate([sway[:,:3]*k,np.ones((len(p),1))],1);sway/=np.linalg.norm(sway,axis=1)[:,None];L[b]=mul(np.tile(guard[b],(len(p),1)),sway)
-        for s in 'lr':L['upperarm_'+s]=mul(ax('x',np.full(len(p),low)),L['upperarm_'+s])
+        for b in AR:
+            m=L[b].mean(0);m/=np.linalg.norm(m);inv=m*np.array([-1,-1,-1,1]);sway=mul(np.tile(inv,(len(p),1)),L[b]);sway=np.where(sway[:,3:]<0,-sway,sway);sway=np.concatenate([sway[:,:3]*k,np.ones((len(p),1))],1);sway/=np.linalg.norm(sway,axis=1)[:,None];L[b]=mul(np.tile(arm[b],(len(p),1)),sway)
         put(nm,unlocal(L),p,sp)
     # attacks: travel is taken out of the clip and handed to the game, so feet and floor agree
     def action(nm,f,a,b,rate,g=0,own=True,**k):
@@ -101,7 +133,7 @@ def moves(jp,grip):
     # dive and roll: starts as the hands go down, ends standing
     W,p=X.retarget(jp,'127/127_23.bvh',70,240,speed=1.0,heading=True);v=p[-1]-p[0];an=math.atan2(v[0],v[2]);c,s=math.cos(-an),math.sin(-an);R=np.array([[c,0,s],[0,1,0],[-s,0,c]]);W={k:R@m for k,m in W.items()};p=p@R.T
     P=fk(W,p,jp);low=np.min([P[b][:,1]-(.09 if b in('spine_02','spine_03','pelvis','head') else .05) for b in JO if b[:4]!='ball'],0);sl=np.min([np.min([q[:,1] for q in soles(W,P,jp,s)],0) for s in 'lr'],0);low=np.minimum(low,sl);p[:,1]-=gauss(np.minimum(low,np.percentile(low[-8:],50)+9)[:,None],2.2,False)[:,0]
-    r=gauss(p[:,[0,2]]-p[0,[0,2]],2.0,False);r-=r[0];r[:,0]*=.0;p[:,2]-=r[:,1];p[:,0]-=np.linspace(p[0,0],p[-1,0],len(p));put('roll',W,p,root=[[0,round(float(q[1]),3)] for q in r]);print('roll travel',round(float(r[-1,1]),2),'dur',C['roll']['dur'])
+    r=gauss(p[:,[0,2]]-p[0,[0,2]],2.0,False);r-=r[0];r[:,0]*=.0;p[:,2]-=r[:,1];p[:,0]-=np.linspace(p[0,0],p[-1,0],len(p));put('roll',W,p,root=[[0,round(float(q[1]),3)] for q in r]);rb=[[0,round(float(r[len(r)-1-i,1]-r[-1,1]),3)] for i in range(len(r))];put('rollback',{b:m[::-1].copy() for b,m in W.items()},p[::-1].copy(),root=rb);print('roll travel',round(float(r[-1,1]),2),'dur',C['roll']['dur'])
     # jumps: the climb is the game's job; the clip only keeps the shape of the body
     for nm,f,a,b in(('jump','127/127_22.bvh',74,166),('hop','016/16_05.bvh',118,226)):
         W,p=X.retarget(jp,f,a,b);v=p[-1]-p[0]
@@ -109,23 +141,25 @@ def moves(jp,grip):
         P=fk(W,p,jp);sl=np.min([np.min([q[:,1] for q in soles(W,P,jp,s)],0) for s in 'lr'],0);base=min(sl[0],sl[-1]);air=np.nonzero(sl-base>.035)[0];p[:,1]-=gauss(sl[:,None],1,False)[:,0];r=gauss(p[:,[0,2]],2.5,False);p[:,[0,2]]-=r
         # keep only a little knee bend at take-off
         put(nm,W,p,meta=dict(up=round(float(air[0])/30,3),down=round(float(air[-1]+1)/30,3)));print(nm,C[nm]['meta'],C[nm]['dur'])
-    for nm,a,b in(('talk',1100,1700),('stand',400,880)):
-        W,p=X.retarget(jp,'018/18_08.bvh',a,b);W,p=seam_w(W,p);W,p=plant(W,p,jp,0,False,vth=.3);p[:,[0,2]]-=p[:,[0,2]].mean(0);W,p=seam_w(W,p);put(nm,W,p)
+    for nm,a,b in(('talk',1100,1700),):
+        W,p=X.retarget(jp,'018/18_08.bvh',a,b);W,p=seam_w(W,p);W,p=plant(W,p,jp,0,False,vth=.3);p[:,[0,2]]-=p[:,[0,2]].mean(0);W,p=seam_w(W,p);L=X.local(W);L={b:gauss(q,4.,True) for b,q in L.items()};L={b:q/np.linalg.norm(q,axis=1)[:,None] for b,q in L.items()};W=unlocal(L);p=gauss(p,5.,True);n_=len(p);UP=[b for b in JO if b[:4] in('clav','uppe','lowe','hand','head','neck')];S_=C['stand'];k_=np.linspace(0,120,n_);LS={b:S_['L'][b][np.round(k_).astype(int)] for b in JO};LS.update({b:L[b] for b in UP});W=unlocal(LS);p=S_['p'][np.round(k_).astype(int)];put(nm,W,p)
     # reach over the shoulder, used to take or stow the weapon while the legs do anything else
-    G0,GR=grip;side=X.local(unlocal({b:np.tile(C['stand']['L'][b].mean(0)/np.linalg.norm(C['stand']['L'][b].mean(0)),(2,1)) for b in JO}))
+    side=X.local(unlocal({b:np.tile(C['stand']['L'][b].mean(0)/np.linalg.norm(C['stand']['L'][b].mean(0)),(2,1)) for b in JO}))
     rest={b:side[b][0] for b in JO};keys=[(0,'rest'),(.30,'back'),(.40,'back'),(.72,'guard')];chain=['clavicle_r','upperarm_r','lowerarm_r','hand_r']
     base=unlocal({b:np.tile(rest[b],(1,1)) for b in JO});P=fk(base,jp['pelvis'][None],jp);S3=base['spine_03'][0];o=P['spine_03'][0]
     hilt=o+S3@np.array([-.175,.40,-.10]);W1={b:base[b].copy() for b in JO};W1['clavicle_r'][0]=np.array(Matrix.Rotation(-.30,3,'Z')).T@np.array(Matrix.Rotation(-.0,3,'X'))@W1['clavicle_r'][0]
     P=fk(W1,jp['pelvis'][None],jp);H=P['upperarm_r'][0];T=hilt;a=np.linalg.norm(jp['lowerarm_r']-jp['upperarm_r']);b_=np.linalg.norm(jp['hand_r']-jp['lowerarm_r']);d=T-H;c=min(np.linalg.norm(d),(a+b_)*.97);d=nz(d);pole=np.array([-.75,.62,.30]);pole=nz(pole-d*(pole@d));x=(a*a-b_*b_+c*c)/(2*c);K=H+d*x+pole*math.sqrt(max(0,a*a-x*x))
     W1['upperarm_r'][0]=between(W1['upperarm_r'][0]@(jp['lowerarm_r']-jp['upperarm_r']),K-H)@W1['upperarm_r'][0];W1['lowerarm_r'][0]=between(W1['lowerarm_r'][0]@(jp['hand_r']-jp['lowerarm_r']),H+d*c-K)@W1['upperarm_r'][0]@np.eye(3);W1['lowerarm_r'][0]=between(W1['lowerarm_r'][0]@(jp['hand_r']-jp['lowerarm_r']),H+d*c-K)@W1['lowerarm_r'][0]
     # hand: weapon axis along the stowed hilt
-    want=S3@np.array([math.sin(2.47),math.cos(2.47),0.]);W1['hand_r'][0]=between(W1['lowerarm_r'][0]@GR[:,1],want)@W1['lowerarm_r'][0];back={b:X.local(W1)[b][0] for b in JO};POSE=dict(rest=rest,back=back,guard=guard);n=23;tt=np.linspace(0,.72,n);L={}
-    for b in chain:
-        q=[]
-        for u in tt:
-            k=max(i for i in range(len(keys)-1) if keys[i][0]<=u+1e-9);t0,a0=keys[k];t1,a1=keys[k+1];f=(u-t0)/(t1-t0);f=f*f*(3-2*f);qa,qb=(Quaternion((POSE[z][b][3],*POSE[z][b][:3])) for z in(a0,a1));r_=qa.slerp(qb,f);q.append((r_.x,r_.y,r_.z,r_.w))
-        L[b]=np.array(q)
-        for i in range(1,n):
-            if L[b][i]@L[b][i-1]<0:L[b][i]*=-1
-    C['draw']=dict(L=L,p=np.zeros((n,3)),dur=.72,speed=0.,only=chain);C['stow']=dict(L={b:q[::-1].copy() for b,q in L.items()},p=np.zeros((n,3)),dur=.72,speed=0.,only=chain)
+    want=S3@np.array([math.sin(2.47),math.cos(2.47),0.]);W1['hand_r'][0]=between(W1['lowerarm_r'][0]@GR[:,1],want)@W1['lowerarm_r'][0];back={b:X.local(W1)[b][0] for b in JO};n=23;tt=np.linspace(0,.72,n)
+    for suf,gd in(('',guard),('_heavy',heavy)):
+     POSE=dict(rest=rest,back=back,guard=gd);L={}
+     for b in chain:
+         q=[]
+         for u in tt:
+             k=max(i for i in range(len(keys)-1) if keys[i][0]<=u+1e-9);t0,a0=keys[k];t1,a1=keys[k+1];f=(u-t0)/(t1-t0);f=f*f*(3-2*f);qa,qb=(Quaternion((POSE[z][b][3],*POSE[z][b][:3])) for z in(a0,a1));r_=qa.slerp(qb,f);q.append((r_.x,r_.y,r_.z,r_.w))
+         L[b]=np.array(q)
+         for i in range(1,n):
+             if L[b][i]@L[b][i-1]<0:L[b][i]*=-1
+     C['draw'+suf]=dict(L=L,p=np.zeros((n,3)),dur=.72,speed=0.,only=chain);C['stow'+suf]=dict(L={b:q[::-1].copy() for b,q in L.items()},p=np.zeros((n,3)),dur=.72,speed=0.,only=chain)
     return C

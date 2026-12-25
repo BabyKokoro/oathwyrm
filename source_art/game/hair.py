@@ -92,16 +92,16 @@ def grow(ctx,style,R):
                     wt=np.zeros((14,wsize));wt[:,iH]=1;g=ctx['rigid'](np.array(vs),[(2*i,2*i+1,2*i+3,2*i+2) for i in range(6)],wt,(1,1,1),uv);g['n']=np.array(nm);g['c'][:]=U(.72,1.);out.append(g)
                 for k in range(5):a=U(0,6.28);d=np.array([math.cos(a)*.6+sg(b[0])*.5,math.sin(a)*.6,.7]);lock(b+d*.022,nz(d),U(.05,.08),d,lambda q,s,x,d=d:(d[0]*.5,d[1]*.5,.4-1.8*s),w=.006,kk=6,off=(.0,.0),hug=0,taper=.8)
         else:
-            for p,nn,q in roots(.0092,lambda q:not(style!='sleek' and q[1]<-.072 and abs(q[0]-part)<.052)):
+            for p,nn,q in roots(.0092,lambda q:not(q[1]<(-.072 if style!='sleek' else -.058) and abs(q[0]-part)<.056 and(style!='sleek' or q[2]<.062))):
                 s0=sg(q[0]-part);top=np.clip((q[2]-.045)/.06,0,1);fw=np.clip((-.02-q[1])/.06,0,1);bk=np.clip((q[1]-.0)/.06,0,1)
                 Ln=long_*U(.86,1.04);wav=0
                 if style=='layered':Ln*=1-.42*top*U(.3,1);wav=.013
-                az=math.atan2(q[0],q[1]+.012);back=abs(az)<1.95;tx=.155*az/1.95*(.9 if style!='layered' else 1.) if back else p[0]*1.45
-                fall=lambda q,s,x,s0=s0,bk=bk,top=top,fw=fw,tx=tx:(s0*.85*(1-bk)*max(0,1-s*5)+(np.clip((tx-x[0])*11,-.7,.7) if s>.14 else 0),(.22*bk*max(0,1-s*6)+((.26 if s<.55 else .05) if back else .10*fw if x[2]>ek-.1 else .02)),-1.25)
+                az=math.atan2(q[0],q[1]+.012);back=abs(az)<1.95;tx=.155*az/1.95*(.9 if style!='layered' else 1.) if back else (p[0]*1.45 if style!='sleek' else s0*max(.092*K,abs(p[0])*1.5))
+                fall=lambda q,s,x,s0=s0,bk=bk,top=top,fw=fw,tx=tx,back=back:(s0*.85*(1-bk)*max(0,1-s*5)+(np.clip((tx-x[0])*(11 if back or style!='sleek' else 26),-.7,.7)*(1 if back or style!='sleek' else 1.8) if s>(.14 if back or style!='sleek' else .03) else 0),(.22*bk*max(0,1-s*6)+((.26 if s<.55 else .05) if back else .10*fw if x[2]>ek-.1 else .02)),-1.25)
                 lock(p,nn,Ln,(s0*(.9*(1-bk*.6)),.12+.35*bk-.12*fw,.38*top-.35),fall,w=.0185 if style!='layered' else .0195,kk=13 if style!='layered' else 12,off=(.004,.013 if style!='layered' else .021),hug=.5,hugto=.22,inert=2.0,curl=wav,taper=.35,z0=.004*top)
             if style=='sleek':
                 for s0 in(1,-1):
-                    for k in range(7):c=min(roots(.02,lambda q:q[1]<-.07),key=lambda a:abs(a[2][0]-s0*(.006+.004*k)));lock(c[0],c[1],U(.34,.46),(s0*.8,-.55,.75),lambda q,s,x,s0=s0:(s0*(.75*max(0,1-s*7)),-.10*max(0,1-s*6),.5*max(0,1-s*14)-1.2),w=.010,kk=13,off=(.006,.018),hug=.2,hugto=.12,inert=2.6,taper=.6)
+                    for k in range(9):c=min(roots(.013,lambda q:q[1]<-.050 and q[2]>.058),key=lambda a:abs(a[2][0]-s0*(.004+.0035*k)));lock(c[0],c[1],U(.36,.48),(s0*1.1,-.55,.45),lambda q,s,x,s0=s0:(np.clip((s0*.090*K-x[0])*30,-1.6,1.6)*(s>.02)+s0*.5*max(0,1-s*6),-.16*max(0,1-s*5)+.05*(s<.3),.25*max(0,1-s*9)-1.05),w=.0125,kk=14,off=(.006,.020),hug=.35,hugto=.24,inert=2.2,taper=.5)
         if style in('bangs',):
             for p,nn,q in roots(.0072,lambda q:q[1]<-.045 and q[2]>.045 and abs(q[0])<.062):
                 fan=q[0]*3.2+R.normal(0,.03);lock(p,nn,.16,(fan*.35,-.95,.12),lambda q,s,x,fan=fan:(fan*.25,-.55+.55*s,-.15-1.2*s),w=.0145,kk=8,off=(.006,.012),hug=.7,hugto=1,inert=2.,taper=.06,stop=lambda x,z=ek+K*(.017+R.normal(0,.0012)):x[2]<z,card=int(R.integers(0,4)))

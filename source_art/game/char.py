@@ -14,8 +14,13 @@ for l in open(D+'3dobjs/base.obj'):
     if l.startswith('vt '):_vt.append([float(x) for x in l.split()[1:3]])
     elif l.startswith('f '):_ft.append([[int(y)-1 for y in x.split('/')[:2]] for x in l.split()[1:]])
 # softer, younger faces for the game: larger eyes, small nose, narrow chin
-MALE={**MALE,'chin/chin-width-incr':.10,'head/head-square':0.,'head/head-invertedtriangular':.45,'head/head-oval':.25,'macrodetails/caucasian-male-old':0.,'eyes/*-eye-scale-incr':.62,'eyes/*-eye-height2-incr':.02,'eyes/*-eye-corner2-up':.35,'nose/nose-scale-horiz-decr':.55,'nose/nose-volume-decr':.35,'nose/nose-point-width-decr':.45,'nose/nose-flaring-decr':.4,'nose/nose-scale-vert-decr':.2,'cheek/*-cheek-bones-incr':.12,'neck/neck-scale-horiz-incr':.18,'mouth/mouth-scale-horiz-decr':.18,'mouth/mouth-lowerlip-volume-incr':.25,'mouth/mouth-lowerlip-middle-up':.35,'eyebrows/eyebrows-trans-forward':.15,'eyebrows/eyebrows-trans-down':.1,'chin/chin-triangle':.2,'head/head-fat-decr':.35}
-FEMALE={**FEMALE,'head/head-invertedtriangular':.45,'head/head-oval':.35,'chin/chin-width-decr':.45,'chin/chin-triangle':.25,'eyes/*-eye-scale-incr':.95,'eyes/*-eye-height2-incr':.12,'eyes/*-eye-corner2-up':.45,'nose/nose-scale-horiz-decr':.5,'nose/nose-volume-decr':.45,'nose/nose-point-width-decr':.5,'nose/nose-flaring-decr':.5,'nose/nose-scale-vert-decr':.25,'nose/nose-point-up':.2,'mouth/mouth-scale-horiz-decr':.32,'mouth/mouth-lowerlip-volume-incr':.3,'mouth/mouth-angles-up':.3,'mouth/mouth-lowerlip-middle-up':1.0,'mouth/mouth-upperlip-middle-down':.6,'neck/neck-scale-horiz-decr':.3}
+MALE={**MALE,'chin/chin-width-incr':.10,'head/head-square':0.,'head/head-invertedtriangular':.45,'head/head-oval':.25,'macrodetails/caucasian-male-old':0.,'eyes/*-eye-scale-incr':.62,'eyes/*-eye-height2-incr':.02,'eyes/*-eye-corner2-up':.35,'nose/nose-scale-horiz-decr':.55,'nose/nose-volume-decr':.35,'nose/nose-point-width-decr':.45,'nose/nose-flaring-decr':.4,'nose/nose-scale-vert-decr':.2,'cheek/*-cheek-bones-incr':.12,'neck/neck-scale-horiz-incr':.18,'mouth/mouth-scale-horiz-decr':.18,'mouth/mouth-lowerlip-height-decr':.35,'mouth/mouth-angles-up':.25,'mouth/mouth-lowerlip-middle-up':.45,'mouth/mouth-upperlip-volume-incr':.2,'eyebrows/eyebrows-trans-forward':.15,'eyebrows/eyebrows-trans-down':.1,'chin/chin-triangle':.2,'head/head-fat-decr':.35}
+FEMALE={**FEMALE,'breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness':.62,'head/head-invertedtriangular':.45,'head/head-oval':.35,'chin/chin-width-decr':.45,'chin/chin-triangle':.25,'eyes/*-eye-scale-incr':.95,'eyes/*-eye-height2-incr':.12,'eyes/*-eye-corner2-up':.45,'nose/nose-scale-horiz-decr':.5,'nose/nose-volume-decr':.45,'nose/nose-point-width-decr':.5,'nose/nose-flaring-decr':.5,'nose/nose-scale-vert-decr':.25,'nose/nose-point-up':.2,'mouth/mouth-scale-horiz-decr':.32,'mouth/mouth-lowerlip-height-decr':.45,'mouth/mouth-angles-up':.35,'mouth/mouth-lowerlip-middle-up':.55,'mouth/mouth-upperlip-middle-down':.30,'mouth/mouth-upperlip-volume-incr':.35,'neck/neck-scale-horiz-decr':.3}
+class Human(Human):
+    def __init__(s,mods):
+        super().__init__(mods);ek=s.rest[grp('helper-l-eye')].mean(0)[2];f='breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness' in mods;L_=region('mouth/mouth-lowerlip-volume-incr');U_=region('mouth/mouth-upperlip-volume-incr');x=np.abs(s.rest[:,0]);w=np.clip(1-(x/.019)**3,0,1)
+        # bring the lips together, so a calm face has a closed mouth
+        for q in(s.v,s.rest):q[:,2]+=(L_*.0021-U_*.0010)*w*(1 if f else 1.1);q[:,1]-=L_*.0003*w
 VT=np.array(_vt);FT=[q for q in _ft if max(a[0] for a in q)<NB and len(q)==4];FB=np.array([[a[0] for a in q] for q in FT]);FU=np.array([[a[1] for a in q] for q in FT])
 FING={};
 JO=['pelvis','spine_01','spine_02','spine_03','neck_01','head']+[f'{b}_{s}' for s in 'lr' for b in('clavicle','upperarm','lowerarm','hand','thigh','calf','foot','ball')]
@@ -84,7 +89,7 @@ def fin(o,tris,solid=0,smooth=0):
             idx.append(key[k])
     pi=np.array(pi);r=dict(p=P[pi],n=N_[pi],uv=np.array(uu),w=w[pi],i=np.array(idx));bpy.data.objects.remove(o);return r
 def merge(L):
-    r={k:np.concatenate([a[k] for a in L]) for k in('p','n','uv','w','c')};o=0;i=[]
+    r={k:np.concatenate([a[k] for a in L]) for k in('p','n','uv','w','c')+tuple(q for q in('_BLINK','_SMILE','_TALK') if all(q in a for a in L))};o=0;i=[]
     for a in L:i.append(a['i']+o);o+=len(a['p'])
     r['i']=np.concatenate(i);return r
 def rigid(p,f,bone,c,uv=None):
@@ -159,11 +164,28 @@ def build(gender):
             u_=nv.orthogonal().normalized();w_=nv.cross(u_);q=bv0.ray_cast(Vector(v[i])+nv*.0015,(nv+u_*a_[0]+w_*a_[1]).normalized(),.06);c_+=q[0] is not None
         inn[i]=False
     s1=hd[FB].max(1)&~inn[FB].all(1);s2=~hd[FB].min(1)&~hide[FB].all(1)
-    A=fin(toobj(mkmesh(v,FB[s1],FU[s1],RW),'h'),3000);B_=fin(toobj(mkmesh(v,FB[s2],FU[s2],RW),'b'),2600)
+    A=fin(toobj(mkmesh(v,FB[s1],FU[s1],RW),'h'),None);B_=fin(toobj(mkmesh(v,FB[s2],FU[s2],RW),'b'),2600)
     # weld normals across the seam
     kd=kdtree.KDTree(NB);[kd.insert(p,i) for i,p in enumerate(v)];kd.balance()
-    for a in(A,B_):a['n']=np.array([n[kd.find(p)[1]] for p in a['p']]);a['c']=np.ones((len(a['p']),3))
-    parts['skin']=merge([A,B_])
+    # soft face light: normals lean towards those of a much smoother head, so nose and mouth never throw hard patches
+    xs_=v.copy();
+    for _ in range(26):xs_=lap(xs_)
+    ns=nrm(xs_);fz=np.clip((ecz[2]+.07-v[:,2])/.03,0,1)*np.clip((v[:,2]-ecz[2]+.135)/.04,0,1)*np.clip((J('head').y-.02-v[:,1])/.03,0,1)*hd;mo_=np.exp(-((v[:,2]-ecz[2]+.068)/.016)**2-(v[:,0]/.024)**2);ks=np.maximum(.62 if gender=='f' else .50,.90*mo_)*fz;nf=n*(1-ks[:,None])+ns*ks[:,None];nf/=np.linalg.norm(nf,axis=1)[:,None]+1e-9
+    ex=lambda q,a=1:conv(tgt('expression/units/caucasian/'+q))[:NB]*a
+    MORPH=dict(_BLINK=ex('eye-left-closure')+ex('eye-right-closure'),_SMILE=ex('mouth-corner-puller',.55)+ex('eye-left-slit',.22)+ex('eye-right-slit',.22)+ex('eyebrows-left-up',.10)+ex('eyebrows-right-up',.10),_TALK=ex('mouth-open',.20))
+    from face import Face
+    fc=Face(gender)
+    # close the lids fully: stretch the closing move until the ball is covered
+    d_=np.abs(v[:,0]);lid=(np.linalg.norm(MORPH['_BLINK'],axis=1)>1e-5);MORPH['_BLINK'][lid]*=1.12;MORPH['_BLINK'][lid,1]-=.0012*np.clip(np.linalg.norm(MORPH['_BLINK'][lid],axis=1)/.006,0,1)
+    LP,LF=fc.lashes()
+    for a in(A,B_):
+        ix=np.array([kd.find(p)[1] for p in a['p']]);a['n']=nf[ix];a['c']=np.ones((len(a['p']),3))
+        for m_,d in MORPH.items():a[m_]=d[ix]
+    up_=np.array([kd.find(tuple(p))[1] for p in LP]);la=rigid(LP,LF,'head',(.055,.04,.04),np.tile([[.40,.75]],(len(LP),1)));lift=np.array([(0,0,-.0) if k%3<2 else (0,0,-.0070 if gender=='f' else -.0045) for k in range(len(LP))]);base_=up_.copy()
+    for k in range(2,len(LP),3):base_[k]=base_[k-1]
+    la['n']=nf[base_];la['_dark']=1
+    for m_,d in MORPH.items():la[m_]=d[base_]+(lift if m_=='_BLINK' else 0)
+    parts['skin']=merge([A,B_,la]);nl_=len(LP)
     # tank top
     def tk(p,nn):
         q=p.copy();t=np.clip((zh+.12-q[:,2])/.16,0,1);q+=nn*(.010*t+.004*np.sin(q[:,2]*70+np.arctan2(q[:,1],q[:,0])*5)*t)[:,None];return q
@@ -270,7 +292,7 @@ def build(gender):
     for r,(q,g) in enumerate(zip(ring,P_)):
         for z in(0,1):vv.append(g[z]);wv.append(ww[ks.find(Vector(g[z]))[1]]);nv.append(tuple(q[z][1]))
     m_=len(ring);parts['strap']=dict(p=np.array(vv),n=np.array(nv),uv=np.array([[i//2*.35,i%2*.4] for i in range(2*m_)]),w=np.array(wv),i=np.array([k for i in range(m_) for k in(2*i,2*i+1,2*((i+1)%m_)+1,2*i,2*((i+1)%m_)+1,2*((i+1)%m_))]),c=np.tile([.30,.19,.11],(2*m_,1)))
-    ao([parts[k] for k in('skin','tank','gear')]);parts['strap']['ao']=np.ones(len(parts['strap']['p']))
+    ao([parts[k] for k in('skin','tank','gear')]);parts['skin']['ao'][-nl_:]=1;fa_=parts['skin'];zz_=np.clip((ecz[2]+.05-fa_['p'][:,2])/.02,0,1)*np.clip((fa_['p'][:,2]-ecz[2]+.10)/.02,0,1)*np.clip((J('head').y-.03-fa_['p'][:,1])/.02,0,1);fa_['ao']=fa_['ao']*(1-zz_*.75)+zz_*.75*np.clip((fa_['ao']-.22)/.25,0,1);parts['strap']['ao']=np.ones(len(parts['strap']['p']))
     for k in parts:
         a=parts[k];a['c']=a['c']*(a['ao'][:,None]**1.15*.9+.1) if 'ao' in a else a['c']
     0

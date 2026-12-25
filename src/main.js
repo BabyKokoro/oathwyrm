@@ -6,7 +6,8 @@ import * as THREE from 'three';
 import { loadCharacters, CHARACTER_STEPS, Character } from './character.js';
 import { Zone, Backdrop, SUN_DIR, ZONE_STEPS, BACKDROP_STEPS } from './world.js';
 import { Trail, Crescents, Particles, Marker, Pointer, makePortal, makeShadow } from './fx.js';
-import { sfx, startAudio, setVolume, sound } from './audio.js';
+import { sfx, startAudio, sound, music, nowPlaying } from './audio.js';
+import { Keys } from './keys.js';
 import { Player } from './player.js';
 import { Nav } from './nav.js';
 import { Dummy } from './dummy.js';
@@ -19,15 +20,15 @@ import { Tutorial, Quests } from './story.js';
 import { createCharacter } from './creation.js';
 import * as store from './save.js';
 
-const TIPS = ['Press Tab to draw your weapon. Skills need it in your hands.', 'Press ~ to reach your second row of slots.', 'Adventurers remember you. Greet them twice.', 'Press Enter to talk to anyone nearby.', 'Drag a skill or a potion onto any slot of the bar.', 'Tap W twice to dash the way you are running.', 'The board in the square changes every in-game day.', 'Hobb lets you rest until morning, free of charge.', 'Scroll to look at your character up close.'];
-const QUALITY = { auto: 1, low: 0.65, high: 1.5 };
+const TIPS = ['Skills need your weapon in your hands.', 'Press ~ to reach your second row of slots.', 'Adventurers remember you. Greet them twice.', 'Press Enter to talk to anyone nearby.', 'Drag a skill or a potion onto any slot of the bar.', 'Tap any direction twice to roll that way.', 'Press Ctrl to show the cursor, and again to hide it.', 'Every key can be changed under Menu, Shortkeys.', 'The board in the square changes every in-game day.', 'Hobb lets you rest until morning, free of charge.', 'Scroll to look at your character up close.'];
+const QUALITY = { low: 0.65, high: 1, ultra: 1.4 }; // ultra draws more pixels than the screen has, then shrinks the picture
 
 class Game {
   constructor() {
     this.keys = {}; this.time = 0; this.hitstop = 0; this.people = []; this.adventurers = []; this.companions = []; this.villagers = {}; this.dummies = []; this.conversations = 0; this.queue = []; this.mode = 'loading';
-    this.settings = { quality: 'auto', cap: 60, volume: 0.6, shake: true, fps: false, mouse: 1 };
+    this.settings = { quality: 'auto', cap: 60, volume: 0.6, music: 0.5, shake: true, fps: false, mouse: 1, doubleTap: true, keys: {} };
     try { Object.assign(this.settings, JSON.parse(localStorage.getItem('oathwyrm.settings') ?? '{}')); } catch { /* storage blocked */ }
-    this.calm = !this.settings.shake; sound.volume = this.settings.volume;
+    this.calm = !this.settings.shake; sound.volume = this.settings.volume; sound.music = this.settings.music; this.controls = new Keys(this.settings.keys);
     this.canvas = $('#view');
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'low-power' });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 0.95;
@@ -40,12 +41,13 @@ class Game {
     addEventListener('resize', () => this.resize()); this.resize(); this.bind();
   }
   resize() {
-    const w = innerWidth, h = innerHeight; this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5) * (this.settings.quality === 'auto' ? this.scaler.k : Math.min(1, QUALITY[this.settings.quality]))); this.renderer.setSize(w, h, false);
+    const w = innerWidth, h = innerHeight; this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5) * (this.settings.quality === 'auto' ? this.scaler.k : QUALITY[this.settings.quality] ?? 1)); this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h; this.camera.fov = w / h < 1.2 ? 66 : 56; this.camera.updateProjectionMatrix(); this.particles.points.material.uniforms.scale.value = h * this.renderer.getPixelRatio() * 0.94;
   }
   /** Run something later in game time. */
   after(seconds, f) { this.queue.push({ at: this.time + seconds, f }); }
   sound(name, x) { sfx[name](x); }
+  song() { return nowPlaying(); }
   // ---------- loading ----------
   async loading(label, total, job) {
     const box = $('#loading'), bar = $('#loading .fill'), tip = $('#loading .tip'), text = $('#loading .what'); box.hidden = false; box.classList.remove('gone'); text.textContent = label; let n = 0, i = Math.floor(Math.random() * TIPS.length);
@@ -65,6 +67,7 @@ class Game {
   /** Character list, or the creation screens when there is nobody yet. */
   async lobby() {
     for (;;) {
+      music('title');
       if (this.all.characters.length) {
         this.mode = 'select'; this.selectReady = false; const r = await selectCharacter(this); if (r.again) continue;
         if (r.play !== undefined) { startAudio(); this.all.last = r.play; this.save = this.all.characters[r.play]; await this.fade(true); await this.play(this.save.tutorial_done ? 'town' : 'train'); await this.fade(false); return; }
@@ -80,7 +83,7 @@ class Game {
     this.fade(false); await this.lobby();
   }
   exit() {
-    this.persist(); this.release(); this.mode = 'exit'; this.ui.hud.hidden = true; window.close();
+    this.persist(); this.release(); music(null); this.mode = 'exit'; this.ui.hud.hidden = true; window.close();
     const box = el('section', { class: 'panel title' }, el('h1', {}, 'Oathwyrm'), el('p', {}, 'Your progress is saved. You can close this tab.'), el('button', { class: 'main', onclick: () => { box.remove(); this.toSelect(); } }, 'Back to characters')); this.ui.root.append(box);
   }
   /** Live model on the creation screens. */
@@ -88,7 +91,7 @@ class Game {
     if (!this.hero || this.hero.body.look.body !== look.body) { this.hero?.group.removeFromParent(); const body = new Character(look), group = new THREE.Group(); group.add(body.root, makeShadow()); group.children[1].position.y = 0.03; const at = [0, 3.6]; group.position.set(at[0], this.zone.height(...at), at[1]); this.scene.add(group); this.hero = { body, group, spin: 0.35, vel: 0 }; }
     this.hero.body.setLook({ ...look }); if (pose) this.previewPose(pose);
   }
-  previewPose(p) { const b = this.hero?.body; if (!b) return; b.reach = null; b.draw(p === 'ready'); b.play(p, 0.3); }
+  previewPose(p) { const b = this.hero?.body; if (!b) return; b.reach = null; b.draw(p === 'ready'); b.play(p === 'ready' ? b.stance(p) : p, 0.3); }
   fade(on) { const f = $('#fade'); f.classList.toggle('on', on); return new Promise((r) => setTimeout(r, 420)); }
 
   // ---------- zones ----------
@@ -120,7 +123,7 @@ class Game {
       this.adventurers = adventurerList().map((d, i) => { const a = this.add(new Adventurer(this, { ...d, ...(s.world[d.name] ?? {}) })), [x, z] = a.near(P[spots[(start + i) % spots.length]], 1.4), q = this.nav.nearestOpen(this.nav.cell(x, z)); a.place(this.nav.x0 + (q % this.nav.w) * 0.5, this.nav.z0 + Math.floor(q / this.nav.w) * 0.5, Math.random() * 6); return a; });
       this.quests = new Quests(this); this.quests.refresh();
     }
-    this.mode = 'play'; this.ui.hud.hidden = false; this.ui.fillBar(); this.party(); this.reveal(); this.ui.banner(name === 'town' ? 'Hearthmere' : 'Training ground', name === 'town' ? 'Town of the oath stone' : 'A short walk from Hearthmere'); this.capture();
+    this.mode = 'play'; music(name); this.freeCursor = false; this.ui.hud.hidden = false; this.ui.fillBar(); this.party(); this.reveal(); this.ui.banner(name === 'town' ? 'Hearthmere' : 'Training ground', name === 'town' ? 'Town of the oath stone' : 'A short walk from Hearthmere'); this.capture();
   }
   /** The world moves on between sessions, up to one day's worth. */
   liveWhileAway() {
@@ -131,7 +134,7 @@ class Game {
   /** `to` is a zone name. The first trip to town ends the tutorial. */
   async travel(to = 'town') { this.exitOpen = false; if (to === 'town') this.save.tutorial_done = true; this.persist(); this.release(); this.windows.closeAll(true); this.player.locked = true; sfx.portal(); await this.fade(true); this.ui.hud.hidden = true; this.tutorial = null; await this.play(to); await this.fade(false); }
   portalFlash(at) { const q = at.clone(); q.y += 1; this.particles.burst(q, 30, { color: '#8ff5cf', speed: 1.5, up: 2.2, size: 0.07, life: 0.9, gravity: 0.3 }); }
-  async sleep() { this.player.locked = true; await this.fade(true); const s = this.save; s.game_day++; s.daily = { day: s.game_day, taken: false, hits: 0, done: false }; for (const a of this.adventurers) a.mood = Math.min(1, a.mood + 0.4); this.player.refresh(true); await new Promise((r) => setTimeout(r, 500)); await this.fade(false); this.player.locked = false; this.ui.banner(`Day ${s.game_day}`, 'New work is on the board'); }
+  async sleep() { this.player.locked = true; sfx.door(); await this.fade(true); const s = this.save; s.game_day++; s.daily = { day: s.game_day, taken: false, hits: 0, done: false }; for (const a of this.adventurers) a.mood = Math.min(1, a.mood + 0.4); this.player.refresh(true); await new Promise((r) => setTimeout(r, 500)); await this.fade(false); this.player.locked = false; this.ui.banner(`Day ${s.game_day}`, 'New work is on the board'); }
 
   // ---------- combat ----------
   targets() { return this.dummies; }
@@ -181,27 +184,38 @@ class Game {
   }
 
   // ---------- input ----------
-  capture() { if (this.mode !== 'play' || this.noLock || this.windows.any || this.player?.locked) return; try { const r = this.canvas.requestPointerLock?.(); r?.catch?.(() => {}); } catch { this.noLock = true; } }
+  /** True while the key of a movement action, or its arrow key, is held. */
+  held(id) { return !!(this.keys[this.controls.map[id]] || this.keys[{ forward: 'ArrowUp', back: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' }[id]]); }
+  capture() { if (this.mode !== 'play' || this.freeCursor || this.noLock || this.windows.any || this.player?.locked) return; try { const r = this.canvas.requestPointerLock?.(); r?.catch?.(() => {}); } catch { this.noLock = true; } }
   release() { this.intended = true; if (document.pointerLockElement) document.exitPointerLock(); setTimeout(() => { this.intended = false; }, 200); }
+  /** Ctrl: let go of the mouse, or take it back. Walking keeps working while the cursor is free. */
+  toggleCursor() { if (this.windows.any) return; this.freeCursor = !this.freeCursor; if (this.freeCursor) this.release(); else this.capture(); this.ui.toast(this.freeCursor ? `Cursor shown (${this.controls.name('cursor')} to hide)` : 'Cursor hidden'); }
+  /** Browsers close the tab on Ctrl+W. In full screen the game may keep that key for itself. */
+  async fullscreen() { try { if (document.fullscreenElement) { await document.exitFullscreen(); return; } await document.documentElement.requestFullscreen(); await navigator.keyboard?.lock?.(['KeyW', 'KeyS', 'KeyD', 'KeyF', 'Tab', 'ControlLeft']); } catch { this.ui.toast('This browser does not allow full screen here'); } }
   bind() {
     const c = this.canvas; let drag = null;
-    document.addEventListener('pointerlockchange', () => { const on = document.pointerLockElement === c; this.captured = on; document.body.classList.toggle('captured', on); if (!on && !this.intended && this.mode === 'play' && !this.player.locked && !this.windows.any && document.hasFocus()) this.windows.show('menu'); });
+    document.addEventListener('pointerlockchange', () => { const on = document.pointerLockElement === c; this.captured = on; document.body.classList.toggle('captured', on); if (!on && !this.intended && this.mode === 'play' && !this.player.locked && !this.windows.any && !this.freeCursor && document.hasFocus()) this.windows.show('menu'); });
     document.addEventListener('pointerlockerror', () => { if (++this.lockFails > 1) this.noLock = true; });
     this.lockFails = 0;
     c.addEventListener('contextmenu', (e) => e.preventDefault());
-    c.addEventListener('mousedown', (e) => { startAudio(); if (this.mode === 'create') { drag = { hero: true }; return; } if (this.mode !== 'play') return; if (this.captured) { if (e.button === 0) this.player.attack(); return; } drag = { d: 0, b: e.button }; if (!this.noLock) this.capture(); });
+    c.addEventListener('mousedown', (e) => { startAudio(); if (this.freeCursor && this.mode === 'play' && e.button === 0) this.freeCursor = false; if (this.mode === 'create') { drag = { hero: true }; return; } if (this.mode !== 'play') return; if (this.captured) { if (e.button === 0) this.player.attack(); return; } drag = { d: 0, b: e.button }; if (!this.noLock) this.capture(); });
     addEventListener('mousemove', (e) => { const m = this.settings.mouse; if (this.mode === 'create' && drag && this.hero) { this.hero.spin += e.movementX * 0.011; return; } if (this.mode !== 'play') return; if (this.captured) { if (Math.abs(e.movementX) < 400) this.player.look(e.movementX * m, e.movementY * m); } else if (drag) { drag.d += Math.abs(e.movementX) + Math.abs(e.movementY); this.player.look(e.movementX * 1.4 * m, e.movementY * 1.4 * m); } });
     addEventListener('mouseup', () => { if (drag && !drag.hero && !this.captured && this.noLock && !this.windows.any && drag.b === 0 && drag.d < 6) this.player.attack(); drag = null; });
     c.addEventListener('wheel', (e) => { e.preventDefault(); if (this.mode === 'play' && !this.player.locked) this.player.wheel(e.deltaMode ? e.deltaY * 33 : e.deltaY); }, { passive: false });
-    const press = { Space: () => this.player.jump(), ShiftLeft: () => this.player.roll(), ShiftRight: () => this.player.roll(), Tab: () => this.player.toggleWeapon(), Backquote: () => this.ui.swapRow(), KeyX: () => { this.player.walking = !this.player.walking; this.ui.toast(this.player.walking ? 'Walking' : 'Running'); }, KeyF: () => this.near?.go(), Enter: () => this.ui.openSay(), KeyI: () => this.windows.toggle('inventory'), KeyP: () => this.windows.toggle('character'), KeyK: () => this.windows.toggle('skills'), Escape: () => { if (!this.windows.closeTop()) this.windows.show('menu'); } };
+    const press = { jump: () => this.player.jump(), dash: () => this.player.roll(), weapon: () => this.player.toggleWeapon(), row: () => this.ui.swapRow(), walk: () => { this.player.walking = !this.player.walking; this.ui.toast(this.player.walking ? 'Walking' : 'Running'); }, talk: () => this.near?.go(), chat: () => this.ui.openSay(), cursor: () => this.toggleCursor(), inventory: () => this.windows.toggle('inventory'), character: () => this.windows.toggle('character'), skills: () => this.windows.toggle('skills') };
+    const tapped = {};
     addEventListener('keydown', (e) => {
-      if (this.mode !== 'play' || (e.target.tagName === 'INPUT' && e.target.type !== 'range') || this.player.locked || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (this.mode !== 'play' || this.windows.binding || (e.target.tagName === 'INPUT' && e.target.type !== 'range') || this.player.locked || e.metaKey) return;
+      const does = this.controls.action(e.code) ?? (e.key === '~' || e.key === '`' ? this.controls.action('Backquote') : undefined);
+      if (e.ctrlKey && does !== 'cursor' && this.controls.map.cursor.startsWith('Control')) { if (['forward', 'back', 'left', 'right'].includes(does)) e.preventDefault(); else return; }
       const inside = this.windows.any && e.target.tagName === 'BUTTON'; if (inside && ['Space', 'Enter'].includes(e.code)) return;
-      const code = e.key === '~' || e.key === '`' ? 'Backquote' : e.code; if (press[code] || code.startsWith('Digit') || code.startsWith('Arrow') || code === 'Quote') e.preventDefault();
+      if (does || e.code.startsWith('Arrow') || e.code.startsWith('Alt')) e.preventDefault();
       this.keys[e.code] = true; if (e.repeat) return;
-      if (e.code === 'KeyW') { if (performance.now() - (this.lastW ?? -1e3) < 280) { this.lastW = -1e3; this.player.roll(); } else this.lastW = performance.now(); }
-      if (code.startsWith('Digit')) { const id = this.save.player.skill_bars[this.ui.row][(Number(code[5]) + 9) % 10]; if (id) this.player.use(id); } else press[code]?.();
+      if (e.code === 'Escape') { if (!this.windows.closeTop()) this.windows.show('menu'); return; }
+      if (['forward', 'back', 'left', 'right'].includes(does)) { const now = performance.now(); if (this.settings.doubleTap && now - (tapped[does] ?? -1e3) < 280) { tapped[does] = -1e3; this.player.roll(); } else { for (const k in tapped) delete tapped[k]; tapped[does] = now; } }
+      if (does?.startsWith('slot')) { const id = this.save.player.skill_bars[this.ui.row][Number(does.slice(4)) - 1]; if (id) this.player.use(id); } else press[does]?.();
     });
+    addEventListener('beforeunload', (e) => { if (this.mode === 'play' && !this.manual) { this.persist(); e.preventDefault(); } });
     addEventListener('keyup', (e) => { this.keys[e.code] = false; }); addEventListener('blur', () => { this.keys = {}; });
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.persist(); });
   }
@@ -214,7 +228,7 @@ class Game {
   draw(dt) { this.renderer.render(this.scene, this.camera); if (this.windows.preview) this.windows.stage.render(this.renderer, this.windows.preview, dt); }
   step(dt) {
     const cam = this.camera; this.time += dt;
-    if (this.mode === 'create' && this.hero) { const h = this.hero, y = h.group.position.y, wide = cam.aspect > 1.15; h.group.children[0].rotation.y = h.spin; h.body.update(dt); h.body.settle(dt); h.body.shade(this.zone.sunAt(0, 3.6)); const z = (h.zoom = THREE.MathUtils.damp(h.zoom ?? 0, this.closer ? 1 : 0, 4, dt)); cam.position.set(wide ? -0.15 + z * 0.02 : 0, y + 1.28 + z * 0.27, 3.6 + (wide ? 3.0 - z * 1.45 : 4.6 - z * 1.6)); cam.lookAt(wide ? -0.86 + z * 0.42 : 0, y + (wide ? 1.0 + z * 0.47 : 0.35 + z * 0.6), 3.6); }
+    if (this.mode === 'create' && this.hero) { const h = this.hero, y = h.group.position.y, wide = cam.aspect > 1.15; h.group.children[0].rotation.y = h.spin; h.body.update(dt); h.body.settle(dt); h.body.shade(this.zone.sunAt(0, 3.6)); const z = (h.zoom = THREE.MathUtils.damp(h.zoom ?? 0, this.closer ? 1 : 0, 4, dt)); cam.position.set(wide ? -0.15 + z * 0.02 : 0, y + 1.28 + z * 0.27, 3.6 + (wide ? 3.0 - z * 1.78 : 4.6 - z * 1.6)); cam.lookAt(wide ? -0.86 + z * 0.52 : 0, y + (wide ? 1.0 + z * 0.54 : 0.35 + z * 0.6), 3.6); }
     if (this.mode === 'select') this.selecting?.(dt, cam);
     if (this.mode === 'exit' && this.player) this.player.camera(cam, dt);
     if (this.mode === 'play') {
@@ -226,7 +240,7 @@ class Game {
       for (const p of this.people) p.update(dt); this.spread(); for (const d of this.dummies) d.update(dt);
       this.crescents.update(dt); this.particles.update(dt); this.marker.update(this.time); this.marker.group.scale.setScalar(this.ui.talking ? 0.001 : 1); this.tutorial?.tick();
       const goal = this.marker.group.visible && !this.ui.talking ? this.marker.group.position : null; this.pointer.update(dt, this.time, this.player.pos, goal, this.nav, (x, z) => this.zone.height(x, z)); if (goal) this.ui.setDistance(this.pointer.distance > 3.4 ? this.pointer.length ?? this.pointer.distance : 0);
-      document.body.classList.toggle('loose', !this.captured && !this.noLock && !this.windows.any && !this.player.locked);
+      document.body.classList.toggle('loose', !this.captured && !this.freeCursor && !this.noLock && !this.windows.any && !this.player.locked);
       this.near = this.spot(); this.ui.setPrompt(this.near?.text ?? null); this.ui.vitals(); cam.updateMatrixWorld(); this.ui.updateWorld(dt);
       if (this.quests && this.save.quest === 'meet' && this.time - (this.rq ?? 0) > 1.5) { this.rq = this.time; this.quests.refresh(); }
       if (this.time - (this.sv ?? 0) > 30) { this.sv = this.time; this.persist(); }

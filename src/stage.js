@@ -5,11 +5,12 @@ import { Dummy } from './dummy.js';
 
 /** A small separate scene that shows the player's own character using a skill. It is drawn inside the skill window. */
 export class Stage {
+  held() { return false; }
   constructor(game) {
     this.main = game; this.scene = new THREE.Scene(); this.scene.background = new THREE.Color('#24413a'); this.scene.fog = new THREE.Fog('#24413a', 7, 16);
     this.scene.add(new THREE.HemisphereLight(new THREE.Color(0.55, 0.72, 0.92), new THREE.Color(0.3, 0.28, 0.19), 2.8)); const sun = new THREE.DirectionalLight(new THREE.Color(1, 0.84, 0.64), 5.6); sun.position.set(0.8, 0.9, 0.7); this.scene.add(sun);
     this.scene.add(new THREE.Mesh(new THREE.CircleGeometry(16, 40).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#587363' })));
-    this.camera = new THREE.PerspectiveCamera(38, 1.6, 0.1, 40); this.time = 0; this.queue = []; this.keys = {}; this.hitstop = 0; this.calm = true;
+    this.camera = new THREE.PerspectiveCamera(38, 1.6, 0.1, 40); this.time = 0; this.queue = []; this.keys = {}; this.controls = game.controls; this.hitstop = 0; this.calm = true;
     this.zone = { height: () => 0, collide: () => false, clearance: (a, b, d) => d };
     this.save = structuredClone(game.save); this.ui = { toast() {}, float() {}, fillBar() {} };
     this.trail = new Trail(this.scene); this.crescents = new Crescents(this.scene); this.particles = new Particles(this.scene, 160); this.particles.points.material.uniforms.scale.value = 300;

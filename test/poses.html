@@ -12,6 +12,7 @@ window.sheet = (cells, cols, w, h) => {
     const p = new Character({ ...c.look }); s.add(p.root); p.root.rotation.y = c.yaw ?? 0; if (c.armed) p.draw(true);
     p.mixer.stopAllAction(); p.current = null; p.play(c.clip ?? 'stand', 0); if (c.reach !== undefined) p.switchWeapon(c.reach);
     const n = Math.max(1, Math.round((c.t ?? 0) * 60)); for (let k = 0; k < n; k++) { p.update(1 / 60); p.settle(1 / 60, c.settle); }
+    if (c.face) for (const k in c.face) p.mats.skin.userData.face[k].value = c.face[k];
     const [y, d, up] = c.at ?? [0.95, 3.6, 1.2], cam = new THREE.PerspectiveCamera(30, w / h, 0.05, 50); cam.position.set(0, up, d); cam.lookAt(0, y, 0);
     r.setViewport((i % cols) * w, (rows - 1 - Math.floor(i / cols)) * h, w, h); r.setScissor((i % cols) * w, (rows - 1 - Math.floor(i / cols)) * h, w, h); r.render(s, cam);
   });

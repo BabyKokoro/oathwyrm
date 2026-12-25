@@ -1,46 +1,42 @@
 # PROGRESS: status terakhir
 
-**Diperbarui:** 25 Desember 2026
-**Tahap:** versi coba kedua
+**Diperbarui:** 26 Desember 2026
+**Tahap:** versi coba ketiga
 
-## Selesai pada versi ini (T-003)
+## Selesai pada versi ini (T-004)
 
-- [x] Gerak baru: kaki menapak, badan condong saat berbelok, dan pose siap yang tenang
-- [x] Senjata dipegang dua tangan, sarung pedang dan tali menempel di punggung
-- [x] Tab, lompat, dash berguling, zoom, HP dan MP, ramuan
-- [x] Skill, ultimate, dan item di slot yang sama, dengan angka cooldown
-- [x] Menu Esc tanpa pause, inventory, info karakter, dan skill tree dengan pratinjau
-- [x] Daftar karakter dengan 4 slot
-- [x] Hearthmere lebih luas, bertembok, bergerbang portal, berdermaga, dan tanpa lubang hitam
-- [x] Panah penunjuk quest yang mengikuti jalan
-- [x] Pemain memulai sendirian
-- [x] 7 gaya rambut dan wajah baru sebagai draf untuk dinilai
+- [x] Tremor tanpa senjata hilang, dan ada tes yang mengukurnya
+- [x] Postur baru: longsword rendah di satu tangan, axe dan hammer di bahu
+- [x] Dodge ke empat arah
+- [x] Semua tombol dapat diganti, dan Ctrl untuk kursor
+- [x] Wajah baru: berkedip, melirik, tersenyum, dan mulut bergerak saat bicara. Warna mata dapat dipilih
+- [x] Pegunungan, hutan, awan, dan danau yang memantulkan langit
+- [x] Musik menu, kota, dan tempat latihan, serta efek suara
 
 ## Menunggu pengguna
 
+- [ ] Penilaian wajah, rambut, dan postur
+- [ ] Fps versi ini di laptop
 - [ ] Keputusan di `STORY.md` bagian 8
-- [ ] Penilaian rambut dan wajah
-- [ ] Fps di kota yang baru
 
 ## Tugas berikutnya
 
 | ID | Tugas | Syarat mulai |
 |---|---|---|
-| T-004 | Combo berbeda untuk setiap senjata | Tabel combo disetujui |
-| T-005 | Monster pertama dan tutorial pembuka | Pembuka dipilih |
-| T-006 | Mencari tim dan melamar guild | Aturannya disetujui |
-| T-007 | Pakaian warga dan zirah pertama | Rancangan disetujui |
-| T-008 | Skill Warrior level 3 sampai 14 | T-004 selesai |
+| T-005 | Pembuka Warrior: cutscene, 3 Goblin, loot, dan menggendong Liora | Wajah dasar disetujui |
+| T-006 | Pilihan bentuk wajah saat membuat karakter | Wajah dasar disetujui |
+| T-007 | Combo berbeda per senjata dengan penutup memutar | Tidak ada |
+| T-008 | Skill tree dengan SP dan tab per class, info karakter baru | Tidak ada |
+| T-009 | Mencari tim dan melamar guild | T-005 selesai |
 
 ## Belum ada atau masih sementara
 
-- Combo ketiga senjata masih sama, hanya kecepatannya berbeda
-- Tutorial masih melawan boneka jerami
-- Hanya Cleave yang berfungsi. Skill lain sudah tampil di skill tree sebagai rencana
-- Warga kota masih memakai pakaian awal
-- Portal baru menuju tempat latihan
+- Combo ketiga senjata masih sama
+- Tutorial masih melawan boneka jerami, dan pilihan kota masih muncul
+- Hanya Cleave yang berfungsi
+- Master Warrior belum ada
 
 ## Belum diuji
 
-- Fps, RAM, dan suhu kota baru di laptop pengguna
-- Rasa kontrol oleh manusia
+- Fps, suhu, dan rasa bermain versi ini di laptop pengguna
+- Musik dan suara oleh telinga manusia

@@ -42,13 +42,49 @@ export async function loadCharacters(onStep = () => {}) {
   await Promise.all([
     body('m'), body('f'),
     image('skin_m', 'skin_m.jpg'), image('skin_f', 'skin_f.jpg'),
-    image('eye', 'eye.png'), image('hair', 'hair.png'), image('weave', 'weave.png'),
+    image('face_m', 'face_m.jpg'), image('face_f', 'face_f.jpg'), image('eye', 'eye.png'), image('hair', 'hair.png'), image('weave', 'weave.png'),
   ]);
   tex.weave.wrapS = tex.weave.wrapT = THREE.RepeatWrapping;
   tex.weave.repeat.set(14, 14);
   tex.hair.wrapS = THREE.RepeatWrapping;
 }
-export const CHARACTER_STEPS = 7;
+export const CHARACTER_STEPS = 9;
+
+/** Height of the eyes in the resting model; source_art/game/face.py paints the face around it. */
+const EYES = { m: 1.69398, f: 1.58018 };
+/** Skin with its own sharp picture for the face, eyelids that close, a smile and a talking mouth. */
+function skinMaterial(m, body) {
+  const u = (m.userData.face = { blink: { value: 0 }, smile: { value: 0 }, talk: { value: 0 }, faceMap: { value: tex['face_' + body] }, eyeAt: { value: EYES[body] } });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 _blink; attribute vec3 _smile; attribute vec3 _talk; uniform float blink; uniform float smile; uniform float talk; varying vec3 vRest;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position; transformed += _blink * blink + _smile * smile + _talk * talk;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D faceMap; uniform float eyeAt; varying vec3 vRest;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        vec2 fuv = vec2(vRest.x / 0.2 + 0.5, 1.0 - (vRest.y - eyeAt + 0.118) / 0.2);
+        if (vRest.z > 0.02 && fuv.x > 0.0 && fuv.x < 1.0 && fuv.y > 0.0 && fuv.y < 1.0) diffuseColor.rgb *= mix(vec3(1.0), texture2D(faceMap, fuv).rgb, smoothstep(0.02, 0.05, vRest.z));`)
+      .replace('#include <opaque_fragment>', `
+        vec3 sunV = normalize((viewMatrix * vec4(0.62, 0.8, 0.52, 0.0)).xyz); float nl = dot(normal, sunV), rim = 1.0 - max(dot(normal, normalize(vViewPosition)), 0.0);
+        outgoingLight += diffuseColor.rgb * (vec3(0.17, 0.05, 0.03) * smoothstep(-0.35, 0.05, nl) * (1.0 - smoothstep(0.05, 0.55, nl)) + vec3(0.20, 0.17, 0.16) * rim * rim * rim);
+        #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'skin';
+  return m;
+}
+/** The eye picture is grey in the iris, so any colour works. Moving the picture turns the gaze. */
+function eyeMaterial(m) {
+  const u = (m.userData.eye = { gaze: { value: new THREE.Vector2() }, iris: { value: new THREE.Color('#6b8f5a') } });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec2 gaze; uniform vec3 iris;')
+      .replace('#include <map_fragment>', `vec2 euv = vMapUv - gaze; vec4 et = texture2D(map, euv); float er = length(euv - 0.5) * 2.0;
+        float grey = 1.0 - smoothstep(0.03, 0.10, max(et.r, max(et.g, et.b)) - min(et.r, min(et.g, et.b))), ir = 1.0 - smoothstep(0.55, 0.585, er);
+        float light = smoothstep(0.80, 0.95, et.r) * ir; diffuseColor.rgb *= mix(et.rgb, mix(et.rgb * iris * 1.7, vec3(1.15), light), ir);`);
+  };
+  m.customProgramCacheKey = () => 'eye';
+  return m;
+}
+export const EYE_COLORS = { hazel: '#8a6a3a', brown: '#5a3a22', green: '#5f8f58', blue: '#4f86b8', grey: '#8794a0', amber: '#b07a2a', violet: '#7a62a8' };
 
 /** Soft band of light across the locks, the way smooth hair shines. */
 function hairMaterial(m) {
@@ -74,7 +110,7 @@ const srgb = (hex) => new THREE.Color(hex);
 /** One animated person: the player, a companion, or a townsperson. */
 export class Character {
   constructor(look) {
-    this.look = { body: 'm', hair: 0, hairColor: 'chestnut', skin: 'tan', cloth: 'linen', bandana: false, weapon: null, ...look };
+    this.look = { body: 'm', hair: 0, hairColor: 'chestnut', eyes: 'hazel', skin: 'tan', cloth: 'linen', bandana: false, weapon: null, ...look };
     const gltf = bodies[this.look.body];
     this.root = new THREE.Group();
     this.model = clone(gltf.scene);
@@ -89,11 +125,11 @@ export class Character {
     });
     const L = (p) => new THREE.MeshLambertMaterial({ vertexColors: true, ...p });
     this.mats = {
-      skin: L({ map: tex['skin_' + this.look.body] }),
+      skin: skinMaterial(L({ map: tex['skin_' + this.look.body] }), this.look.body),
       tank: L({ map: tex.weave, side: THREE.DoubleSide }),
       gear: L({ map: tex.weave, side: THREE.DoubleSide }),
       gear2: L({ map: tex.weave, side: THREE.DoubleSide }),
-      eyes: new THREE.MeshLambertMaterial({ map: tex.eye }),
+      eyes: eyeMaterial(new THREE.MeshLambertMaterial({ map: tex.eye })),
       hair: hairMaterial(L({ map: tex.hair, alphaTest: 0.42, side: THREE.DoubleSide })),
       bandana: L({ map: tex.weave }),
     };
@@ -129,6 +165,7 @@ export class Character {
   setLook(change) {
     const l = Object.assign(this.look, change);
     this.mats.skin.color = srgb(SKIN[l.skin] ?? l.skin);
+    this.mats.eyes.userData.eye.iris.value.set(EYE_COLORS[l.eyes] ?? EYE_COLORS.hazel);
     this.mats.hair.color = srgb(HAIR[l.hairColor] ?? l.hairColor);
     this.mats.tank.color = srgb(CLOTH[l.cloth] ?? l.cloth);
     this.mats.bandana.color = srgb(CLOTH[l.cloth === 'linen' ? 'wine' : l.cloth] ?? l.cloth);
@@ -165,7 +202,7 @@ export class Character {
 
   /** Reach over the shoulder, then take or stow the weapon. Works while walking. */
   switchWeapon(on, speed = 1.25) {
-    const a = this.actions[on ? 'draw' : 'stow'];
+    const a = this.actions[(on ? 'draw' : 'stow') + (this.weaponKind === 'longsword' ? '' : '_heavy')];
     a.reset(); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; a.timeScale = speed; a.play();
     this.reach = { a, on, t: 0, swap: (on ? 0.35 : 0.37) / speed, end: 0.72 / speed };
   }
@@ -187,11 +224,14 @@ export class Character {
     return next;
   }
 
+  /** Axe and hammer rest on the shoulder; the longsword is held low in one hand. */
+  stance(name) { return this.weaponKind === 'longsword' ? name : name === 'ready' ? 'ready_heavy' : name.replace('_armed', '_heavy'); }
+
   /** Blend stand, walk and run so the feet match the ground speed. Walk and run stay in step with each other. */
   locomotion(speed, armed = false) {
-    if (speed < 0.15) return this.play(armed ? 'ready' : 'stand', 0.24);
+    if (speed < 0.15) return this.play(armed ? this.stance('ready') : 'stand', 0.24);
     const run = speed > (this.speeds.walk + this.speeds.run) * (this.currentName?.startsWith('run') ? 0.42 : 0.5);
-    const name = (run ? 'run' : 'walk') + (armed ? '_armed' : ''), before = this.current, was = this.currentName;
+    const name = armed ? this.stance(run ? 'run_armed' : 'walk_armed') : run ? 'run' : 'walk', before = this.current, was = this.currentName;
     const a = this.play(name, 0.2, { speed: speed / this.speeds[name] });
     if (was !== name && /^(walk|run)/.test(was ?? '')) a.time = (before.time / before.getClip().duration) * a.getClip().duration;
     return a;
@@ -206,6 +246,21 @@ export class Character {
       if (r.t > r.end + 0.14) { r.a.stop(); this.reach = null; }
     }
     this.mixer.update(dt);
+    if (!this.level) this.live(dt);
+  }
+
+  /** Mouth moves for about this many seconds. */
+  speak(seconds) { this.speaking = seconds; }
+  /** The small signs of life in a face: blinking, glances, a hint of a smile, and speech. */
+  live(dt) {
+    const f = (this.alive ??= { t: Math.random() * 9, blink: 1 + Math.random() * 3, shut: 0, look: 0, to: new THREE.Vector2() }), u = this.mats.skin.userData.face, eye = this.mats.eyes.userData.eye.gaze.value;
+    f.t += dt; f.blink -= dt; f.look -= dt; this.speaking = Math.max(0, (this.speaking ?? 0) - dt);
+    if (f.blink < 0) { f.shut = 0.17; f.blink = Math.random() < 0.15 ? 0.3 : 2.2 + Math.random() * 3.6; }
+    f.shut = Math.max(0, f.shut - dt); u.blink.value = f.shut > 0 ? Math.sin(Math.min(1, f.shut / 0.17) * Math.PI) ** 0.6 : 0.05;
+    if (f.look < 0) { f.look = 0.9 + Math.random() * 2.6; if (Math.random() < 0.55) f.to.set(0, 0); else f.to.set((Math.random() - 0.5) * 0.13, (Math.random() - 0.5) * 0.05); }
+    eye.lerp(f.to, 1 - Math.exp(-22 * dt));
+    const on = this.speaking > 0, open = on ? Math.max(0, Math.sin(f.t * 13) * 0.55 + Math.sin(f.t * 21.7) * 0.45 + 0.25) : 0; u.talk.value += (open - u.talk.value) * (1 - Math.exp(-24 * dt));
+    u.smile.value += ((this.mood ?? (on ? 0.5 : 0.22)) - u.smile.value) * (1 - Math.exp(-4 * dt));
   }
 
   /** Small corrections after the clip: lean, feet on slopes, second hand on the weapon. Only worth it up close. */
@@ -218,7 +273,7 @@ export class Character {
     const w = this.weapon, name = this.currentName; let want = 0;
     if (w && this.drawn && !this.reach) {
       w.localToWorld(T.set(0, WEAPONS[this.weaponKind].second, 0)); B.grip_l.getWorldPosition(A);
-      want = name === 'ready' || name.endsWith('_armed') ? 1 : name === 'roll' || name === 'talk' ? 0 : A.distanceTo(T) < (this.hold > 0.5 ? 0.42 : 0.3) ? 1 : 0;
+      want = /^(ready|roll|talk|walk|run|stand)/.test(name) ? 0 : A.distanceTo(T) < (this.hold > 0.5 ? 0.42 : 0.3) ? 1 : 0;
     }
     this.hold += (want - this.hold) * (1 - Math.exp(-16 * dt));
     if (this.hold > 0.02 && w) this.gripSecond(w);

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Character } from './character.js';
+import { Character, EYE_COLORS } from './character.js';
 import { WEAPONS } from './weapons.js';
 import { makeShadow } from './fx.js';
 import * as L from './lines.js';
@@ -15,7 +15,7 @@ export class Person {
   constructor(game, def) {
     Object.assign(this, { pace: 1.45, mood: 0.6, level: 1, xp: 0, ...def });
     this.game = game;
-    this.body = new Character(def.look);
+    const eyes = Object.keys(EYE_COLORS); this.body = new Character({ eyes: eyes[[...(def.name ?? '')].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % eyes.length], ...def.look });
     this.body.root.scale.setScalar(def.size ?? 1);
     this.shadow = makeShadow();
     this.group = new THREE.Group(); this.group.add(this.body.root, this.shadow);
@@ -33,7 +33,7 @@ export class Person {
     const g = this.game, v = { self: this.name, name: g.save.player.name, weapon: SHORT[this.look.weapon] ?? 'blade', foe: this.foe, place: this.placeName ?? '', level: this.level, other: '', ...extra };
     return text.replace(/\{(\w+)\}/g, (_, k) => v[k]);
   }
-  say(text, extra) { const t = this.fill(text, extra); this.game.ui.bubble(this, t); return t; }
+  say(text, extra) { const t = this.fill(text, extra); this.body.speak?.(0.8 + t.length * 0.05); this.game.ui.bubble(this, t); return t; }
 
   /** Take the weapon in hand or put it away. Returns true once that is done. */
   arm(on) { const b = this.body; if (!b.weapon) return true; if (!b.reach && !!b.drawn !== on) b.switchWeapon(on); return !b.reach && !!b.drawn === on; }
@@ -74,7 +74,7 @@ export class Person {
     if (this.acc > (far > 26 ? 0.1 : far > 14 ? 0.045 : 0)) { b.shade(this.game.zone.sunAt(this.pos.x, this.pos.z)); b.update(this.acc); if (far < 8) b.settle(this.acc, { ground: (x, z) => this.game.zone.height(x, z) }); this.acc = 0; }
   }
   /** Short looping talk gesture. */
-  gesture(seconds) { if (this.speed > 0.3) return; this.busy = true; this.body.play('talk', 0.3); const id = (this.gt = {}); this.game.after(seconds, () => { if (this.gt === id && !this.fighting) this.busy = false; }); }
+  gesture(seconds) { this.body.speak(seconds); if (this.speed > 0.3) return; this.busy = true; this.body.play('talk', 0.3); const id = (this.gt = {}); this.game.after(seconds, () => { if (this.gt === id && !this.fighting) this.busy = false; }); }
   state() {
     const p = this.game.save.player;
     return { self: this.name, player: p.name, playerLevel: p.level, level: this.level, weapon: SHORT[this.look.weapon] ?? 'blade', mood: this.mood, foe: this.foe, last: this.last, guild: this.guild, companion: this.companion };
@@ -229,7 +229,7 @@ export const VILLAGERS = {
   smith: { id: 'smith', name: 'Dunmar', title: 'Blacksmith', look: { body: 'm', hair: 0, hairColor: 'black', skin: 'brown', cloth: 'slate', bandana: true, trousers: '#ada093' }, size: 1.05, hail: 'Mind the sparks!' },
   alchemist: { id: 'alchemist', name: 'Wrenna', title: 'Alchemist', look: { body: 'f', hair: 5, hairColor: 'crimson', skin: 'tan', cloth: 'navy', trousers: '#acb2c0' }, size: 0.96, hail: 'Do not touch the blue one.' },
   innkeeper: { id: 'innkeeper', name: 'Hobb', title: 'Innkeeper', look: { body: 'm', hair: 2, hairColor: 'blond', skin: 'light', cloth: 'ochre', trousers: '#b9ab92' }, size: 0.98, hail: 'Hungry? Everyone is hungry.' },
-  trainer: { id: 'trainer', name: 'Corvane', title: 'Drillmaster', look: { body: 'm', hair: 0, hairColor: 'ash', skin: 'tan', cloth: 'wine', weapon: 'longsword', trousers: '#afa59d' }, size: 1.03 },
+  trainer: { id: 'trainer', name: 'Corvane', title: 'Master of the Training Ground', look: { body: 'm', hair: 0, hairColor: 'ash', skin: 'tan', cloth: 'wine', weapon: 'longsword', trousers: '#afa59d' }, size: 1.03 },
 };
 const A = (name, level, body, hair, hairColor, skin, cloth, weapon, brave, social, greed, guild, extra = {}) => ({ name, level, brave, social, greed, guild, size: rand(0.95, 1.05), pace: rand(1.3, 1.7), mood: rand(0.4, 0.9), xp: Math.round(xpToNext(level) * Math.random() * 0.85), look: { body, hair, hairColor, skin, cloth, weapon, bandana: !!extra.bandana, trousers: extra.trousers } });
 export const adventurerList = () => [

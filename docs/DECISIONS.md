@@ -54,13 +54,25 @@ Keputusan lama tidak dihapus. Jika berubah, buat catatan baru dan sebutkan yang 
 | D-048 | 25 Des 2026 | Kota dibatasi tembok dan gerbang berportal. Daerah luar tetap terlihat wajar | Permintaan pengguna | Pengguna |
 | D-049 | 25 Des 2026 | Tutorial akhir melawan monster dan menyatu dengan pembuka cerita | Permintaan pengguna. Bentuknya masih dibahas | Pengguna |
 | D-050 | 25 Des 2026 | Gambar rujukan rambut dan wajah hanya dipakai untuk arah umum, bukan meniru orang atau karakter tertentu | Sesuai D-004 dan RULES tentang aset orisinal | Claude |
+| D-051 | 26 Des 2026 | Dragon King adalah wyrm yang disegel sumpah. Tujuan akhir game adalah membunuhnya di Dragon Lair | Permintaan pengguna, disatukan dengan arti nama game | Pengguna |
+| D-052 | 26 Des 2026 | Warrior adalah warga Hearthmere dan rekrut baru. Pembuka berupa penyelamatan dari 3 Goblin. Menggantikan pilihan pembuka lama | Permintaan pengguna | Pengguna |
+| D-053 | 26 Des 2026 | Isi tim: dungeon 3, nest 4, Dragon Lair 6 | Permintaan pengguna | Pengguna |
+| D-054 | 26 Des 2026 | Combo setiap senjata ditutup serangan memutar | Permintaan pengguna | Pengguna |
+| D-055 | 26 Des 2026 | Wajah semi-realistis ala MMO Korea, bukan realistis penuh. Wajah dapat diubah saat membuat karakter | Dipilih pengguna | Pengguna |
+| D-056 | 26 Des 2026 | Semua tombol dapat diganti satu per satu, termasuk 10 slot. Tombol yang bentrok bertukar | Permintaan pengguna. Pertukaran adalah pilihan Claude | Pengguna |
+| D-057 | 26 Des 2026 | Ctrl memunculkan dan menyembunyikan kursor dengan sekali ketuk | Permintaan pengguna. Ketuk dipilih karena Ctrl+W menutup tab browser | Pengguna |
+| D-058 | 26 Des 2026 | Dodge ke segala arah, dan badan tetap menghadap depan setelahnya | Permintaan pengguna | Pengguna |
+| D-059 | 26 Des 2026 | Corvane memimpin tempat latihan. Setiap class punya master sendiri di tempat yang sama | Permintaan pengguna | Pengguna |
+| D-060 | 26 Des 2026 | Musik dan efek suara dari OpenGameArt berlisensi CC0 | File diunduh pengguna | Pengguna |
+| D-061 | 26 Des 2026 | Nanti ada Archer, Cleric, Mage, enhance, jewel, heraldry, mount, pet, dan gacha. Gacha hanya memakai mata uang dalam game | Permintaan pengguna. Batas gacha mengikuti larangan pembelian di RULES | Pengguna |
+| D-062 | 26 Des 2026 | Class boleh berpenampilan remaja. Tubuh dan pakaiannya dibuat sopan dan sesuai umur, tanpa pengaturan bentuk dada | Batas Claude untuk karakter di bawah umur | Claude |
 
 ## Menunggu keputusan
 
 | Pertanyaan | Saran |
 |---|---|
-| Cerita, NPC, tim, guild, combo, dan pembuka | Lihat `STORY.md` bagian 8 |
-| Tujuh gaya rambut dan wajah baru | Menunggu penilaian pengguna |
+| Nama Liora, nilai mata uang, dan master Warrior | Lihat `STORY.md` bagian 8 |
+| Wajah gaya A, 7 rambut, dan postur baru | Menunggu penilaian pengguna |
 | Tambahan fitur untuk v0.1 | Dibahas sebelum v0.1 dikunci |
 | Level maksimum akhir | Dibahas nanti |
 | Nama tahap class level 45 | Dibahas nanti |

@@ -1,37 +1,34 @@
 # STORY: cerita, NPC, tim, guild, dan combo
 
-**Status: seluruh isi dokumen ini [USULAN].** Belum ada yang dikunci. Teks di dalam game tetap bahasa Inggris.
+**Status:** bagian bertanda [DISETUJUI] sudah dipilih pengguna pada 26 Desember 2026. Sisanya masih [USULAN]. Teks di dalam game tetap bahasa Inggris.
 
-## 1. Inti cerita
+## 1. Inti cerita [DISETUJUI]
 
-Berabad-abad lalu seekor wyrm mengancam lembah. Wyrm itu tidak bisa dibunuh, jadi ia diikat dengan sumpah. Setiap orang yang bersumpah di batu Hearthmere ikut menjaga ikatan itu.
+Penguasa dunia monster adalah **Dragon King**. Dialah wyrm dalam nama Oathwyrm. Ia tidak bisa dibunuh, jadi leluhur menutup gerbang antara dua dunia dengan sumpah. Selama sumpah dijaga, ia tidak bisa lewat.
 
-Sekarang orang mulai mengingkari sumpahnya. Ikatan melemah, lonceng yang tenggelam di danau berbunyi sendiri, dan monster keluar dari rawa. Inilah arti nama Oathwyrm: wyrm yang ditahan oleh sumpah.
+Sekarang segel itu melemah. Retakan kecil terbuka, dan monster tersesat ke wilayah manusia. Retakannya akan makin besar seiring level pemain.
 
-**Rahasia yang terbuka di akhir level 24:** sumpah pertama diingkari oleh manusia, bukan oleh wyrm. Pemain nanti harus memilih, memperkuat ikatan atau melepaskannya.
+**Tujuan akhir:** masuk ke Dragon Lair dan membunuh Dragon King. Ini untuk level tinggi, jauh setelah level 24.
 
-Sumpah yang dipilih pemain di depan Serane (melindungi, setia pada teman, atau menjadi kuat) memengaruhi ucapan NPC dan satu pilihan besar di akhir.
+Setiap class memiliki asal-usul sendiri. Semua jalan cerita bertemu di Hearthmere. Side quest tidak mengubah main quest, tetapi ceritanya boleh berkaitan.
 
-## 2. Pembuka dan tutorial melawan monster
+## 2. Pembuka Warrior [DISETUJUI]
 
-| Pilihan | Kejadian | Kelebihan |
-|---|---|---|
-| **A. Penyergapan di Reed Crossing (saran)** | Kamu menumpang gerobak ke Hearthmere. Kabut turun, lonceng berbunyi, dan Mirehound menyerang | Langsung tegang, dan setiap tombol dipelajari karena dibutuhkan |
-| B. Ujian yang terganggu | Latihan bersama Corvane biasa, lalu monster masuk ke lapangan | Memakai tempat yang sudah ada, lebih cepat dibuat |
-| C. Mimpi tentang wyrm | Bermain sebentar dengan kekuatan penuh, lalu terbangun tanpa apa-apa | Memperlihatkan skill level tinggi sejak awal |
+Warrior adalah **warga asli Hearthmere dan rekrut baru** penjaga kota, sehingga hanya membawa senjata kayu. Langkah memilih kota dihapus karena asal ditentukan oleh class.
 
-Alur pilihan A:
+1. **Cutscene:** patroli pertama di luar kota. Retakan terbuka di udara dan 3 Goblin keluar. Mereka menyergap seorang gadis pembawa persediaan makanan.
+2. Goblin pertama menyerang. *Belajar menyerang.*
+3. Goblin kedua menerkam. *Belajar dodge dengan Shift.*
+4. Goblin ketiga. *Belajar Cleave.*
+5. Goblin menjatuhkan copper. *Belajar mengambil loot.*
+6. **Interaksi:** gadis itu terluka di kaki. Warrior menggendongnya, lalu pemain berjalan ke portal gerbang kota sambil berbicara.
+7. **Cutscene:** tiba di Hearthmere. Main quest berlanjut.
 
-1. Gerobak terguling. Pemain keluar dan berjalan mencari kusir. *Bergerak, kamera, zoom.*
-2. Batang pohon menghalangi jalan. *Lompat.*
-3. Di antara barang ada senjata kayu yang dipilih saat membuat karakter. *Tab.*
-4. Satu Mirehound menyerang. *Combo klik kiri.*
-5. Mirehound kedua menerkam dari samping. *Berguling dengan Shift atau W dua kali.*
-6. Tiga Mirehound mengepung. *Cleave.*
-7. Pemain terluka. *Ramuan merah.*
-8. Bog Matron muncul dan terlalu kuat. Corvane datang, dan keduanya mundur ke Hearthmere lewat portal.
+Mata uang: 100 copper = 1 silver, 100 silver = 1 gold **[USULAN]**.
 
-Bog Matron kembali sebagai boss di bab 2, saat pemain sudah punya tim.
+Gadis itu diusulkan bernama **Liora**, orang dewasa muda, pedagang makanan dari kota lain yang jalurnya terputus **[USULAN]**.
+
+Cutscene dimainkan langsung di dalam game, bukan video, dan dapat dilewati.
 
 ## 3. Bab sampai level 24
 
@@ -47,8 +44,9 @@ Bog Matron kembali sebagai boss di bab 2, saat pemain sudah punya tim.
 
 | Nama | Sebagai | Sifat | Tempat | Status |
 |---|---|---|---|---|
-| Serane | Oathkeeper: main quest dan pergantian class | Tenang, menyimpan rahasia tentang sumpah pertama | Batu sumpah | Sudah ada |
-| Corvane | Drillmaster: tutorial dan ujian class | Keras, diam-diam peduli | Tempat latihan | Sudah ada |
+| Serane | Oathkeeper: main quest. Ujian class pindah ke master class | Tenang, menyimpan rahasia tentang sumpah pertama | Batu sumpah | Sudah ada |
+| Corvane | Master of the Training Ground: memimpin semua master class **[DISETUJUI]** | Keras, diam-diam peduli | Tempat latihan | Sudah ada |
+| (nama menyusul) | Master Warrior, orang yang berbeda dari Corvane **[DISETUJUI]** | Usulan menyusul | Tempat latihan | Belum dibuat |
 | Dunmar | Blacksmith: membeli dan meningkatkan senjata serta zirah | Ramah dan berisik | Barat jalan utama | Sudah ada |
 | Wrenna | Alchemist: ramuan | Pelupa dan jenius | Timur jalan utama | Sudah ada |
 | Hobb | Innkeeper: istirahat dan ganti hari | Hangat, mudah khawatir | Penginapan | Sudah ada |
@@ -67,7 +65,7 @@ Pemain memulai sendirian. Brannoc dan Ysolde sekarang menjadi petualang biasa di
 2. Setiap petualang **memutuskan sendiri**. Yang dihitung: selisih level, hubungan dengan pemain, suasana hati, senjata yang sudah ada di tim, dan rencananya hari itu.
 3. Jika menolak, ia memberi alasan sebenarnya, misalnya "I promised Petra a hunt today."
 4. Petualang juga dapat mengajak pemain lebih dulu jika hubungannya sudah baik.
-5. Tim berisi paling banyak 3 orang termasuk pemain.
+5. Isi tim **[DISETUJUI]**: dungeon biasa 3, nest 4, Dragon Lair 6, termasuk pemain.
 
 ## 6. Guild
 
@@ -80,7 +78,8 @@ Pemain memulai sendirian. Brannoc dan Ysolde sekarang menjadi petualang biasa di
 | Quiet Oar | Penjelajah dan pencari rahasia | Tempat yang ditemukan dan side quest |
 
 - Lamaran **dapat ditolak**. Pemain diberi tahu alasannya dan apa yang harus diperbaiki, lalu boleh melamar lagi pada hari game berikutnya.
-- Hasilnya terutama ditentukan oleh perbuatan pemain. Unsur acaknya kecil, supaya penolakan terasa adil.
+- Penolakan memakai alasan yang sama seperti pemain sungguhan **[DIBAHAS]**: level kurang, battle power kurang, guild penuh, guild sedang tutup, atau perilaku buruk. Tidak ada undian acak.
+- Penuh dan tutup berubah setiap hari karena anggota AI datang dan pergi. Perilaku buruk berasal dari catatan pemain, misalnya kabur dari dungeon atau ingkar janji.
 
 **Mendirikan sendiri:** level 12, 500 gold, dan 3 petualang yang bersedia menjadi pendiri. Mereka juga dapat menolak. Pemain lalu membuat nama serta lambang untuk dada kiri. Anggota dapat datang, naik pangkat, dan keluar jika diabaikan.
 
@@ -97,13 +96,10 @@ Saat ini ketiga senjata masih memakai rangkaian yang sama, yaitu 3 pukulan denga
 | Klik saat melompat | Tebasan turun yang cepat | Bantingan ke depan | Hantaman yang membuat gelombang |
 | Klik setelah berguling | Tebasan sambil bangkit | Sapuan kaki | Dorongan dengan kepala palu |
 
-Klik kanan dan tahan klik kiri membuat setiap senjata punya keputusan sendiri, bukan hanya angka yang berbeda.
+Setiap combo ditutup dengan serangan memutar **[DISETUJUI]**. Klik kanan dan tahan klik kiri membuat setiap senjata punya keputusan sendiri, bukan hanya angka yang berbeda.
 
-## 8. Yang perlu diputuskan bersama
+## 8. Masih perlu diputuskan
 
-1. Pembuka: A, B, atau C.
-2. Inti cerita dan rahasia di akhir level 24: cocok atau diubah.
-3. NPC: nama atau peran yang ingin diganti, ditambah, atau dibuang.
-4. Tim paling banyak 3 atau 4 orang.
-5. Lamaran guild: ditentukan perbuatan dengan sedikit acak, atau lebih banyak acak.
-6. Combo: jumlah pukulan dan fungsi klik kanan untuk setiap senjata.
+1. Nama Liora dan nilai tukar copper, silver, gold.
+2. Nama dan watak master Warrior.
+3. Bab 2 sampai 5 beserta NPC yang masih [USULAN].

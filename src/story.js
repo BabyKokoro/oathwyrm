@@ -10,15 +10,15 @@ export class Tutorial {
     this.steps = [
       { keys: ['mouse'], title: 'Look around', text: 'Click the game once, then move the mouse. Scroll to zoom.', start: () => { g.player.looked = 0; }, tick: () => g.player.looked > 420 },
       { keys: ['W', 'A', 'S', 'D'], title: 'Walk to the drillmaster', text: 'The golden arrow at your feet shows the way.', start: () => g.marker.show(P.centre[0], g.zone.height(...P.centre), P.centre[1]), tick: () => Math.hypot(g.player.pos.x - P.centre[0], g.player.pos.z - P.centre[1]) < 1.6 },
-      { keys: ['F'], title: 'Talk to Corvane', text: 'Stand close to someone and press F.', start: () => this.markPerson(T), on: { talked: (id) => id === 'trainer' } },
-      { keys: ['Tab'], title: 'Draw your weapon', text: 'Tab takes it in hand. Tab again puts it away.', start: () => { g.marker.hide(); if (g.player.armed) this.next(); }, on: { weapon: (on) => on } },
+      { keys: ['@talk'], title: 'Talk to Corvane', text: 'Stand close to someone and press @talk.', start: () => this.markPerson(T), on: { talked: (id) => id === 'trainer' } },
+      { keys: ['@weapon'], title: 'Draw your weapon', text: '@weapon takes it in hand. Press it again to put it away.', start: () => { g.marker.hide(); if (g.player.armed) this.next(); }, on: { weapon: (on) => on } },
       { keys: ['click'], title: 'Strike the middle dummy', text: 'Click three times to link three attacks.', goal: 6, start: () => { n = 0; dummy(); }, on: { hit: () => ++n >= 6 }, count: () => n },
-      { keys: ['Shift'], title: 'Dash', text: 'Hold a direction and press Shift, or tap W twice.', goal: 2, start: () => { n = 0; g.marker.hide(); g.ui.bubble(T, 'Now move your feet! Roll!'); }, on: { dodge: () => ++n >= 2 }, count: () => n },
-      { keys: ['Space'], title: 'Jump', text: 'Try it standing still and while running.', goal: 2, start: () => { n = 0; }, on: { jump: () => ++n >= 2 }, count: () => n },
+      { keys: ['@dash'], title: 'Dash', text: 'Hold any direction and press @dash, or tap that direction twice.', goal: 2, start: () => { n = 0; g.marker.hide(); g.ui.bubble(T, 'Now move your feet! Roll!'); }, on: { dodge: () => ++n >= 2 }, count: () => n },
+      { keys: ['@jump'], title: 'Jump', text: 'Try it standing still and while running.', goal: 2, start: () => { n = 0; }, on: { jump: () => ++n >= 2 }, count: () => n },
       { keys: ['1'], title: 'Use Cleave on the dummy', text: 'Skills cost MP and only work with your weapon in hand.', start: () => { dummy(); g.ui.bubble(T, 'Put your whole back into it. Cleave!'); }, on: { cleave: () => true } },
-      { keys: ['~'], title: 'Switch your slot row', text: 'The key left of 1 swaps between two rows. Press it twice.', goal: 2, start: () => { n = 0; g.marker.hide(); }, on: { row: () => ++n >= 2 }, count: () => n },
-      { keys: ['F'], title: 'Report to Corvane', text: 'Tell him you are ready.', start: () => this.markPerson(T), on: { talked: (id) => id === 'trainer' } },
-      { keys: ['F'], title: 'Take the road to Hearthmere', text: 'Follow the stones past the signpost.', start: () => { g.exitOpen = true; g.marker.show(P.exit[0], g.zone.height(...P.exit), P.exit[1]); } },
+      { keys: ['@row'], title: 'Switch your slot row', text: '@row swaps between two rows of slots. Press it twice.', goal: 2, start: () => { n = 0; g.marker.hide(); }, on: { row: () => ++n >= 2 }, count: () => n },
+      { keys: ['@talk'], title: 'Report to Corvane', text: 'Tell him you are ready.', start: () => this.markPerson(T), on: { talked: (id) => id === 'trainer' } },
+      { keys: ['@talk'], title: 'Take the road to Hearthmere', text: 'Follow the stones past the signpost.', start: () => { g.exitOpen = true; g.marker.show(P.exit[0], g.zone.height(...P.exit), P.exit[1]); } },
     ];
   }
   markPerson(p) { this.game.marker.show(p.pos.x, p.pos.y, p.pos.z, 2.75); }

@@ -41,3 +41,14 @@ Tidak ada.
 ## 4. Pembelian
 
 Belum ada. Setiap usulan memuat nama aset, harga, lisensi, alasan, dan alternatif gratis. Pengguna yang memutuskan dan membayar.
+
+## Musik dan suara (D-060)
+
+Diunduh oleh pengguna pada 26 Desember 2026. Diubah menjadi file kecil oleh `source_art/game/sounds.py`.
+
+| File di game | Asal | Pembuat | Lisensi |
+|---|---|---|---|
+| `music_town.mp3` | [Calming RPG Town Theme](https://opengameart.org/content/calming-rpg-town-theme) | Destin715 | CC0, dari halaman aset |
+| `music_inn.mp3` | [Medieval: The Old Tower Inn](https://opengameart.org/content/medieval-the-old-tower-inn) | RandomMind | CC0, dari halaman aset |
+| `music_title.mp3` | [Fantasy Orchestral Theme](https://opengameart.org/content/fantasy-orchestral-theme) | Joth | CC0, dari kutipan halaman aset di hasil pencarian |
+| `sounds.mp3` | [RPG Sound Pack](https://opengameart.org/content/rpg-sound-pack) | artisticdude | CC0, ditegaskan pembuatnya di komentar halaman aset |
