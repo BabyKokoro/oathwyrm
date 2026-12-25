@@ -1,7 +1,7 @@
 // Proves the installed game starts without internet: node test/offline.mjs
 import { chromium } from 'playwright-core'; import { preview } from 'vite';
 const server = await preview({ preview: { port: 5187, strictPort: true, host: '127.0.0.1' }, logLevel: 'silent' });
-const b = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const b = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--no-sandbox', '--disable-dev-shm-usage', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const ctx = await b.newContext({ viewport: { width: 640, height: 400 } }), page = await ctx.newPage(); let ok = false, at = 'first visit'; page.on('pageerror', (e) => console.log('ERR', String(e))); page.on('console', (m) => { if (m.type() === 'error') console.log('LOG', m.text()); });
 try {
   await page.goto('http://127.0.0.1:5187/'); await page.waitForSelector('#nick', { timeout: 60000 });

@@ -1,48 +1,43 @@
 # PROGRESS: status terakhir
 
-**Diperbarui:** 25 Desember 2026
-**Tahap:** versi coba pertama (alur awal, tutorial, dan masuk kota)
+**Diperbarui:** 26 Desember 2026
+**Tahap:** versi coba keempat
 
-## Selesai
+## Selesai pada versi ini (T-005)
 
-- [x] Nama, logo, dan dokumen inti
-- [x] Pratinjau layar dan gambar sasaran
-- [x] Prototipe yang dapat dimainkan di browser: loading, nickname, class, kustomisasi, pilih kota, tutorial 9 langkah, dan Hearthmere
-- [x] Karakter awal dengan kaus kutang, celana pendek, sandal, glove usang, bandana opsional, dan senjata kayu
-- [x] Combo 3 serangan, menghindar, dan Cleave dengan efek berbeda untuk setiap senjata
-- [x] Brannoc dan Ysolde mengikuti pemain
-- [x] 12 petualang AI yang berjalan, mengobrol, berlatih, berbelanja, pergi menjalankan quest, naik level, dan mengingat pemain
-- [x] 1 main quest dua bagian, 1 side quest, 1 daily quest, dan istirahat di penginapan
-- [x] Jendela karakter dengan slot equipment, aksesori, dan costume yang disepakati
-- [x] PWA dan tes otomatis
+- [x] Kepala tegak saat berjalan, dan roll belakang bangun sampai berdiri
+- [x] Postur longsword mengikuti rujukan pengguna
+- [x] Klik kanan berbeda untuk setiap senjata
+- [x] Combat mode, skill terkunci di kota
+- [x] Portal di tempat latihan dan Return to town di menu
+- [x] Skill tree berbentuk pohon dengan SP, Reset, Apply, dan tab class terkunci
+- [x] Jendela karakter baru dengan model yang bisa diputar dan Battle Power
+- [x] Skill baru: Ground Slam di level 3
+- [x] Kulit berpori dan berkilau halus, mata lebih kecil, crop top untuk karakter wanita
 
 ## Menunggu pengguna
 
-- [ ] Memilih engine: three.js (saran) atau Godot
-- [ ] Memilih arah gaya rambut
-- [ ] Mencoba prototipe di laptop dan mencatat fps
-- [ ] Meninjau dan merge pull request
-- [ ] Mengaktifkan GitHub Pages
+- [ ] Merge pull request #2 dan mengaktifkan GitHub Pages
+- [ ] Fps versi ini
 
 ## Tugas berikutnya
 
 | ID | Tugas | Syarat mulai |
 |---|---|---|
-| T-003 | Perbaikan dari hasil uji main pertama | Pengguna sudah mencoba |
-| T-004 | Rambut dan wajah baru | Arah dipilih |
-| T-005 | Pakaian warga kota dan zirah pertama, dengan lambang guild di dada kiri dan tanpa pelat paha | Rancangan disetujui |
-| T-006 | Skill Warrior berikutnya | Rasa Cleave disetujui |
-| T-007 | Musuh dan stage pertama | T-006 selesai |
+| T-006 | Pembuka Warrior: cutscene, 3 Goblin, loot, dan menggendong Liora | Tidak ada |
+| T-007 | Combo berbeda per senjata dengan penutup memutar | Tidak ada |
+| T-008 | Skill Warrior lainnya: Shoulder Charge, War Cry, Iron Body, Rising Slash, Whirlwind | Tidak ada |
+| T-009 | Pilihan bentuk wajah saat membuat karakter | Tidak ada |
+| T-010 | Mencari tim dan melamar guild | T-006 selesai |
 
 ## Belum ada atau masih sementara
 
-- Seluruh warga kota memakai pakaian awal yang sama dengan warna berbeda
-- Rambut masih draf dan terlihat kaku dari dekat
-- Musuh, dungeon, perubahan equipment, uang, dan toko belum ada
-- Gambar sasaran lama masih menampilkan lambang di bahu dan pelat paha
+- Combo klik kiri ketiga senjata masih sama
+- Tutorial masih melawan boneka jerami, dan pilihan kota masih muncul
+- Menahan dengan longsword belum mengurangi damage karena belum ada musuh
+- Hadric belum ada
 
 ## Belum diuji
 
-- Fps, RAM, dan suhu di laptop pengguna
-- Rasa kontrol mouse oleh manusia
-- Pemasangan PWA dari GitHub Pages
+- Fps, suhu, dan rasa bermain versi ini di laptop pengguna
+- Pemasangan PWA dari GitHub Pages, karena Pages belum aktif

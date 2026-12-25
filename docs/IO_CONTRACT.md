@@ -63,7 +63,7 @@ Angka ini adalah titik awal dan dikoreksi setelah uji performa di laptop.
 | Musuh biasa | 5.000 | 1024×1024 |
 | Boss | 12.000 | 2048×2048 |
 | Properti kecil | 800 | 512×512 atau atlas bersama |
-| Seluruh layar | 250.000, dikoreksi setelah uji di laptop | Tidak berlaku |
+| Seluruh layar | 300.000. Pengguna mencatat 60 fps di kota yang luas pada 26 Desember 2026. Versi dengan danau, hutan, dan wajah baru belum diukur | Tidak berlaku |
 
 ## 6. Siapa mengerjakan apa
 

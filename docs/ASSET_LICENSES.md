@@ -24,7 +24,7 @@ Lisensi dibaca dari halaman resmi aset, bukan dari ingatan atau situs unggahan u
 | A-002 | Model dasar manusia, target bentuk, kerangka, dan bobotnya | MakeHuman Community (MPFB2) | github.com/makehumancommunity/mpfb2, folder `src/mpfb/data` | CC0 1.0, tertulis di `LICENSE.ASSETS.md` | 25 Desember 2026 | Warrior dan rekan |
 | A-003 | Zirah, senjata, Hearthmere, dan aula latar | Dibuat untuk proyek ini dengan Claude | `source_art/` | Milik proyek | 25 Desember 2026 | Pratinjau |
 
-| A-004 | Rekaman gerak manusia: jalan, lari, serangan, bicara, dan berdiri | Carnegie Mellon University Motion Capture Database | mocap.cs.cmu.edu | Bebas dipakai, termasuk komersial. Data rekamannya sendiri tidak boleh dijual ulang | 25 Desember 2026 | Animasi karakter |
+| A-004 | Rekaman gerak manusia: jalan, lari, serangan, berguling, lompat, bicara, dan berdiri (subjek 002, 007, 016, 018, 127) | Carnegie Mellon University Motion Capture Database | mocap.cs.cmu.edu | Bebas dipakai, termasuk komersial. Data rekamannya sendiri tidak boleh dijual ulang | 25 Desember 2026 | Animasi karakter |
 | A-005 | Grenze Gotisch | Omnibus-Type | Paket npm `@fontsource/grenze-gotisch` | SIL OFL 1.1 | 25 Desember 2026 | Judul |
 | A-006 | Alegreya Sans | Juan Pablo del Peral, Huerta Tipográfica | Paket npm `@fontsource/alegreya-sans` | SIL OFL 1.1 | 25 Desember 2026 | Antarmuka |
 | A-007 | Tekstur, bangunan, tanaman, dan langit prototipe | Dibuat untuk proyek ini dengan Claude | `source_art/game/` | Milik proyek | 25 Desember 2026 | Prototipe |
@@ -41,3 +41,14 @@ Tidak ada.
 ## 4. Pembelian
 
 Belum ada. Setiap usulan memuat nama aset, harga, lisensi, alasan, dan alternatif gratis. Pengguna yang memutuskan dan membayar.
+
+## Musik dan suara (D-060)
+
+Diunduh oleh pengguna pada 26 Desember 2026. Diubah menjadi file kecil oleh `source_art/game/sounds.py`.
+
+| File di game | Asal | Pembuat | Lisensi |
+|---|---|---|---|
+| `music_town.mp3` | [Calming RPG Town Theme](https://opengameart.org/content/calming-rpg-town-theme) | Destin715 | CC0, dari halaman aset |
+| `music_inn.mp3` | [Medieval: The Old Tower Inn](https://opengameart.org/content/medieval-the-old-tower-inn) | RandomMind | CC0, dari halaman aset |
+| `music_title.mp3` | [Fantasy Orchestral Theme](https://opengameart.org/content/fantasy-orchestral-theme) | Joth | CC0, dari kutipan halaman aset di hasil pencarian |
+| `sounds.mp3` | [RPG Sound Pack](https://opengameart.org/content/rpg-sound-pack) | artisticdude | CC0, ditegaskan pembuatnya di komentar halaman aset |

@@ -58,3 +58,7 @@ Tahap ini menjelaskan urutan kerja, bukan pembatasan fitur.
 | 7. Visual | Model, animasi, efek, suara | Tetap memenuhi target performa |
 | 8. Dungeon | Stage dan boss | Dapat diselesaikan dari awal sampai akhir |
 | 9. Rilis | PWA di GitHub Pages | Kriteria PRD terpenuhi |
+
+## Rencana jauh (D-061)
+
+Belum masuk versi mana pun: class Archer, Cleric, dan Mage, peningkatan item (enhance), jewel, heraldry, mount, pet, serta gacha dengan mata uang dalam game.

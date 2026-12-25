@@ -41,13 +41,46 @@ Keputusan lama tidak dihapus. Jika berubah, buat catatan baru dan sebutkan yang 
 | D-035 | 25 Des 2026 | Skill harus keren, mencerminkan class atau senjatanya, dan bergerak mulus | Permintaan pengguna | Pengguna |
 | D-036 | 25 Des 2026 | Pilihan tampilan penting dibahas dengan pengguna sebelum dianggap final. Gaya rambut yang ada sekarang hanya draf | Rambut dibuat tanpa ditanyakan lebih dulu | Pengguna |
 | D-037 | 25 Des 2026 | Repo boleh publik | Pengguna tidak keberatan | Pengguna |
+| D-038 | 25 Des 2026 | Engine: **three.js**. Menggantikan D-011 | Dipilih pengguna setelah melihat perbandingan | Pengguna |
+| D-039 | 25 Des 2026 | Pemain memulai sendirian. Tim dicari sendiri di kota saat ada misi yang mengharuskannya. Menggantikan rekan otomatis dari D-006 | Permintaan pengguna | Pengguna |
+| D-040 | 25 Des 2026 | Lamaran guild dapat ditolak, dan pemain dapat mendirikan guild sendiri | Permintaan pengguna | Pengguna |
+| D-041 | 25 Des 2026 | Tidak ada tombol khusus R dan Q. Ultimate dan item dipasang di slot biasa | Permintaan pengguna | Pengguna |
+| D-042 | 25 Des 2026 | Tab mengambil dan menyimpan senjata. Skill hanya bekerja saat senjata di tangan. Klik pertama hanya mencabut senjata | Permintaan pengguna. Perilaku klik pertama adalah tafsiran Claude | Pengguna |
+| D-043 | 25 Des 2026 | Spasi untuk lompat. Shift atau W dua kali untuk dash. Dash Warrior berupa berguling lalu bangkit | Permintaan pengguna | Pengguna |
+| D-044 | 25 Des 2026 | HP dan MP. Stamina dihapus, dan dash memakai jeda 1,1 detik. Berjalan pelan pindah ke X | HP dan MP diminta pengguna. Sisanya pilihan Claude agar tidak ada tiga bar | Pengguna |
+| D-045 | 25 Des 2026 | Game tidak berhenti saat menu dibuka | Permintaan pengguna | Pengguna |
+| D-046 | 25 Des 2026 | Jendela: I inventory, P karakter, K skill tree dengan pratinjau gerak | Permintaan pengguna | Pengguna |
+| D-047 | 25 Des 2026 | Daftar karakter dengan 4 slot | Permintaan pengguna | Pengguna |
+| D-048 | 25 Des 2026 | Kota dibatasi tembok dan gerbang berportal. Daerah luar tetap terlihat wajar | Permintaan pengguna | Pengguna |
+| D-049 | 25 Des 2026 | Tutorial akhir melawan monster dan menyatu dengan pembuka cerita | Permintaan pengguna. Bentuknya masih dibahas | Pengguna |
+| D-050 | 25 Des 2026 | Gambar rujukan rambut dan wajah hanya dipakai untuk arah umum, bukan meniru orang atau karakter tertentu | Sesuai D-004 dan RULES tentang aset orisinal | Claude |
+| D-051 | 26 Des 2026 | Dragon King adalah wyrm yang disegel sumpah. Tujuan akhir game adalah membunuhnya di Dragon Lair | Permintaan pengguna, disatukan dengan arti nama game | Pengguna |
+| D-052 | 26 Des 2026 | Warrior adalah warga Hearthmere dan rekrut baru. Pembuka berupa penyelamatan dari 3 Goblin. Menggantikan pilihan pembuka lama | Permintaan pengguna | Pengguna |
+| D-053 | 26 Des 2026 | Isi tim: dungeon 3, nest 4, Dragon Lair 6 | Permintaan pengguna | Pengguna |
+| D-054 | 26 Des 2026 | Combo setiap senjata ditutup serangan memutar | Permintaan pengguna | Pengguna |
+| D-055 | 26 Des 2026 | Wajah semi-realistis ala MMO Korea, bukan realistis penuh. Wajah dapat diubah saat membuat karakter | Dipilih pengguna | Pengguna |
+| D-056 | 26 Des 2026 | Semua tombol dapat diganti satu per satu, termasuk 10 slot. Tombol yang bentrok bertukar | Permintaan pengguna. Pertukaran adalah pilihan Claude | Pengguna |
+| D-057 | 26 Des 2026 | Ctrl memunculkan dan menyembunyikan kursor dengan sekali ketuk | Permintaan pengguna. Ketuk dipilih karena Ctrl+W menutup tab browser | Pengguna |
+| D-058 | 26 Des 2026 | Dodge ke segala arah, dan badan tetap menghadap depan setelahnya | Permintaan pengguna | Pengguna |
+| D-059 | 26 Des 2026 | Corvane memimpin tempat latihan. Setiap class punya master sendiri di tempat yang sama | Permintaan pengguna | Pengguna |
+| D-060 | 26 Des 2026 | Musik dan efek suara dari OpenGameArt berlisensi CC0 | File diunduh pengguna | Pengguna |
+| D-061 | 26 Des 2026 | Nanti ada Archer, Cleric, Mage, enhance, jewel, heraldry, mount, pet, dan gacha. Gacha hanya memakai mata uang dalam game | Permintaan pengguna. Batas gacha mengikuti larangan pembelian di RULES | Pengguna |
+| D-062 | 26 Des 2026 | Class boleh berpenampilan remaja. Tubuh dan pakaiannya dibuat sopan dan sesuai umur, tanpa pengaturan bentuk dada | Batas Claude untuk karakter di bawah umur | Claude |
+| D-063 | 26 Des 2026 | Gadis yang diselamatkan bernama Liora, dan master Warrior bernama Hadric | Disetujui pengguna | Pengguna |
+| D-064 | 26 Des 2026 | Tab menampilkan "Combat mode: on" atau "Combat mode: off". Di kota, skill terkunci dan serangan biasa tetap bisa | Permintaan pengguna | Pengguna |
+| D-065 | 26 Des 2026 | Klik kanan: longsword menahan lalu menusuk, axe mengait, hammer menghantam. Tetap bisa dipakai di kota | Fungsi disetujui pada 25 Desember. Izin di kota adalah tafsiran Claude | Pengguna |
+| D-066 | 26 Des 2026 | Skill tree punya satu tab per tingkat class: Warrior, Advanced, Master, Awakened. Tab baru terbuka setelah pemain benar-benar mencapai class itu | Permintaan pengguna | Pengguna |
+| D-067 | 26 Des 2026 | 1 SP di level 1, lalu 2 SP setiap naik level. Skill maksimal level 5, dan reset gratis | Pilihan Claude agar pohon skill bisa dipakai | Claude |
+| D-068 | 26 Des 2026 | Jendela memakai bingkai baja gelap dengan judul emas, mengikuti susunan rujukan pengguna tanpa menyalin gambarnya | Permintaan pengguna dan aturan aset orisinal | Pengguna |
+| D-069 | 26 Des 2026 | Tempat latihan punya portal kembali, dan menu Esc punya Return to town | Permintaan pengguna | Pengguna |
+| D-070 | 26 Des 2026 | Pakaian awal karakter wanita dewasa berupa crop top. Karakter pria tetap memakai tank top | Permintaan pengguna | Pengguna |
 
 ## Menunggu keputusan
 
 | Pertanyaan | Saran |
 |---|---|
-| Engine setelah PWA menjadi syarat: tetap Godot 4.8 atau pindah ke three.js | three.js. Lihat ARCHITECTURE bagian "Engine untuk PWA" |
-| Gaya rambut karakter | Pengguna memilih arah atau mengirim rujukan |
+| Nilai tukar copper, silver, dan gold | Lihat `STORY.md` bagian 8 |
+| Wajah | Arahnya disetujui, masih terus diperhalus |
 | Tambahan fitur untuk v0.1 | Dibahas sebelum v0.1 dikunci |
 | Level maksimum akhir | Dibahas nanti |
 | Nama tahap class level 45 | Dibahas nanti |

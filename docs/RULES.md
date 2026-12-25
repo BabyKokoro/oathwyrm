@@ -19,7 +19,7 @@ Teks pemain disimpan sebagai data, tidak ditulis langsung di kode.
 
 ## 3. Kode
 
-Aturan nama `snake_case` dan tipe data berlaku jika Godot dipilih. Kode JavaScript memakai `camelCase` untuk fungsi dan variabel.
+Kode JavaScript memakai `camelCase` untuk fungsi dan variabel.
 
 1. Gunakan tipe data pada variabel, parameter, dan nilai kembali.
 2. File dan fungsi memakai `snake_case`, class memakai `PascalCase`, konstanta memakai `UPPER_CASE`.

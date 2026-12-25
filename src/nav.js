@@ -5,9 +5,7 @@ export class Nav {
     this.x0 = x0; this.z0 = z0; this.s = 0.5;
     this.w = Math.round((x1 - x0) / this.s) + 1; this.h = Math.round((z1 - z0) / this.s) + 1;
     this.cost = new Float32Array(this.w * this.h).fill(2.6);
-    const ground = zone.group.children.find((o) => o.name === 'ground');
-    const p = ground.geometry.attributes.position, c = ground.geometry.attributes.color;
-    for (let i = 0; i < p.count; i++) this.cost[this.cell(p.getX(i), p.getZ(i))] = 2.6 - 1.6 * Math.min(1, c.getX(i) * 1.6);
+    for (let i = 0; i < this.cost.length; i++) this.cost[i] = 2.6 - 1.6 * Math.min(1, zone.pavedAt(x0 + (i % this.w) * this.s, z0 + Math.floor(i / this.w) * this.s) * 1.6);
     const q = { x: 0, z: 0 };
     for (let i = 0; i < this.cost.length; i++) {
       q.x = x0 + (i % this.w) * this.s; q.z = z0 + Math.floor(i / this.w) * this.s;
@@ -29,6 +27,24 @@ export class Nav {
       const n = (y + j) * this.w + x + i; if (this.cost[n] > 0) return n;
     }
     return k;
+  }
+  /** The way to one goal from everywhere, worked out once. Used by the arrow at the player's feet. */
+  field(x, z) {
+    const { w, h, cost } = this, goal = this.nearestOpen(this.cell(x, z)), next = new Int32Array(cost.length).fill(-1), g = new Float32Array(cost.length).fill(Infinity), rings = [[goal]]; g[goal] = 0; next[goal] = goal;
+    for (let r = 0; r < rings.length; r++) for (const k of rings[r] ?? []) {
+      if (Math.floor(g[k] * 2) < r) continue; const a = k % w, b = Math.floor(k / w);
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+        if ((!i && !j) || a + i < 0 || b + j < 0 || a + i >= w || b + j >= h) continue; const n = k + j * w + i; if (!cost[n] || (i && j && (!cost[k + i] || !cost[k + j * w]))) continue;
+        const v = Math.fround(g[k] + cost[n] * (i && j ? 1.414 : 1)); if (v < g[n]) { g[n] = v; next[n] = k; (rings[Math.floor(v * 2)] ??= []).push(n); }
+      }
+    }
+    return { x, z, next };
+  }
+  /** Follow a field: a point a few steps ahead, and the metres left. */
+  ahead(field, x, z, reach = 2.4) {
+    let k = this.nearestOpen(this.cell(x, z)), d = 0, to = null; const s = this.s, at = (c) => ({ x: this.x0 + (c % this.w) * s, z: this.z0 + Math.floor(c / this.w) * s });
+    for (let i = 0; i < 1200 && field.next[k] >= 0 && field.next[k] !== k; i++) { const n = field.next[k]; d += (Math.abs(n - k) === 1 || Math.abs(n - k) === this.w ? 1 : 1.414) * s; k = n; if (!to && d >= reach) to = at(k); }
+    return { to: to ?? { x: field.x, z: field.z }, metres: d };
   }
   /** Returns a list of {x, z} points, or null when there is no way. */
   path(ax, az, bx, bz) {

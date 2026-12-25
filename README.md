@@ -2,7 +2,7 @@
 
 An offline 3D action RPG where your companions fight, level up, and remember the journey with you.
 
-**Status:** first playable prototype. It covers character creation, the tutorial, and the town of Hearthmere.
+**Status:** first playable prototype. It covers the character list, character creation, the tutorial, and the walled town of Hearthmere.
 
 ![Hearthmere in the game](docs/preview/game-hearthmere.jpg)
 
@@ -23,14 +23,14 @@ Then open the address shown in the terminal. After the first visit, the game als
 | Key | Action |
 |---|---|
 | W A S D | Move |
-| Mouse | Look |
+| Mouse, wheel | Look, zoom |
+| Tab | Draw or put away your weapon |
 | Left click | Attack |
-| Space | Dodge |
-| 1 to 0 | Skills |
-| ~ | Switch skill row |
-| F | Talk |
-| Enter | Chat with people nearby |
-| C | Character |
+| Space | Jump |
+| Shift, or W twice | Dash |
+| 1 to 0, ~ | Slots, switch row |
+| F, Enter | Talk, chat |
+| I, P, K | Inventory, character, skills |
 | Esc | Menu |
 
 ## Built with
@@ -52,6 +52,7 @@ Project documents are written in Indonesian.
 |---|---|
 | [PRD](docs/PRD.md) | Goals and scope |
 | [DESIGN](docs/DESIGN.md) | Game rules |
+| [STORY](docs/STORY.md) | Story, characters, party, guild and combo ideas (proposal) |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | Code structure |
 | [SCHEMA](docs/SCHEMA.md) | Data formats |
 | [AI_BEHAVIOR](docs/AI_BEHAVIOR.md) | Companion AI |

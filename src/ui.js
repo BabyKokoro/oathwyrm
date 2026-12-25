@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { sfx } from './audio.js';
-import { WEAPONS } from './weapons.js';
-import { xpToNext, LEVEL_CAP } from './save.js';
+import { lookup } from './data.js';
+import { xpToNext, LEVEL_CAP, count } from './save.js';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export function el(tag, props = {}, ...kids) {
@@ -10,9 +10,7 @@ export function el(tag, props = {}, ...kids) {
   e.append(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false));
   return e;
 }
-const icon = (d, extra = '') => { const s = el('span', { class: 'ico', 'aria-hidden': 'true' }); s.innerHTML = `<svg viewBox="0 0 36 36">${d}</svg>${extra}`; return s; };
-const CLEAVE = '<path d="M7 28L24 11L30 6L25 12L8 30Z" fill="#E9EEF0"/><path d="M4 20C10 30 22 34 32 24" fill="none" stroke="#7FF0C0" stroke-width="3" stroke-linecap="round"/>';
-export const SKILLS = { 'skill.cleave': { name: 'Cleave', icon: CLEAVE, cooldown: 4 } };
+export const icon = (d) => { const s = el('span', { class: 'ico', 'aria-hidden': 'true' }); s.innerHTML = `<svg viewBox="0 0 36 36">${d}</svg>`; return s; };
 
 export class UI {
   constructor(game) {
@@ -22,44 +20,61 @@ export class UI {
     this.guide = el('section', { class: 'guide', hidden: true, 'aria-live': 'polite' }); this.prompt = el('div', { class: 'prompt', hidden: true });
     this.log = el('div', { class: 'log', 'aria-label': 'Town chat' }); this.input = el('input', { class: 'say', maxlength: 80, placeholder: 'Say something to the people near you', 'aria-label': 'Say something', hidden: true });
     this.toasts = el('div', { class: 'toasts', 'aria-live': 'polite' }); this.fps = el('div', { class: 'fps', hidden: true });
-    this.bar = el('section', { class: 'bar', 'aria-label': 'Skills' }); this.reticle = el('div', { class: 'reticle' });
-    this.hud.append(this.party, this.quests, this.guide, this.prompt, el('div', { class: 'chat' }, this.log, this.input), this.bar, this.reticle);
+    this.bar = el('section', { class: 'bar', 'aria-label': 'Skills' }); this.reticle = el('div', { class: 'reticle' }); this.hint = el('p', { class: 'click' }, 'Click to control the camera');
+    this.hud.append(this.party, this.quests, this.guide, this.prompt, el('div', { class: 'chat' }, this.log, this.input), this.bar, this.reticle, this.hint);
     this.root.append(this.toasts, this.fps);
     this.input.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { const t = this.input.value.trim(); this.closeSay(); if (t) this.game.playerSays(t); } if (e.key === 'Escape') this.closeSay(); });
     this.buildBar();
   }
   // ---------- hud ----------
   buildBar() {
-    this.slots = Array.from({ length: 10 }, (_, i) => el('div', { class: 'slot' }, el('b', {}, String((i + 1) % 10))));
-    this.rowKey = el('div', { class: 'slot row' }, el('b', {}, '~'), el('small', {}, 'Row 1'));
-    this.ult = el('div', { class: 'slot locked' }, el('b', {}, 'R'), el('small', {}, 'Lv 40')); this.potion = el('div', { class: 'slot locked' }, el('b', {}, 'Q'), el('small', {}, '0'));
-    this.hp = el('i', {}); this.st = el('i', {}); this.xp = el('i', {});
-    this.bar.append(el('div', { class: 'vitals' }, el('span', { class: 'hp' }, this.hp), el('span', { class: 'st' }, this.st)), el('div', { class: 'slots' }, this.rowKey, this.slots, this.ult, this.potion), el('span', { class: 'xp' }, this.xp));
+    this.slots = Array.from({ length: 10 }, (_, i) => {
+      const s = el('div', { class: 'slot' }, el('b', {}, this.game.controls.name(`slot${i + 1}`)));
+      s.addEventListener('dragover', (e) => { e.preventDefault(); s.classList.add('over'); }); s.addEventListener('dragleave', () => s.classList.remove('over'));
+      s.addEventListener('drop', (e) => { e.preventDefault(); s.classList.remove('over'); const id = e.dataTransfer.getData('text/plain'); if (lookup(id)) this.assign(i, id); });
+      s.addEventListener('contextmenu', (e) => { e.preventDefault(); this.assign(i, null); }); s.addEventListener('click', () => { const id = this.game.save.player.skill_bars[this.row][i]; if (id) this.game.player.use(id); });
+      return s;
+    });
+    this.rowKey = el('button', { class: 'row', 'aria-label': 'Switch slot row', onclick: () => this.swapRow() }, el('b', {}, this.game.controls.name('row')), el('small', {}, '1'));
+    const gauge = (cls, name) => { const fill = el('i', {}), text = el('span', {}, ''); return [el('div', { class: 'gauge ' + cls }, fill, el('b', {}, name), text), fill, text]; };
+    let hp, mp; [hp, this.hp, this.hpText] = gauge('hp', 'HP'); [mp, this.mp, this.mpText] = gauge('mp', 'MP'); this.xp = el('i', {}); this.levelText = el('strong', {}, '');
+    this.bar.append(el('div', { class: 'vitals' }, hp, this.levelText, mp), el('div', { class: 'slots' }, this.rowKey, this.slots), el('span', { class: 'xp' }, this.xp));
   }
+  /** Show the current keys after one was changed. */
+  relabel() { const c = this.game.controls; this.slots.forEach((s, i) => { s.firstChild.textContent = c.name(`slot${i + 1}`); }); this.rowKey.firstChild.textContent = c.name('row'); this.pt = null; }
+  /** Put a skill or item on a slot of the row that is showing. */
+  assign(i, id) { const bar = this.game.save.player.skill_bars[this.row]; if (id) for (let k = 0; k < 10; k++) if (bar[k] === id) bar[k] = null; bar[i] = id; this.fillBar(); this.game.persist(); this.game.emit('assign', id); }
+  /** A skill that was reset leaves the bar. */
+  dropUnlearned() { const p = this.game.save.player; for (const bar of p.skill_bars) bar.forEach((id, i) => { if (id?.startsWith('skill.') && !p.skills[id]) bar[i] = null; }); this.fillBar(); }
   fillBar() {
-    const ids = this.game.save.player.skill_bars[this.row];
-    this.rowKey.lastChild.textContent = `Row ${this.row + 1}`;
-    this.slots.forEach((s, i) => { s.querySelector('.ico')?.remove(); s.querySelector('em')?.remove(); s.dataset.skill = ids[i] ?? ''; if (ids[i]) { s.append(icon(SKILLS[ids[i]].icon), el('em', {})); s.title = SKILLS[ids[i]].name; } });
+    const s = this.game.save, ids = s.player.skill_bars[this.row];
+    this.rowKey.lastChild.textContent = String(this.row + 1);
+    this.slots.forEach((e, i) => { e.querySelectorAll('.ico,em,.left,small').forEach((x) => x.remove()); const id = ids[i], k = lookup(id); e.dataset.id = k ? id : ''; if (!k) { e.title = ''; return; } e.append(icon(k.icon), el('em', {}), el('span', { class: 'left' })); if (id.startsWith('item.')) { const n = count(s, id); e.append(el('small', {}, String(n))); e.classList.toggle('none', !n); } else e.classList.remove('none'); e.title = k.name; });
   }
   swapRow() { this.row ^= 1; this.fillBar(); sfx.click(); this.game.emit('row'); }
   vitals() {
-    const g = this.game, p = g.save.player;
-    this.st.style.transform = `scaleX(${g.player.stamina / 100})`; this.xp.style.transform = `scaleX(${p.level >= LEVEL_CAP ? 1 : p.xp / xpToNext(p.level)})`;
-    for (const s of this.slots) if (s.dataset.skill) { const left = (g.player.cool[s.dataset.skill] ?? 0) - g.time, cd = SKILLS[s.dataset.skill].cooldown, m = s.querySelector('em'); m.style.transform = `scaleY(${Math.max(0, left / cd)})`; m.textContent = ''; }
+    const g = this.game, p = g.save.player, me = g.player, st = me.stats, put = (e, v) => { if (e.textContent !== v) e.textContent = v; };
+    this.hp.style.transform = `scaleX(${me.hp / st.hp})`; this.mp.style.transform = `scaleX(${me.mp / st.mp})`; put(this.hpText, `${Math.round(me.hp)} / ${st.hp}`); put(this.mpText, `${Math.round(me.mp)} / ${st.mp}`); put(this.levelText, `Lv ${p.level}`);
+    this.xp.style.transform = `scaleX(${p.level >= LEVEL_CAP ? 1 : p.xp / xpToNext(p.level)})`;
+    for (const s of this.slots) if (s.dataset.id) { const left = Math.max(0, (me.cool[s.dataset.id] ?? 0) - g.time), k = lookup(s.dataset.id), cost = !!k.mp && me.mp < k.mp; s.querySelector('em').style.transform = `scaleY(${left / k.cooldown})`; put(s.querySelector('.left'), left > 0 ? (left < 1 ? left.toFixed(1) : String(Math.ceil(left))) : ''); s.classList.toggle('poor', cost); }
   }
-  setParty(list) { this.party.replaceChildren(...list.map((m) => el('div', {}, el('p', {}, el('strong', {}, m.name), el('span', {}, String(m.level))), el('span', { class: 'hp' }, el('i', {}))))); }
-  setQuests(list) { this.quests.replaceChildren(...list.map((q) => el('div', { class: q.kind }, el('strong', {}, q.title), el('span', {}, q.text)))); this.quests.hidden = !list.length; }
+  setParty(list) { this.party.hidden = list.length < 2; this.party.replaceChildren(...list.map((m) => el('div', {}, el('p', {}, el('strong', {}, m.name), el('span', {}, String(m.level))), el('span', { class: 'hp' }, el('i', {}))))); }
+  setQuests(list) { this.quests.replaceChildren(...list.map((q) => el('div', { class: q.kind }, el('strong', {}, q.title), el('span', {}, q.text), q.track ? el('em', {}) : null))); this.quests.hidden = !list.length; }
+  /** Metres to the tracked goal, under its quest. */
+  setDistance(m) { const e = this.quests.querySelector('em'), t = m > 3.4 ? `${Math.round(m)} m` : 'Here'; if (e && e.textContent !== t) e.textContent = t; }
   setGuide(step) {
     this.guide.hidden = !step; if (!step) return;
-    this.guide.replaceChildren(el('p', { class: 'keys' }, step.keys.map((k) => k === 'mouse' ? icon('<rect x="10" y="4" width="16" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M18 9v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>') : k === 'click' ? icon('<rect x="10" y="4" width="16" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M18 5a7 7 0 0 0-7 7v5h7z" fill="currentColor"/>') : el('kbd', {}, k))), el('div', {}, el('strong', {}, step.title), el('span', {}, step.text)), ...(step.count ? [el('b', {}, step.count)] : []));
+    this.guide.replaceChildren(el('p', { class: 'keys' }, step.keys.map((k) => k === 'mouse' ? icon('<rect x="10" y="4" width="16" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M18 9v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>') : k === 'click' ? icon('<rect x="10" y="4" width="16" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M18 5a7 7 0 0 0-7 7v5h7z" fill="currentColor"/>') : el('kbd', {}, k.startsWith('@') ? this.game.controls.name(k.slice(1)) : k))), el('div', {}, el('strong', {}, step.title), el('span', {}, step.text.replace(/@(\w+)/g, (_, id) => this.game.controls.name(id)))), ...(step.count ? [el('b', {}, step.count)] : []));
   }
-  setPrompt(text) { if (this.pt === text) return; this.pt = text; this.prompt.hidden = !text; if (text) this.prompt.replaceChildren(el('kbd', {}, 'F'), el('span', {}, text)); }
+  setPrompt(text) { if (this.pt === text) return; this.pt = text; this.prompt.hidden = !text; if (text) this.prompt.replaceChildren(el('kbd', {}, this.game.controls.name('talk')), el('span', {}, text)); }
   toast(text, kind = '') { const t = el('div', { class: 'toast ' + kind }, text); this.toasts.append(t); while (this.toasts.childElementCount > 3) this.toasts.firstChild.remove(); setTimeout(() => t.classList.add('out'), 2600); setTimeout(() => t.remove(), 3100); }
+  /** Tab shows which mode the character is in. */
+  mode(on) { this.modeBox?.remove(); const t = (this.modeBox = el('div', { class: 'mode ' + (on ? 'on' : '') }, 'Combat mode: ', el('b', {}, on ? 'on' : 'off'))); this.hud.append(t); setTimeout(() => t.remove(), 1900); }
   banner(title, sub) { const b = el('div', { class: 'banner' }, el('strong', {}, title), el('span', {}, sub)); this.root.append(b); setTimeout(() => b.remove(), 4600); }
   feed(text, kind = 'info') { this.addLog(el('p', { class: kind }, text)); }
   addLog(p) { this.log.append(p); while (this.log.childElementCount > 40) this.log.firstChild.remove(); this.log.scrollTop = 1e6; }
   openSay() { this.input.hidden = false; this.input.value = ''; this.hud.classList.add('typing'); this.game.player.locked = true; this.game.keys = {}; setTimeout(() => this.input.focus()); }
-  closeSay() { this.input.hidden = true; this.input.blur(); this.hud.classList.remove('typing'); this.game.player.locked = !!this.talking; }
+  closeSay() { this.input.hidden = true; this.input.blur(); this.hud.classList.remove('typing'); this.game.player.locked = !!this.talking; if (!this.game.windows.any) this.game.capture(); }
   // ---------- in the world ----------
   project(p, y) { this.v.set(p.x, p.y + y, p.z).project(this.game.camera); const w = innerWidth, h = innerHeight; return { x: (this.v.x * 0.5 + 0.5) * w, y: (-this.v.y * 0.5 + 0.5) * h, ok: this.v.z < 1 && Math.abs(this.v.x) < 1.15 && Math.abs(this.v.y) < 1.2 }; }
   bubble(who, text) {
@@ -100,7 +115,7 @@ export class UI {
   talk(who, lines, choices = []) {
     this.game.setTalking(true); this.talking = who; this.setPrompt(null);
     return new Promise((done) => {
-      let i = 0, typing = 0; const text = el('p', {}), opts = el('div', { class: 'choices' }), more = el('span', { class: 'more' }, el('kbd', {}, 'F'), ' Continue');
+      let i = 0, typing = 0; const text = el('p', {}), opts = el('div', { class: 'choices' }), more = el('span', { class: 'more' }, el('kbd', {}, this.game.controls.name('talk')), ' Continue');
       this.talkBox?.remove(); const box = (this.talkBox = el('section', { class: 'talk', role: 'dialog', 'aria-label': who.name }, el('header', {}, el('strong', {}, who.name), el('span', {}, who.title ?? `Level ${who.level}`)), text, opts, more)); this.root.append(box);
       const finish = (n) => { clearInterval(typing); removeEventListener('keydown', key, true); box.remove(); this.talkBox = null; done(n); };
       const show = () => {
@@ -109,20 +124,10 @@ export class UI {
       };
       const end = () => { clearInterval(typing); typing = 0; text.textContent = lines[i]; if (i === lines.length - 1 && choices.length) { more.hidden = true; opts.replaceChildren(...choices.map((c, k) => el('button', { onclick: (e) => { e.stopPropagation(); sfx.click(); finish(k); } }, el('kbd', {}, String(k + 1)), c))); } };
       const next = () => { if (typing) return end(); if (i < lines.length - 1) { i++; show(); } else if (!choices.length) finish(-1); };
-      const key = (e) => { if (e.repeat) return; if (['KeyF', 'Space', 'Enter'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); if (!(e.code === 'Enter' && e.target.tagName === 'BUTTON')) next(); else e.target.click(); } const k = Number(e.key) - 1; if (!typing && i === lines.length - 1 && k >= 0 && k < choices.length) { e.stopPropagation(); sfx.click(); finish(k); } };
+      const key = (e) => { if (e.repeat) return; if (['Space', 'Enter'].includes(e.code) || this.game.controls.action(e.code) === 'talk') { e.preventDefault(); e.stopPropagation(); if (!(e.code === 'Enter' && e.target.tagName === 'BUTTON')) next(); else e.target.click(); } const k = Number(e.key) - 1; if (!typing && i === lines.length - 1 && k >= 0 && k < choices.length) { e.stopPropagation(); sfx.click(); finish(k); } };
       box.addEventListener('click', next); addEventListener('keydown', key, true); show();
     });
   }
+  endTalk0() { this.talkBox?.remove(); this.talkBox = null; this.talking = null; this.hud.classList.remove('talking'); }
   endTalk() { this.talking = null; this.game.setTalking(false); }
-}
-/** Character window with the agreed equipment, accessory and costume slots. */
-const NAMES = { cloth_bandana: 'Cloth bandana', worn_tank_top: 'Worn tank top', worn_gloves: 'Worn gloves', short_trousers: 'Short trousers', old_sandals: 'Old sandals' };
-export function characterSheet(game, close) {
-  const p = game.save.player, e = p.equipment, item = (id) => { if (!id) return null; const k = id.slice(5); return NAMES[k] ?? WEAPONS[k.replace('wooden_', '')]?.name ?? k; };
-  const rows = (list, from) => list.map(([label, k]) => { const v = from ? item(from[k]) : null; return el('li', { class: v ? '' : 'empty' }, el('span', {}, label), el('strong', {}, v ?? 'Empty')); });
-  const gear = [['Helmet', 'head'], ['Clothes', 'body'], ['Gloves', 'arms'], ['Pants', 'thighs'], ['Shoes', 'feet'], ['Main weapon', 'main_weapon'], ['Secondary weapon', 'secondary_weapon']], acc = [['Earrings', 'earrings'], ['Ring, left', 'ring_left'], ['Ring, right', 'ring_right'], ['Necklace', 'necklace']];
-  const body = el('div', { class: 'cols' });
-  const tab = (n) => { tabs.forEach((t, i) => t.setAttribute('aria-pressed', i === n)); body.replaceChildren(...(n === 0 ? [el('div', {}, el('h3', {}, 'Equipment'), el('ul', {}, rows(gear, e))), el('div', {}, el('h3', {}, 'Accessories'), el('ul', {}, rows(acc, e)))] : [el('div', {}, el('h3', {}, 'Costume'), el('ul', {}, rows(gear, null))), el('div', {}, el('h3', {}, 'Costume accessories'), el('ul', {}, rows(acc, null)), el('h3', {}, 'Extras'), el('ul', {}, rows([['Decal', 'x'], ['Wings', 'x']], null)))])); };
-  const tabs = ['Equipment', 'Costume'].map((t, i) => el('button', { onclick: () => { sfx.click(); tab(i); } }, t)); tab(0);
-  return el('section', { class: 'panel sheet', role: 'dialog', 'aria-label': 'Character' }, el('header', {}, el('h2', {}, p.name), el('span', {}, `Level ${p.level} Warrior`), el('div', { class: 'tabs' }, tabs)), body, el('footer', {}, el('button', { class: 'main', onclick: close }, 'Close')));
 }

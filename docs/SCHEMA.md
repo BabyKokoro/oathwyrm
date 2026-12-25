@@ -217,3 +217,16 @@ Struktur awal, dapat berubah setelah cara kerja guild disepakati.
 ## 12. Pemeriksaan otomatis
 
 Alat validasi menolak data jika ada `id` ganda, rujukan ke `id` yang tidak ada, angka di luar rentang, skill dengan level di luar class-nya, costume berstatistik, atau teks pemain yang kosong.
+
+## Save di prototipe browser
+
+Disimpan di `localStorage` dengan kunci `oathwyrm.characters`, ditambah cadangan `.bak`.
+
+```json
+{"version": 2, "last": 0, "characters": [{"player": {}, "bag": [{"id": "item.red_potion", "n": 5}], "gold": 0, "quest": "meet", "world": {}}]}
+```
+
+- `characters` berisi paling banyak 4 karakter. Setiap karakter memiliki dunia dan ingatan petualang sendiri.
+- `skill_bars` berisi 2 baris, masing-masing 10 slot. Isinya id skill, id item, atau `null`.
+- `skills` berisi level setiap skill, misalnya `{"skill.cleave": 1}`. `path` berisi nama advanced class, atau `null`.
+- Save versi 1 (`oathwyrm.save`) dinaikkan otomatis menjadi versi 2.
