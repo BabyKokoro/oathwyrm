@@ -162,4 +162,35 @@ export class Marker {
   hide() { this.group.visible = false; }
   update(t) { this.gem.position.y = this.high + Math.sin(t * 2.4) * 0.09; this.gem.rotation.y = t * 1.6; const s = 1 + Math.sin(t * 2.4) * 0.07; this.ring.scale.set(s, 1, s); }
 }
-export { V };
+
+/** Golden arrow on the ground beside the player. It points along the real path, around houses. */
+export class Pointer {
+  constructor(scene) {
+    const s = new THREE.Shape(); s.moveTo(0, 0.3); s.lineTo(0.2, -0.04); s.lineTo(0.075, -0.015); s.lineTo(0.05, -0.24); s.lineTo(-0.05, -0.24); s.lineTo(-0.075, -0.015); s.lineTo(-0.2, -0.04); s.closePath();
+    const g = new THREE.ShapeGeometry(s).rotateX(Math.PI / 2);
+    this.mesh = new THREE.Group();
+    const edge = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#2b1d08', transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })), face = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#f2a93b', toneMapped: false, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false }));
+    edge.scale.setScalar(1.22); edge.position.y = -0.004; edge.renderOrder = 2; face.renderOrder = 3; this.mesh.add(edge, face); this.mesh.visible = false; scene.add(this.mesh);
+    this.yaw = 0; this.wait = 0;
+  }
+  update(dt, t, player, goal, nav, height) {
+    const d = goal ? Math.hypot(goal.x - player.x, goal.z - player.z) : 0; this.mesh.visible = !!goal && d > 3.4; this.distance = d; if (!this.mesh.visible) return;
+    if (!this.field || this.nav !== nav || Math.hypot(this.field.x - goal.x, this.field.z - goal.z) > 0.8) { this.nav = nav; this.field = nav.field(goal.x, goal.z); this.wait = 0; }
+    if ((this.wait -= dt) <= 0) { this.wait = 0.12; const r = nav.ahead(this.field, player.x, player.z); this.to = r.to; this.length = r.metres; }
+    const want = Math.atan2(this.to.x - player.x, this.to.z - player.z), k = 1 - Math.exp(-8 * dt); this.yaw += Math.atan2(Math.sin(want - this.yaw), Math.cos(want - this.yaw)) * k;
+    const r = 1.18 + Math.sin(t * 3.4) * 0.07, x = player.x + Math.sin(this.yaw) * r, z = player.z + Math.cos(this.yaw) * r;
+    this.mesh.position.set(x, height(x, z) + 0.07, z); this.mesh.rotation.y = this.yaw;
+  }
+}
+
+/** Swirling light that fills a gate. */
+export function makePortal(width, height) {
+  const s = new THREE.Shape(), w = width / 2, h = height - w; s.moveTo(-w, 0); s.lineTo(-w, h); s.absarc(0, h, w, Math.PI, 0, true); s.lineTo(w, 0); s.closePath();
+  const g = new THREE.ShapeGeometry(s, 20), m = new THREE.ShaderMaterial({ ...GLOW, uniforms: { t: { value: 0 }, size: { value: new THREE.Vector2(w, height) } }, vertexShader: 'varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform float t; uniform vec2 size; varying vec2 p; ${NOISE}
+      void main(){ vec2 q = vec2(p.x / size.x, (p.y - size.y * 0.46) / (size.y * 0.5)); float r = length(q);
+        float an = 2.8 * (1.0 - r) + t * 0.5; vec2 k = mat2(cos(an), -sin(an), sin(an), cos(an)) * q; float s = n(k * 3.2 + t * 0.25) * 0.62 + n(k * 7.5 - t * 0.45) * 0.38;
+        float rim = smoothstep(0.72, 1.02, r); vec3 c = mix(vec3(0.03, 0.17, 0.16), vec3(0.18, 0.78, 0.60), smoothstep(0.3, 0.85, s)); c = mix(c, vec3(0.75, 1.0, 0.88), smoothstep(0.72, 0.95, s) * 0.8 + rim * 0.35);
+        gl_FragColor = vec4(c, 0.94); }` });
+  const mesh = new THREE.Mesh(g, m); m.side = THREE.DoubleSide; mesh.onBeforeRender = () => { m.uniforms.t.value = performance.now() / 1000; }; return mesh;
+}

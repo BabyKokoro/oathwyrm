@@ -1,0 +1,34 @@
+import * as THREE from 'three';
+import { Player } from './player.js';
+import { Trail, Crescents, Particles, makeShadow } from './fx.js';
+import { Dummy } from './dummy.js';
+
+/** A small separate scene that shows the player's own character using a skill. It is drawn inside the skill window. */
+export class Stage {
+  constructor(game) {
+    this.main = game; this.scene = new THREE.Scene(); this.scene.background = new THREE.Color('#24413a'); this.scene.fog = new THREE.Fog('#24413a', 7, 16);
+    this.scene.add(new THREE.HemisphereLight(new THREE.Color(0.55, 0.72, 0.92), new THREE.Color(0.3, 0.28, 0.19), 2.8)); const sun = new THREE.DirectionalLight(new THREE.Color(1, 0.84, 0.64), 5.6); sun.position.set(0.8, 0.9, 0.7); this.scene.add(sun);
+    this.scene.add(new THREE.Mesh(new THREE.CircleGeometry(16, 40).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#587363' })));
+    this.camera = new THREE.PerspectiveCamera(38, 1.6, 0.1, 40); this.time = 0; this.queue = []; this.keys = {}; this.hitstop = 0; this.calm = true;
+    this.zone = { height: () => 0, collide: () => false, clearance: (a, b, d) => d };
+    this.save = structuredClone(game.save); this.ui = { toast() {}, float() {}, fillBar() {} };
+    this.trail = new Trail(this.scene); this.crescents = new Crescents(this.scene); this.particles = new Particles(this.scene, 160); this.particles.points.material.uniforms.scale.value = 300;
+    this.dummies = [new Dummy(this.zone, 0, 1.75, { x: 0, z: 0 })]; this.scene.add(this.dummies[0].root); const sh = makeShadow(); sh.position.set(0, 0.02, 1.75); this.scene.add(sh);
+    this.player = new Player(this, game.save.player.appearance); this.scene.add(this.player.group); this.reset();
+  }
+  reset() { const p = this.player; p.place(0, 0, 0); p.armed = true; p.body.draw(true); p.cam.yaw = Math.PI; p.cool = {}; p.refresh(true); this.next = 0.7; }
+  after(s, f) { this.queue.push({ at: this.time + s, f }); }
+  emit() {}
+  nearestTarget() { return this.dummies[0].pos; }
+  strike(pos, dir, reach, half, damage, kind) { const d = this.dummies[0]; if (d.pos.distanceTo(pos) > reach) return 0; d.hit(pos, kind === 'cleave' ? 4.4 : 2.4); const at = d.pos.clone(); at.y = 1.2; this.particles.burst(at, 10, { color: '#d9b96c', speed: 2.6, up: 2.4, size: 0.04 }); return 1; }
+  /** Draw into the rectangle of `box` on the page. */
+  render(renderer, box, dt) {
+    const r = box.getBoundingClientRect(); if (r.width < 4) return; dt = Math.min(dt, 0.05);
+    this.time += dt; const due = this.queue.filter((q) => q.at <= this.time); this.queue = this.queue.filter((q) => q.at > this.time); due.forEach((q) => q.f());
+    if ((this.next -= dt) < 0 && !this.player.move) { this.next = 2.4; const p = this.player; p.pos.set(0, 0, 0); p.cool = {}; p.mp = p.stats.mp; p.skill(this.skill); }
+    this.player.update(dt); for (const d of this.dummies) d.update(dt); this.crescents.update(dt); this.particles.update(dt);
+    const a = Math.sin(this.time * 0.25) * 0.25 + 0.95; this.camera.position.set(Math.sin(a) * 5.2, 1.9, 0.6 + Math.cos(a) * 5.2 - 0.6); this.camera.lookAt(0, 0.95, 0.75); this.camera.aspect = r.width / r.height; this.camera.updateProjectionMatrix();
+    const v = innerHeight - r.bottom; renderer.setScissorTest(true); renderer.setViewport(r.left, v, r.width, r.height); renderer.setScissor(r.left, v, r.width, r.height); renderer.render(this.scene, this.camera);
+    renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);
+  }
+}

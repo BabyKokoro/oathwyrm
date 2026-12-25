@@ -28,18 +28,18 @@ Jika karakter sudah ada, langkah 2 sampai 5 diganti layar pilih karakter, lalu p
 |---|---|
 | W A S D | Bergerak |
 | Mouse | Kamera dan arah serangan |
+| Roda mouse | Mendekatkan atau menjauhkan kamera, dengan batas |
+| Tab | Mengambil atau menyimpan senjata |
 | Klik kiri | Serangan biasa, dapat dirangkai |
-| Klik kanan | Serangan berat |
-| Space | Menghindar |
-| 1 sampai 9, lalu 0 | 10 slot skill pada baris yang aktif |
-| ~ | Berpindah antara baris skill 1 dan baris skill 2 |
-| R | Ultimate, terbuka di level 40 |
-| Q | Ramuan |
-| F | Bicara, ambil, atau masuk |
-| Tab | Perintah untuk rekan: ikut, serang, bertahan, mundur |
-| X | Tunggangan |
-| C, I, K, J, M | Karakter, inventory, skill, quest, peta |
-| Esc | Menu |
+| Space | Lompat |
+| Shift, atau W dua kali | Dash. Untuk Warrior berupa berguling lalu bangkit |
+| X | Berjalan atau berlari |
+| 1 sampai 9, lalu 0 | 10 slot pada baris yang aktif, untuk skill, ultimate, dan item |
+| ~ | Berpindah antara dua baris slot |
+| F | Bicara, membaca, atau masuk portal |
+| Enter | Mengobrol dengan orang di sekitar |
+| I, P, K | Inventory, karakter, skill tree |
+| Esc | Menu. Game tetap berjalan |
 
 Semua tombol dapat diganti lewat pengaturan.
 
@@ -80,6 +80,7 @@ Mulai level 15, Oathblade memakai longsword, sedangkan Warbreaker memakai great 
 | 5 | Shoulder Charge | Warrior | Menerjang dan mendorong |
 | 8 | War Cry | Warrior | Menaikkan serangan party sementara |
 | 11 | Rising Slash | Warrior | Melontarkan musuh ke udara |
+| 10 | Iron Body (pasif) | Warrior | Menaikkan pertahanan |
 | 14 | Whirlwind | Warrior | Serangan berputar |
 | 15 | Twin Arc | Oathblade | Dua tebasan cepat berurutan |
 | 18 | Piercing Vow | Oathblade | Menusuk maju dan menembus barisan |
@@ -94,7 +95,9 @@ Pemain memiliki **20 slot skill, terbagi dalam 2 baris berisi 10 slot**. Hanya s
 - Tombol `1` sampai `9`, lalu `0`, menjalankan skill pada baris aktif.
 - Tombol `~` berpindah ke baris lain. Menekannya lagi mengembalikan baris semula.
 - Nomor baris yang aktif selalu terlihat di samping slot.
-- Ultimate (`R`) dan ramuan (`Q`) memiliki slot sendiri, sehingga dapat dipakai dari baris mana pun **[USULAN]**.
+- Ultimate dan item dipasang di slot yang sama dengan skill. Caranya diseret atau dipilih nomor tombolnya.
+- Skill hanya bekerja saat senjata ada di tangan. Item dapat dipakai kapan saja.
+- Angka di tengah slot menunjukkan sisa cooldown dalam detik.
 - Skill class sebelumnya tetap dapat dipakai.
 
 Sampai level 24, satu Warrior memiliki 9 skill aktif, jadi baris pertama sudah cukup. Baris kedua dipakai untuk susunan lain atau saat skill bertambah.
@@ -104,7 +107,8 @@ Sampai level 24, satu Warrior memiliki 9 skill aktif, jadi baris pertama sudah c
 ## 4. Combat
 
 - Serangan biasa dirangkai sampai 4 pukulan.
-- Menghindar memberi waktu kebal singkat dan memakai stamina.
+- Dash memberi waktu kebal singkat dan memiliki jeda 1,1 detik.
+- Skill memakai MP. HP dan MP pulih perlahan, atau cepat dengan ramuan.
 - Musuh memiliki tanda sebelum menyerang yang terlihat jelas.
 - Setiap musuh memiliki nilai poise. Jika habis, musuh goyah.
 - Rekan yang jatuh dapat dibangunkan dengan menahan F. Kejadian ini dicatat dalam memori mereka.
@@ -169,22 +173,11 @@ Senjata secondary berbeda untuk setiap class. Setiap bagian yang dipasang terlih
 
 ## 9. NPC
 
-| NPC | Fungsi di v0.1 |
-|---|---|
-| Oathkeeper | Main quest dan pergantian class |
-| Blacksmith | Membeli dan meningkatkan equipment |
-| Alchemist | Ramuan |
-| Innkeeper | Istirahat, ganti hari, dan mengatur rekan |
-| Notice board | Daily quest |
+Daftar lengkap beserta usulannya ada di `STORY.md` bagian 4.
 
-## 10. Rekan awal **[USULAN]**
+## 10. Tim
 
-| Nama | Senjata | Kepribadian | Kecenderungan di level 15 |
-|---|---|---|---|
-| Brannoc | Great hammer | Hati-hati dan setia | Warbreaker |
-| Ysolde | Longsword | Berani dan tidak sabar | Oathblade |
-
-Keputusan mereka tetap dihitung dari kepribadian dan pengalaman, sehingga kecenderungan ini tidak mutlak.
+Pemain memulai sendirian (D-039). Cara mencari tim ada di `STORY.md` bagian 5. Brannoc dan Ysolde menjadi petualang biasa yang dapat diajak.
 
 ## 11. Guild
 

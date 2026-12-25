@@ -1,48 +1,46 @@
 # PROGRESS: status terakhir
 
 **Diperbarui:** 25 Desember 2026
-**Tahap:** versi coba pertama (alur awal, tutorial, dan masuk kota)
+**Tahap:** versi coba kedua
 
-## Selesai
+## Selesai pada versi ini (T-003)
 
-- [x] Nama, logo, dan dokumen inti
-- [x] Pratinjau layar dan gambar sasaran
-- [x] Prototipe yang dapat dimainkan di browser: loading, nickname, class, kustomisasi, pilih kota, tutorial 9 langkah, dan Hearthmere
-- [x] Karakter awal dengan kaus kutang, celana pendek, sandal, glove usang, bandana opsional, dan senjata kayu
-- [x] Combo 3 serangan, menghindar, dan Cleave dengan efek berbeda untuk setiap senjata
-- [x] Brannoc dan Ysolde mengikuti pemain
-- [x] 12 petualang AI yang berjalan, mengobrol, berlatih, berbelanja, pergi menjalankan quest, naik level, dan mengingat pemain
-- [x] 1 main quest dua bagian, 1 side quest, 1 daily quest, dan istirahat di penginapan
-- [x] Jendela karakter dengan slot equipment, aksesori, dan costume yang disepakati
-- [x] PWA dan tes otomatis
+- [x] Gerak baru: kaki menapak, badan condong saat berbelok, dan pose siap yang tenang
+- [x] Senjata dipegang dua tangan, sarung pedang dan tali menempel di punggung
+- [x] Tab, lompat, dash berguling, zoom, HP dan MP, ramuan
+- [x] Skill, ultimate, dan item di slot yang sama, dengan angka cooldown
+- [x] Menu Esc tanpa pause, inventory, info karakter, dan skill tree dengan pratinjau
+- [x] Daftar karakter dengan 4 slot
+- [x] Hearthmere lebih luas, bertembok, bergerbang portal, berdermaga, dan tanpa lubang hitam
+- [x] Panah penunjuk quest yang mengikuti jalan
+- [x] Pemain memulai sendirian
+- [x] 7 gaya rambut dan wajah baru sebagai draf untuk dinilai
 
 ## Menunggu pengguna
 
-- [ ] Memilih engine: three.js (saran) atau Godot
-- [ ] Memilih arah gaya rambut
-- [ ] Mencoba prototipe di laptop dan mencatat fps
-- [ ] Meninjau dan merge pull request
-- [ ] Mengaktifkan GitHub Pages
+- [ ] Keputusan di `STORY.md` bagian 8
+- [ ] Penilaian rambut dan wajah
+- [ ] Fps di kota yang baru
 
 ## Tugas berikutnya
 
 | ID | Tugas | Syarat mulai |
 |---|---|---|
-| T-003 | Perbaikan dari hasil uji main pertama | Pengguna sudah mencoba |
-| T-004 | Rambut dan wajah baru | Arah dipilih |
-| T-005 | Pakaian warga kota dan zirah pertama, dengan lambang guild di dada kiri dan tanpa pelat paha | Rancangan disetujui |
-| T-006 | Skill Warrior berikutnya | Rasa Cleave disetujui |
-| T-007 | Musuh dan stage pertama | T-006 selesai |
+| T-004 | Combo berbeda untuk setiap senjata | Tabel combo disetujui |
+| T-005 | Monster pertama dan tutorial pembuka | Pembuka dipilih |
+| T-006 | Mencari tim dan melamar guild | Aturannya disetujui |
+| T-007 | Pakaian warga dan zirah pertama | Rancangan disetujui |
+| T-008 | Skill Warrior level 3 sampai 14 | T-004 selesai |
 
 ## Belum ada atau masih sementara
 
-- Seluruh warga kota memakai pakaian awal yang sama dengan warna berbeda
-- Rambut masih draf dan terlihat kaku dari dekat
-- Musuh, dungeon, perubahan equipment, uang, dan toko belum ada
-- Gambar sasaran lama masih menampilkan lambang di bahu dan pelat paha
+- Combo ketiga senjata masih sama, hanya kecepatannya berbeda
+- Tutorial masih melawan boneka jerami
+- Hanya Cleave yang berfungsi. Skill lain sudah tampil di skill tree sebagai rencana
+- Warga kota masih memakai pakaian awal
+- Portal baru menuju tempat latihan
 
 ## Belum diuji
 
-- Fps, RAM, dan suhu di laptop pengguna
-- Rasa kontrol mouse oleh manusia
-- Pemasangan PWA dari GitHub Pages
+- Fps, RAM, dan suhu kota baru di laptop pengguna
+- Rasa kontrol oleh manusia

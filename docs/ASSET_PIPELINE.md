@@ -65,3 +65,14 @@ Blender di laptop bersifat opsional karena CPU laptop berada di bawah persyarata
 - [ ] Tidak ada permukaan terbalik
 - [ ] Impor ke game tanpa galat
 - [ ] Pratinjau disetujui
+
+## Urutan membuat aset prototipe
+
+| Langkah | Skrip di `source_art/game/` |
+|---|---|
+| Karakter, rambut, dan gerakan | `python3 make.py`, memakai `char.py`, `hair.py`, `moves.py` |
+| Kota | `python3 town.py 28 3072` |
+| Tempat latihan | `python3 train.py` |
+| Versi jauh karakter | `node tools/make-lods.mjs` |
+
+Rambut hanya mengambil arah umum dari gambar rujukan. Bentuk helainya dibuat sendiri oleh `hair.py`.

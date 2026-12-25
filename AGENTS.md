@@ -1,6 +1,6 @@
 # AGENTS: instruksi untuk semua agen AI
 
-Oathwyrm adalah action RPG 3D offline untuk satu pemain, dibagikan sebagai PWA. Prototipe memakai JavaScript dan three.js. Pilihan engine akhir menunggu keputusan pengguna, lihat `docs/ARCHITECTURE.md`. Perangkat target adalah laptop 2 core dengan grafis terintegrasi.
+Oathwyrm adalah action RPG 3D offline untuk satu pemain, dibagikan sebagai PWA. Dibuat dengan JavaScript dan three.js. Perangkat target adalah laptop 2 core dengan grafis terintegrasi.
 
 ## Baca sebelum bekerja
 
@@ -14,6 +14,7 @@ Baca dokumen lain hanya jika tugas membutuhkannya:
 | Jika mengerjakan | Baca |
 |---|---|
 | Combat, class, quest, kontrol | `docs/DESIGN.md` |
+| Cerita, NPC, tim, guild, combo | `docs/STORY.md` |
 | Struktur kode | `docs/ARCHITECTURE.md` |
 | File data atau save | `docs/SCHEMA.md` |
 | Rekan dan petualang AI | `docs/AI_BEHAVIOR.md` |

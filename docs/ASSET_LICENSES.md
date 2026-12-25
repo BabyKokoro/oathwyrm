@@ -24,7 +24,7 @@ Lisensi dibaca dari halaman resmi aset, bukan dari ingatan atau situs unggahan u
 | A-002 | Model dasar manusia, target bentuk, kerangka, dan bobotnya | MakeHuman Community (MPFB2) | github.com/makehumancommunity/mpfb2, folder `src/mpfb/data` | CC0 1.0, tertulis di `LICENSE.ASSETS.md` | 25 Desember 2026 | Warrior dan rekan |
 | A-003 | Zirah, senjata, Hearthmere, dan aula latar | Dibuat untuk proyek ini dengan Claude | `source_art/` | Milik proyek | 25 Desember 2026 | Pratinjau |
 
-| A-004 | Rekaman gerak manusia: jalan, lari, serangan, bicara, dan berdiri | Carnegie Mellon University Motion Capture Database | mocap.cs.cmu.edu | Bebas dipakai, termasuk komersial. Data rekamannya sendiri tidak boleh dijual ulang | 25 Desember 2026 | Animasi karakter |
+| A-004 | Rekaman gerak manusia: jalan, lari, serangan, berguling, lompat, bicara, dan berdiri (subjek 002, 007, 016, 018, 127) | Carnegie Mellon University Motion Capture Database | mocap.cs.cmu.edu | Bebas dipakai, termasuk komersial. Data rekamannya sendiri tidak boleh dijual ulang | 25 Desember 2026 | Animasi karakter |
 | A-005 | Grenze Gotisch | Omnibus-Type | Paket npm `@fontsource/grenze-gotisch` | SIL OFL 1.1 | 25 Desember 2026 | Judul |
 | A-006 | Alegreya Sans | Juan Pablo del Peral, Huerta Tipográfica | Paket npm `@fontsource/alegreya-sans` | SIL OFL 1.1 | 25 Desember 2026 | Antarmuka |
 | A-007 | Tekstur, bangunan, tanaman, dan langit prototipe | Dibuat untuk proyek ini dengan Claude | `source_art/game/` | Milik proyek | 25 Desember 2026 | Prototipe |

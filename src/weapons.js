@@ -35,8 +35,8 @@ const recipes = {
   longsword: () => [
     paint(at(blade(0.86, 0.026, 0.012), 0, 0.13, 0), WOOD),
     paint(at(new THREE.BoxGeometry(0.21, 0.03, 0.032), 0, 0.115, 0), DARK),
-    paint(cyl(0.015, 0.017, 0.27), ROPE, 0.2).translate(0, -0.03, 0),
-    paint(at(new THREE.SphereGeometry(0.026, 8, 6), 0, -0.18, 0), DARK),
+    paint(cyl(0.0155, 0.0175, 0.30), ROPE, 0.2).translate(0, -0.045, 0),
+    paint(at(new THREE.SphereGeometry(0.026, 8, 6), 0, -0.205, 0), DARK),
   ],
   axe: () => {
     const s = new THREE.Shape();
@@ -58,13 +58,24 @@ const recipes = {
     paint(cyl(0.091, 0.091, 0.022, 12).rotateZ(Math.PI / 2).translate(-0.1, 0.76, 0), ROPE, 0.25),
   ],
 };
+const LEATHER = new THREE.Color('#5a3a20'), STITCH = new THREE.Color('#8d6a42');
+const sheaths = {
+  // A plain leather scabbard for the sword, two loops for shafts
+  longsword: () => [
+    paint(at(new THREE.BoxGeometry(0.068, 0.7, 0.03), 0, 0.5, 0), LEATHER, 0.08), paint(at(new THREE.BoxGeometry(0.076, 0.05, 0.037), 0, 0.17, 0), STITCH, 0.1),
+    paint(at(new THREE.BoxGeometry(0.076, 0.03, 0.037), 0, 0.45, 0), STITCH, 0.1), paint(at(new THREE.ConeGeometry(0.04, 0.07, 4).rotateY(Math.PI / 4).rotateX(Math.PI).scale(1, 1, 0.5), 0, 0.88, 0), STITCH, 0.1),
+  ],
+  axe: () => [0.1, 0.42].map((y) => paint(new THREE.TorusGeometry(0.03, 0.009, 6, 12).rotateX(Math.PI / 2).translate(0, y, 0), LEATHER, 0.1)),
+};
+sheaths.hammer = sheaths.axe;
+export function buildSheath(kind) { cache['sheath_' + kind] ??= mergeGeometries(sheaths[kind]()); const m = new THREE.Mesh(cache['sheath_' + kind], material); m.name = 'sheath'; return m; }
 const cache = {};
 const material = new THREE.MeshLambertMaterial({ vertexColors: true });
 
 export const WEAPONS = {
-  longsword: { name: 'Wooden longsword', reach: 2.3, damage: 10, tip: 0.98 },
-  axe: { name: 'Wooden great axe', reach: 2.5, damage: 13, tip: 0.85 },
-  hammer: { name: 'Wooden great hammer', reach: 2.4, damage: 15, tip: 0.85 },
+  longsword: { name: 'Wooden longsword', reach: 2.3, damage: 10, tip: 0.98, second: -0.105, pace: 1.22, paralyze: 2, stagger: 4 },
+  axe: { name: 'Wooden great axe', reach: 2.5, damage: 13, tip: 0.85, second: -0.25, pace: 1.04, paralyze: 3, stagger: 8 },
+  hammer: { name: 'Wooden great hammer', reach: 2.4, damage: 15, tip: 0.85, second: -0.25, pace: 0.94, paralyze: 6, stagger: 14 },
 };
 
 export function buildWeapon(kind) {

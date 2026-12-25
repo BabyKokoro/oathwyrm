@@ -1,19 +1,24 @@
+import { addItem, takeItem } from './save.js';
+
 /** Tutorial and first quests. All text the player reads for progress lives here. */
 const WEAPON = { longsword: 'longsword', axe: 'great axe', hammer: 'great hammer' };
 
 export class Tutorial {
   constructor(game) {
     this.game = game; this.i = -1; const g = game, P = g.zone.info.poi, T = g.villagers.trainer; let n = 0;
+    const dummy = () => g.marker.show(g.dummies[1].pos.x, g.dummies[1].pos.y, g.dummies[1].pos.z, 2.5);
     this.steps = [
-      { keys: ['mouse'], title: 'Look around', text: 'Click the game once, then move the mouse.', start: () => { g.player.looked = 0; }, tick: () => g.player.looked > 420 },
-      { keys: ['W', 'A', 'S', 'D'], title: 'Walk to the drillmaster', text: 'Follow the golden marker. Hold Shift to walk slowly.', start: () => g.marker.show(P.centre[0], g.zone.height(...P.centre), P.centre[1]), tick: () => Math.hypot(g.player.pos.x - P.centre[0], g.player.pos.z - P.centre[1]) < 1.6 },
+      { keys: ['mouse'], title: 'Look around', text: 'Click the game once, then move the mouse. Scroll to zoom.', start: () => { g.player.looked = 0; }, tick: () => g.player.looked > 420 },
+      { keys: ['W', 'A', 'S', 'D'], title: 'Walk to the drillmaster', text: 'The golden arrow at your feet shows the way.', start: () => g.marker.show(P.centre[0], g.zone.height(...P.centre), P.centre[1]), tick: () => Math.hypot(g.player.pos.x - P.centre[0], g.player.pos.z - P.centre[1]) < 1.6 },
       { keys: ['F'], title: 'Talk to Corvane', text: 'Stand close to someone and press F.', start: () => this.markPerson(T), on: { talked: (id) => id === 'trainer' } },
-      { keys: ['click'], title: 'Strike the middle dummy', text: 'Click three times to link three attacks.', goal: 6, start: () => { n = 0; g.marker.show(g.dummies[1].pos.x, g.dummies[1].pos.y, g.dummies[1].pos.z, 2.5); }, on: { hit: () => ++n >= 6 }, count: () => n },
-      { keys: ['Space'], title: 'Dodge', text: 'Hold a direction and press Space. It costs stamina.', goal: 2, start: () => { n = 0; g.marker.hide(); g.ui.bubble(T, 'Now move your feet! Dodge!'); }, on: { dodge: () => ++n >= 2 }, count: () => n },
-      { keys: ['1'], title: 'Use Cleave on a dummy', text: 'Skills sit on keys 1 to 0. Cleave is ready again after 4 seconds.', start: () => { g.marker.show(g.dummies[1].pos.x, g.dummies[1].pos.y, g.dummies[1].pos.z, 2.5); g.ui.bubble(T, 'Put your whole back into it. Cleave!'); }, on: { cleave: () => true } },
-      { keys: ['~'], title: 'Switch your skill row', text: 'The key left of 1 swaps between two rows. Press it twice.', goal: 2, start: () => { n = 0; g.marker.hide(); }, on: { row: () => ++n >= 2 }, count: () => n },
+      { keys: ['Tab'], title: 'Draw your weapon', text: 'Tab takes it in hand. Tab again puts it away.', start: () => { g.marker.hide(); if (g.player.armed) this.next(); }, on: { weapon: (on) => on } },
+      { keys: ['click'], title: 'Strike the middle dummy', text: 'Click three times to link three attacks.', goal: 6, start: () => { n = 0; dummy(); }, on: { hit: () => ++n >= 6 }, count: () => n },
+      { keys: ['Shift'], title: 'Dash', text: 'Hold a direction and press Shift, or tap W twice.', goal: 2, start: () => { n = 0; g.marker.hide(); g.ui.bubble(T, 'Now move your feet! Roll!'); }, on: { dodge: () => ++n >= 2 }, count: () => n },
+      { keys: ['Space'], title: 'Jump', text: 'Try it standing still and while running.', goal: 2, start: () => { n = 0; }, on: { jump: () => ++n >= 2 }, count: () => n },
+      { keys: ['1'], title: 'Use Cleave on the dummy', text: 'Skills cost MP and only work with your weapon in hand.', start: () => { dummy(); g.ui.bubble(T, 'Put your whole back into it. Cleave!'); }, on: { cleave: () => true } },
+      { keys: ['~'], title: 'Switch your slot row', text: 'The key left of 1 swaps between two rows. Press it twice.', goal: 2, start: () => { n = 0; g.marker.hide(); }, on: { row: () => ++n >= 2 }, count: () => n },
       { keys: ['F'], title: 'Report to Corvane', text: 'Tell him you are ready.', start: () => this.markPerson(T), on: { talked: (id) => id === 'trainer' } },
-      { keys: ['F'], title: 'Take the road to Hearthmere', text: 'Follow the stones past the signpost.', start: () => { g.exitOpen = true; g.marker.show(P.exit[0], g.zone.height(...P.exit), P.exit[1]); g.companions.forEach((c) => { c.drill = null; }); } },
+      { keys: ['F'], title: 'Take the road to Hearthmere', text: 'Follow the stones past the signpost.', start: () => { g.exitOpen = true; g.marker.show(P.exit[0], g.zone.height(...P.exit), P.exit[1]); } },
     ];
   }
   markPerson(p) { this.game.marker.show(p.pos.x, p.pos.y, p.pos.z, 2.75); }
@@ -23,17 +28,17 @@ export class Tutorial {
   pass() { this.game.sound('quest'); this.next(); }
   tick() { if (this.step?.tick?.()) this.pass(); }
   event(name, data) { const f = this.step?.on?.[name]; if (!f) return; if (f(data)) this.pass(); else this.show(); }
+  static async after(g) { const T = g.villagers.trainer; await g.ui.talk(T, ['Back for more? Good. The dummies missed you.']); g.ui.endTalk(); }
   async talkTrainer() {
     const g = this.game, T = g.villagers.trainer, w = WEAPON[g.save.player.appearance.weapon], name = g.save.player.name;
     if (this.i === 2) {
-      await g.ui.talk(T, [`So you are ${name}. A wooden ${w}, borrowed gloves and sandals. I have seen worse. Not often.`, 'Those two are Brannoc and Ysolde. They walk the same road as you, so learn to fight beside them.', 'Show me what you can do. Three strikes, one after the other. Do not rush the third.']);
+      await g.ui.talk(T, [`So you are ${name}. A wooden ${w}, borrowed gloves and sandals. I have seen worse. Not often.`, 'Nobody will hold your hand on that road, so we make sure yours can hold a weapon.', 'Show me what you can do. Three strikes, one after the other. Do not rush the third.']);
       g.ui.endTalk(); g.emit('talked', 'trainer');
-    } else if (this.i === 7) {
-      const c = await g.ui.talk(T, ['Your grip is honest and your feet are quick enough. The rest comes with years.', 'Go to Hearthmere. Find Serane, the Oathkeeper, beside the old stone. Tell her Corvane sent you.'], ['I will not let you down.', 'Will the two of them come with me?']);
-      if (c === 1) await g.ui.talk(T, ['Try stopping them. Ysolde packed before breakfast.']);
+    } else if (this.i === 9) {
+      const c = await g.ui.talk(T, ['Your grip is honest and your feet are quick enough. The rest comes with years.', 'Go to Hearthmere. Find Serane, the Oathkeeper, beside the old stone. Tell her Corvane sent you.'], ['I will not let you down.', 'Do I go alone?']);
+      if (c === 1) await g.ui.talk(T, ['For now. Hearthmere is full of people looking for a good partner. Give them a reason to pick you.']);
       g.ui.endTalk(); g.give(100); g.emit('talked', 'trainer');
-      g.after(0.9, () => g.companions[1].say('Finally! Last one to the signpost carries the bags!'));
-    } else { await g.ui.talk(T, [this.i < 2 ? 'Get your bearings first.' : this.i > 7 ? 'The road is that way. Past the signpost.' : 'Less talking. More training.']); g.ui.endTalk(); }
+    } else { await g.ui.talk(T, [this.i < 2 ? 'Get your bearings first.' : this.i > 9 ? 'The road is that way. Past the signpost.' : 'Less talking. More training.']); g.ui.endTalk(); }
   }
 }
 
@@ -48,6 +53,7 @@ export class Quests {
     if (s.side === 'bread') list.push({ kind: 'side', title: 'Warm bread', text: 'Bring the loaf to Wrenna' });
     if (s.daily.taken && !s.daily.done) list.push({ kind: 'daily', title: 'Daily: Keep your edge', text: `Hits on the yard dummy: ${s.daily.hits} of 10` });
     if (!s.daily.taken && s.quest !== 'oathkeeper') list.push({ kind: 'daily', title: 'Daily quest', text: 'Read the notice board' });
+    const first = list[0]; if (first && s.quest !== 'done') first.track = true; else { const b = list.find((q) => q.title === 'Warm bread'); if (b) b.track = true; }
     g.ui.setQuests(list);
     const target = s.quest === 'oathkeeper' || s.quest === 'return' ? V.oathkeeper : s.quest === 'meet' ? ['smith', 'alchemist', 'innkeeper'].filter((k) => !s.met.includes(k)).map((k) => V[k]).sort((a, b) => a.distance(g.player.pos) - b.distance(g.player.pos))[0] : s.side === 'bread' ? V.alchemist : null;
     if (target) g.marker.show(target.pos.x, target.pos.y, target.pos.z, 2.75); else g.marker.hide();
@@ -71,20 +77,20 @@ export class Quests {
         await say([['Then may your shoulders be wide enough.', 'Then you will never walk alone, whatever it costs you.', 'Then be careful what you become on the way.'][c], 'It is done. The stone knows your name now.', 'Before you go looking for trouble, learn who lives here. Speak with Dunmar, Wrenna and Hobb.']);
         s.quest = 'meet'; g.ui.endTalk(); g.stoneFlash(); g.give(120, 'Main quest complete: The first oath');
       } else if (s.quest === 'return') {
-        await say([`You have met them all. Good. A town is only a wall until you know the names behind it.`, 'Something has been stirring under the lake. When the north gate opens, I will need you ready.', 'Until then, train, listen, and rest.']);
+        await say([`You have met them all. Good. A town is only a wall until you know the names behind it.`, 'Something has been stirring under the lake. When the portal opens, I will need you ready.', 'Until then, train, listen, and rest.']);
         s.quest = 'done'; g.ui.endTalk(); g.give(220, 'Main quest complete: Know your town');
         g.after(3.5, () => g.ui.banner('To be continued', 'You reached the end of this first build'));
-      } else { await say([{ shield: 'You swore to stand in front. I will hold you to it.', bond: 'You swore to leave no one behind. Look at the two beside you.', strength: 'You swore to grow strong. Slowly is still forward.' }[s.oath] ?? 'The stone is listening.']); g.ui.endTalk(); }
+      } else { await say([{ shield: 'You swore to stand in front. I will hold you to it.', bond: 'You swore to leave no one behind. Find people worth that promise.', strength: 'You swore to grow strong. Slowly is still forward.' }[s.oath] ?? 'The stone is listening.']); g.ui.endTalk(); }
     } else if (id === 'smith') {
       await say(s.met.includes('smith') ? ['Come back with ore and coin, in that order.', `That ${WEAPON[s.player.appearance.weapon]} will hold for now. Keep it dry.`] : [`Ha! Wood! Do not be ashamed, ${name}. I started with a spoon.`, 'I am Dunmar. When you can carry real steel, I will make it for you. Until then, hit things that hit back softly.']); g.ui.endTalk(); this.meet(id);
     } else if (id === 'alchemist') {
-      if (s.side === 'bread') { await say(['Is that from Hobb? Still warm! That man worries too much.', 'I forgot to eat again, so he is right this time. Thank you.']); s.side = 'done'; g.ui.endTalk(); g.give(80, 'Side quest complete: Warm bread'); }
+      if (s.side === 'bread') { await say(['Is that from Hobb? Still warm! That man worries too much.', 'I forgot to eat again, so he is right this time. Thank you.']); s.side = 'done'; takeItem(s, 'item.warm_loaf'); g.ui.endTalk(); g.give(80, 'Side quest complete: Warm bread'); }
       else { await say(s.met.includes('alchemist') ? ['Red heals, green wakes you up, and blue is still a question.'] : ['Wrenna. Potions, salves and honest warnings.', 'You will want something red for the road one day. Come back alive and I will sell it to you.']); g.ui.endTalk(); }
       this.meet(id);
     } else if (id === 'innkeeper') {
       const first = !s.met.includes('innkeeper'), lines = first ? [`Welcome to the Resting Heron, ${name}! I am Hobb. Beds are upstairs, stew is always.`] : ['Back again! Sit, eat, sleep, in any order.'];
       const offer = s.side === 'none', c = await say(lines, [...(offer ? ['You look worried.'] : []), 'I would like to rest until morning.', 'Just saying hello.']), k = offer ? c : c + 1;
-      if (k === 0) { if ((await say(['Wrenna has not eaten since yesterday. She forgets everything when a potion bubbles.', 'Could you carry this loaf to her while it is warm?'], ['Of course.', 'Maybe later.'])) === 0) { s.side = 'bread'; g.sound('quest'); } }
+      if (k === 0) { if ((await say(['Wrenna has not eaten since yesterday. She forgets everything when a potion bubbles.', 'Could you carry this loaf to her while it is warm?'], ['Of course.', 'Maybe later.'])) === 0) { s.side = 'bread'; addItem(s, 'item.warm_loaf'); g.sound('quest'); g.ui.toast('Warm loaf added to your inventory'); } }
       g.ui.endTalk(); this.meet(id); if (k === 1) await g.sleep();
     }
     this.refresh(); g.persist();
@@ -100,11 +106,5 @@ export class Quests {
       else break;
     }
     a.held = false; a.wait = 2; g.ui.endTalk(); g.persist();
-  }
-  async companion(c) {
-    const g = this.game, o = await g.ui.talk(c, [c.name === 'Brannoc' ? 'Need something? I am listening.' : 'Tell me we are about to do something exciting.'], ['How do you feel about this place?', 'Tell me about yourself.', 'Let us keep moving.']);
-    if (o === 0) await g.ui.talk(c, c.name === 'Brannoc' ? ['Quiet towns are worth protecting. It is the loud ones I worry about.'] : ['Nice lake. Nice bread. Not nearly enough monsters.']);
-    if (o === 1) await g.ui.talk(c, c.name === 'Brannoc' ? ['My family bakes. I was the only one who could lift the big sacks, so I got the hammer.'] : ['Seventh child of seven. If you want to be heard in my house, you learn to be fast.']);
-    g.ui.endTalk();
   }
 }

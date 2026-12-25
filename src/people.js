@@ -35,6 +35,8 @@ export class Person {
   }
   say(text, extra) { const t = this.fill(text, extra); this.game.ui.bubble(this, t); return t; }
 
+  /** Take the weapon in hand or put it away. Returns true once that is done. */
+  arm(on) { const b = this.body; if (!b.weapon) return true; if (!b.reach && !!b.drawn !== on) b.switchWeapon(on); return !b.reach && !!b.drawn === on; }
   think() {}
   update(dt) {
     if (this.away) { this.think(dt); return; }
@@ -67,9 +69,9 @@ export class Person {
     b.detail(far > 15 ? 2 : far > 7 ? 1 : 0);
     b.root.position.copy(this.pos); b.root.rotation.y = this.yaw;
     this.shadow.position.set(this.pos.x, this.pos.y + 0.025, this.pos.z);
-    if (!this.busy) b.locomotion(this.speed, this.fighting);
+    if (!this.busy) b.locomotion(this.speed, b.drawn && !b.reach);
     this.acc += dt;
-    if (this.acc > (far > 26 ? 0.1 : far > 14 ? 0.045 : 0)) { b.shade(this.game.zone.sunAt(this.pos.x, this.pos.z)); b.update(this.acc); this.acc = 0; }
+    if (this.acc > (far > 26 ? 0.1 : far > 14 ? 0.045 : 0)) { b.shade(this.game.zone.sunAt(this.pos.x, this.pos.z)); b.update(this.acc); if (far < 8) b.settle(this.acc, { ground: (x, z) => this.game.zone.height(x, z) }); this.acc = 0; }
   }
   /** Short looping talk gesture. */
   gesture(seconds) { if (this.speed > 0.3) return; this.busy = true; this.body.play('talk', 0.3); const id = (this.gt = {}); this.game.after(seconds, () => { if (this.gt === id && !this.fighting) this.busy = false; }); }
@@ -95,7 +97,7 @@ export class Villager extends Person {
 
 /** Fights dummies in turns, used by trainees and by adventurers in the yard. */
 function practise(who, dt, target) {
-  who.body.draw(true); who.fighting = true; who.face(target.pos);
+  who.fighting = true; who.face(target.pos); if (!who.arm(true)) return;
   who.swing = (who.swing ?? 0.6) - dt;
   if (who.swing > 0) return;
   const n = (who.combo = ((who.combo ?? 0) % 3) + 1), pace = who.look.weapon === 'longsword' ? 1.2 : 0.95;
@@ -104,7 +106,7 @@ function practise(who, dt, target) {
   who.swing = (n === 3 ? rand(1.6, 3.2) : 0.62) / pace;
   who.game.after(0.95 / pace, () => { if ((who.swing ?? 0) > 0.7) who.busy = false; });
 }
-function calm(who) { if (who.fighting) { who.fighting = false; who.busy = false; who.body.draw(false); } }
+function calm(who) { if (who.fighting) { who.fighting = false; who.busy = false; who.arm(false); } }
 
 /** Party member: keeps formation, comments on what happens, helps at the training ground. */
 export class Companion extends Person {
@@ -171,12 +173,12 @@ export class Adventurer extends Person {
   }
   near(spot, r = 1.3) { const a = Math.random() * 6.28; return [spot[0] + Math.cos(a) * r, spot[1] + Math.sin(a) * r]; }
   visit(spot, r, stay, then) { const [x, z] = this.near(spot, r); if (!this.goTo(x, z)) return false; this.plan = { then: () => { this.face({ x: spot[0], z: spot[1] }); this.wait = rand(...stay); then?.(); } }; return true; }
-  stroll(P) { return this.visit(P[pick(['mid', 'south', 'square_w', 'square_e', 'lake', 'lane_e', 'lane_w', 'gate'])], 1.2, [9, 22], () => { if (Math.random() < 0.3) this.say(pick(L.SOLO)); }); }
-  rest(P) { return this.visit(P[pick(['bench1', 'bench2', 'lake'])], 0.9, [18, 40], () => { this.mood = Math.min(1, this.mood + 0.35); if (Math.random() < 0.4) this.say(pick(L.SOLO)); }); }
-  shop(P) { return this.visit(P[pick(['stall1', 'stall2', 'smith', 'alchemist'])], 1.5, [10, 20], () => { if (Math.random() < 0.6) { this.say(pick(L.SHOP)); this.gesture(2.4); } }); }
+  stroll(P) { return this.visit(P[pick(this.game.zone.info.stroll)], 1.2, [9, 22], () => { if (Math.random() < 0.3) this.say(pick(L.SOLO)); }); }
+  rest(P) { return this.visit(P[pick(['bench1', 'bench2', 'lake', 'lake2', 'pier'])], 0.9, [18, 40], () => { this.mood = Math.min(1, this.mood + 0.35); if (Math.random() < 0.4) this.say(pick(L.SOLO)); }); }
+  shop(P) { return this.visit(P[pick(['stall1', 'stall2', 'stall3', 'stall4', 'smith', 'alchemist'])], 1.5, [10, 20], () => { if (Math.random() < 0.6) { this.say(pick(L.SHOP)); this.gesture(2.4); } }); }
   train() { const d = this.game.yard?.find((y) => !this.game.adventurers.some((a) => a !== this && a.plan?.spot === y)); if (!d) return false; const s = d.stand; if (!this.goTo(s.x, s.z)) return false; this.plan = { then: () => { this.wait = rand(12, 26); this.plan = { target: d, spot: d }; }, spot: d }; return true; }
   chat() {
-    const o = this.game.adventurers.filter((q) => q !== this && !q.away && !q.partner && !q.held && !q.plan?.target && q.distance(this.pos) < 24).sort((a, b) => a.distance(this.pos) - b.distance(this.pos))[0];
+    const o = this.game.adventurers.filter((q) => q !== this && !q.away && !q.partner && !q.held && !q.plan?.target && q.distance(this.pos) < 30).sort((a, b) => a.distance(this.pos) - b.distance(this.pos))[0];
     if (!o || this.game.conversations > 2) return false;
     o.route = null; o.plan = null; o.partner = this; o.wait = 2; o.face(this.pos);
     const dx = this.pos.x - o.pos.x, dz = this.pos.z - o.pos.z, d = Math.hypot(dx, dz) || 1;
@@ -206,9 +208,9 @@ export class Adventurer extends Person {
       this.plan = { then: () => { if (this.goTo(...this.near(P.gate, 0.5))) this.plan = { then: () => this.leave() }; } };
     });
   }
-  leave() { this.away = rand(28, 75); this.questReady = this.game.time + rand(110, 260); this.group.visible = false; this.game.ui.feed(`${this.name} left for ${this.placeName}.`); }
+  leave() { this.game.portalFlash(this.pos); this.away = rand(28, 75); this.questReady = this.game.time + rand(110, 260); this.group.visible = false; this.game.ui.feed(`${this.name} left for ${this.placeName}.`); }
   comeBack() {
-    const g = this.game, P = g.zone.info.poi; this.away = 0; this.place(...this.near(P.gate, 0.6), Math.PI); this.group.visible = true;
+    const g = this.game, P = g.zone.info.poi; this.away = 0; this.place(...this.near(P.gate, 0.6), Math.PI); this.group.visible = true; g.portalFlash(this.pos);
     const win = Math.random() < 0.55 + this.brave * 0.2 + this.level * 0.02;
     this.last = win ? `I cleared a ${this.foe} at ${this.placeName}. The board has more.` : `The ${this.foe} at ${this.placeName} chased me off. I will try again.`;
     this.mood = THREE.MathUtils.clamp(this.mood + (win ? 0.12 : -0.4), 0, 1);
@@ -223,28 +225,26 @@ export class Adventurer extends Person {
 }
 
 export const VILLAGERS = {
-  oathkeeper: { id: 'oathkeeper', name: 'Serane', title: 'Oathkeeper', yaw: -0.35, look: { body: 'f', hair: 1, hairColor: 'silver', skin: 'light', cloth: 'moss', trousers: '#c4cec7' }, hail: 'Come closer, traveller.' },
+  oathkeeper: { id: 'oathkeeper', name: 'Serane', title: 'Oathkeeper', yaw: -0.35, look: { body: 'f', hair: 3, hairColor: 'silver', skin: 'light', cloth: 'moss', trousers: '#c4cec7' }, hail: 'Come closer, traveller.' },
   smith: { id: 'smith', name: 'Dunmar', title: 'Blacksmith', look: { body: 'm', hair: 0, hairColor: 'black', skin: 'brown', cloth: 'slate', bandana: true, trousers: '#ada093' }, size: 1.05, hail: 'Mind the sparks!' },
-  alchemist: { id: 'alchemist', name: 'Wrenna', title: 'Alchemist', look: { body: 'f', hair: 1, hairColor: 'crimson', skin: 'tan', cloth: 'navy', trousers: '#acb2c0' }, size: 0.96, hail: 'Do not touch the blue one.' },
+  alchemist: { id: 'alchemist', name: 'Wrenna', title: 'Alchemist', look: { body: 'f', hair: 5, hairColor: 'crimson', skin: 'tan', cloth: 'navy', trousers: '#acb2c0' }, size: 0.96, hail: 'Do not touch the blue one.' },
   innkeeper: { id: 'innkeeper', name: 'Hobb', title: 'Innkeeper', look: { body: 'm', hair: 2, hairColor: 'blond', skin: 'light', cloth: 'ochre', trousers: '#b9ab92' }, size: 0.98, hail: 'Hungry? Everyone is hungry.' },
-  trainer: { id: 'trainer', name: 'Corvane', title: 'Drillmaster', look: { body: 'm', hair: 2, hairColor: 'silver', skin: 'tan', cloth: 'wine', weapon: 'longsword', trousers: '#afa59d' }, size: 1.03 },
+  trainer: { id: 'trainer', name: 'Corvane', title: 'Drillmaster', look: { body: 'm', hair: 0, hairColor: 'ash', skin: 'tan', cloth: 'wine', weapon: 'longsword', trousers: '#afa59d' }, size: 1.03 },
 };
-export const COMPANIONS = [
-  { name: 'Brannoc', side: 1, level: 1, size: 1.05, pace: 1.5, look: { body: 'm', hair: 0, hairColor: 'black', skin: 'brown', cloth: 'navy', weapon: 'hammer', trousers: '#b4b0a3' } },
-  { name: 'Ysolde', side: -1, level: 1, size: 1, pace: 1.6, look: { body: 'f', hair: 1, hairColor: 'blond', skin: 'light', cloth: 'wine', weapon: 'longsword', trousers: '#c3b7a5' } },
-];
 const A = (name, level, body, hair, hairColor, skin, cloth, weapon, brave, social, greed, guild, extra = {}) => ({ name, level, brave, social, greed, guild, size: rand(0.95, 1.05), pace: rand(1.3, 1.7), mood: rand(0.4, 0.9), xp: Math.round(xpToNext(level) * Math.random() * 0.85), look: { body, hair, hairColor, skin, cloth, weapon, bandana: !!extra.bandana, trousers: extra.trousers } });
 export const adventurerList = () => [
-  A('Nightjar', 6, 'f', 1, 'black', 'light', 'slate', 'longsword', 0.9, 0.3, 0.3, 'Lakewardens', { trousers: '#a2a7aa' }),
-  A('SirLoaf', 3, 'm', 2, 'blond', 'light', 'ochre', 'hammer', 0.4, 0.95, 0.8, 'Lakewardens'),
-  A('Petra', 5, 'f', 2, 'chestnut', 'brown', 'moss', 'axe', 0.75, 0.6, 0.4, 'Emberwake', { trousers: '#acab93' }),
-  A('Odrik', 8, 'm', 0, 'crimson', 'light', 'wine', 'axe', 0.95, 0.5, 0.5, 'Emberwake', { trousers: '#a39890' }),
-  A('Mossfoot', 2, 'm', 2, 'chestnut', 'tan', 'moss', 'longsword', 0.3, 0.8, 0.3, null, { bandana: true }),
-  A('Liora', 4, 'f', 1, 'crimson', 'tan', 'linen', 'longsword', 0.6, 0.85, 0.5, 'Lakewardens'),
+  A('Brannoc', 4, 'm', 2, 'black', 'brown', 'navy', 'hammer', 0.6, 0.5, 0.3, null, { trousers: '#77705f', id: 'brannoc' }),
+  A('Ysolde', 4, 'f', 4, 'blond', 'light', 'wine', 'longsword', 0.85, 0.8, 0.4, null, { trousers: '#8d7a62', id: 'ysolde' }),
+  A('Nightjar', 6, 'f', 6, 'black', 'light', 'slate', 'longsword', 0.9, 0.3, 0.3, 'Lakewardens', { trousers: '#a2a7aa' }),
+  A('SirLoaf', 3, 'm', 1, 'blond', 'light', 'ochre', 'hammer', 0.4, 0.95, 0.8, 'Lakewardens'),
+  A('Petra', 5, 'f', 5, 'chestnut', 'brown', 'moss', 'axe', 0.75, 0.6, 0.4, 'Emberwake', { trousers: '#acab93' }),
+  A('Odrik', 8, 'm', 3, 'crimson', 'light', 'wine', 'axe', 0.95, 0.5, 0.5, 'Emberwake', { trousers: '#a39890' }),
+  A('Mossfoot', 2, 'm', 1, 'chestnut', 'tan', 'moss', 'longsword', 0.3, 0.8, 0.3, null, { bandana: true }),
+  A('Liora', 4, 'f', 4, 'crimson', 'tan', 'linen', 'longsword', 0.6, 0.85, 0.5, 'Lakewardens'),
   A('Fenwick', 7, 'm', 0, 'silver', 'tan', 'slate', 'hammer', 0.65, 0.4, 0.7, null, { trousers: '#a8a49f' }),
   A('Quillon', 3, 'm', 2, 'black', 'deep', 'navy', 'longsword', 0.55, 0.7, 0.4, 'Emberwake'),
-  A('Hazel', 2, 'f', 2, 'blond', 'light', 'ochre', 'hammer', 0.5, 0.9, 0.6, null, { trousers: '#bab299' }),
-  A('Juniper', 5, 'f', 1, 'black', 'deep', 'wine', 'axe', 0.8, 0.55, 0.3, 'Lakewardens', { bandana: true }),
-  A('Tobin', 1, 'm', 0, 'blond', 'tan', 'linen', 'axe', 0.45, 0.75, 0.5, null),
-  A('Maren', 6, 'f', 1, 'chestnut', 'brown', 'navy', 'longsword', 0.7, 0.65, 0.4, 'Emberwake', { trousers: '#9ea4ae' }),
+  A('Hazel', 2, 'f', 1, 'blond', 'light', 'ochre', 'hammer', 0.5, 0.9, 0.6, null, { trousers: '#bab299' }),
+  A('Juniper', 5, 'f', 3, 'black', 'deep', 'wine', 'axe', 0.8, 0.55, 0.3, 'Lakewardens', { bandana: true }),
+  A('Tobin', 1, 'm', 2, 'ash', 'tan', 'linen', 'axe', 0.45, 0.75, 0.5, null),
+  A('Maren', 6, 'f', 6, 'sky', 'brown', 'navy', 'longsword', 0.7, 0.65, 0.4, 'Emberwake', { trousers: '#9ea4ae' }),
 ];

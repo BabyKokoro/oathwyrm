@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>Poses</title><style>body{margin:0;background:#8fa3a8}</style><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three'; import { loadCharacters, Character } from '../src/character.js';
+const r = new THREE.WebGLRenderer({ canvas: document.querySelector('#c'), antialias: true, preserveDrawingBuffer: true }); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.95;
+await loadCharacters();
+/** cells: [{look, clip, t, armed, yaw, at:[y, dist, height], run:seconds}] */
+window.sheet = (cells, cols, w, h) => {
+  const rows = Math.ceil(cells.length / cols); r.setSize(cols * w, rows * h); r.setScissorTest(true); r.autoClear = false; r.setClearColor('#8fa3a8'); r.clear();
+  cells.forEach((c, i) => {
+    const s = new THREE.Scene(); s.add(new THREE.HemisphereLight(new THREE.Color(0.5, 0.66, 0.92), new THREE.Color(0.3, 0.28, 0.19), 2.6)); const sun = new THREE.DirectionalLight(new THREE.Color(1, 0.8, 0.58), 6.2); sun.position.set(0.62, 0.8, 0.52); s.add(sun);
+    const f = new THREE.Mesh(new THREE.CircleGeometry(1.2, 32).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#6f7a72' })); s.add(f);
+    const p = new Character({ ...c.look }); s.add(p.root); p.root.rotation.y = c.yaw ?? 0; if (c.armed) p.draw(true);
+    p.mixer.stopAllAction(); p.current = null; p.play(c.clip ?? 'stand', 0); if (c.reach !== undefined) p.switchWeapon(c.reach);
+    const n = Math.max(1, Math.round((c.t ?? 0) * 60)); for (let k = 0; k < n; k++) { p.update(1 / 60); p.settle(1 / 60, c.settle); }
+    const [y, d, up] = c.at ?? [0.95, 3.6, 1.2], cam = new THREE.PerspectiveCamera(30, w / h, 0.05, 50); cam.position.set(0, up, d); cam.lookAt(0, y, 0);
+    r.setViewport((i % cols) * w, (rows - 1 - Math.floor(i / cols)) * h, w, h); r.setScissor((i % cols) * w, (rows - 1 - Math.floor(i / cols)) * h, w, h); r.render(s, cam);
+  });
+};
+window.ready = true;
+</script>

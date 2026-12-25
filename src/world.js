@@ -35,24 +35,23 @@ function baked(opts) {
   return m;
 }
 
-function groundMaterial(grass, flag, light, tile) {
-  const m = new THREE.MeshBasicMaterial({ vertexColors: true, map: grass });
+function groundMaterial(grass, flag, light, path, tile) {
+  const m = new THREE.MeshBasicMaterial({ map: grass });
   m.onBeforeCompile = (s) => {
     s.uniforms.flagMap = { value: flag };
-    s.uniforms.lightTex = { value: light };
+    s.uniforms.lightTex = { value: light }; s.uniforms.pathTex = { value: path };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vWorld; varying vec2 vLight;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWorld = position.xz; vLight = uv;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D flagMap; uniform sampler2D lightTex; varying vec2 vWorld; varying vec2 vLight;')
+      .replace('#include <common>', '#include <common>\nuniform sampler2D flagMap; uniform sampler2D lightTex; uniform sampler2D pathTex; varying vec2 vWorld; varying vec2 vLight;')
       .replace('#include <map_fragment>', `
         vec3 g = texture2D(map, vWorld / 3.7).rgb;
         g *= 0.72 + 0.56 * texture2D(map, vWorld / 23.0).g / 0.13;
         vec3 f = texture2D(flagMap, vWorld / ${tile.toFixed(1)}).rgb;
         float h = dot(f, vec3(0.6));
-        float k = smoothstep(0.34, 0.62, vColor.r + (h - 0.17) * 0.75);
+        float k = smoothstep(0.34, 0.62, texture2D(pathTex, vLight).r + (h - 0.17) * 0.75);
         vec3 li = pow(texture2D(lightTex, vLight).rgb, vec3(2.2)) * ${RANGE.toFixed(2)};
-        diffuseColor.rgb = mix(g, f, k) * li;`)
-      .replace('#include <color_fragment>', '');
+        diffuseColor.rgb = mix(g, f, k) * li;`);
   };
   return m;
 }
@@ -72,6 +71,19 @@ function tuftGeometry() {
   return g;
 }
 
+/** Rough land beyond the walls: the same grass, lit per vertex and fading into the distance. */
+function meadowMaterial(grass) {
+  const m = new THREE.MeshBasicMaterial({ vertexColors: true, map: grass });
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWorld = position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;')
+      .replace('#include <map_fragment>', 'vec3 g = texture2D(map, vWorld.xz / 3.7).rgb; g *= 0.72 + 0.56 * texture2D(map, vWorld.xz / 23.0).g / 0.13; diffuseColor.rgb = g;')
+      .replace('#include <color_fragment>', `diffuseColor.rgb *= vColor.rgb * vColor.rgb * ${RANGE.toFixed(2)}; float far = smoothstep(60.0, 190.0, distance(vWorld.xz, cameraPosition.xz)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.20, 0.27, 0.27), far * 0.75);`);
+  };
+  m.customProgramCacheKey = () => 'meadow';
+  return m;
+}
+
 /** One walkable place: ground, buildings, plants, collisions and named spots. */
 export class Zone {
   constructor(name) { this.name = name; this.group = new THREE.Group(); }
@@ -79,10 +91,11 @@ export class Zone {
   async load(onStep = () => {}) {
     const step = (p) => p.then((r) => { onStep(); return r; });
     const names = ['plaster', 'timber', 'plank', 'stone', 'roof', 'rock', 'flag', 'grass'];
-    const [gltf, info, light, grassBin, leaves, tuft, ...maps] = await Promise.all([
+    const [gltf, info, light, path, grassBin, leaves, tuft, ...maps] = await Promise.all([
       step(file(`zone_${this.name}.glb`, 'arrayBuffer').then((b) => loader.parseAsync(b, BASE))),
       step(file(`zone_${this.name}.json`)),
       step(texture(`light_${this.name}.jpg`, false, false)),
+      step(texture(`path_${this.name}.jpg`, false, false)),
       step(file(`grass_${this.name}.bin`, 'arrayBuffer')),
       step(texture('leaves.png', false)), step(texture('tuft.png', false)),
       ...names.map((n) => step(texture(n + '.jpg'))),
@@ -90,16 +103,18 @@ export class Zone {
     const map = Object.fromEntries(names.map((n, i) => [n, maps[i]]));
     this.info = info;
     this.leafMaterial = this.swaying(baked({ map: leaves, alphaTest: 0.42, side: THREE.DoubleSide }), 0.05, 'leaf');
+    const shades = {};
     for (const o of [...gltf.scene.children]) {
-      if (o.name === 'ground') o.material = groundMaterial(map.grass, map.flag, light, 3.2);
-      else if (o.name === 'leaves') o.material = this.leafMaterial;
-      else if (map[o.name]) o.material = baked({ map: map[o.name], side: o.name === 'roof' ? THREE.DoubleSide : THREE.FrontSide });
-      else o.material = baked({});
+      const kind = o.name.replace(/_c\d+$/, '');
+      if (kind === 'ground') o.material = groundMaterial(map.grass, map.flag, light, path, 3.2);
+      else if (kind === 'meadow') o.material = meadowMaterial(map.grass);
+      else if (kind === 'leaves') o.material = this.leafMaterial;
+      else o.material = shades[kind] ??= map[kind] ? baked({ map: map[kind], side: kind === 'roof' ? THREE.DoubleSide : THREE.FrontSide }) : baked({});
       o.matrixAutoUpdate = false;
       this.group.add(o);
     }
     this.addGrass(new Float32Array(grassBin), tuft);
-    this.readLight(light.image);
+    this.readLight(light.image); this.pathGrid = pixels(path.image, 512);
     return this;
   }
 
@@ -147,29 +162,27 @@ export class Zone {
   }
 
   /** Keep a small copy of the baked light so characters darken in the shade. */
-  readLight(image) {
-    const s = 256, cv = document.createElement('canvas');
-    cv.width = cv.height = s;
-    const x = cv.getContext('2d', { willReadFrequently: true });
-    x.drawImage(image, 0, 0, s, s);
-    const d = x.getImageData(0, 0, s, s).data;
-    this.lightGrid = new Float32Array(s * s);
-    for (let i = 0; i < s * s; i++) this.lightGrid[i] = Math.pow(d[i * 4] / 255, 2.2) * RANGE;
-  }
+  readLight(image) { this.lightGrid = pixels(image, 512).map((v) => v ** 2.2 * RANGE); }
 
   /** 1 in full sun, about 0 in deep shade. */
   sunAt(x, z) {
     const [x0, x1, z0, z1] = this.info.bounds;
-    const i = Math.floor((x - x0) / (x1 - x0) * 256), j = Math.floor((z - z0) / (z1 - z0) * 256);
-    if (i < 0 || j < 0 || i > 255 || j > 255) return 1;
-    return THREE.MathUtils.clamp((this.lightGrid[j * 256 + i] - 0.55) / 1.5, 0, 1);
+    const i = Math.floor((x - x0) / (x1 - x0) * 512), j = Math.floor((z - z0) / (z1 - z0) * 512);
+    if (i < 0 || j < 0 || i > 511 || j > 511) return 1;
+    return THREE.MathUtils.clamp((this.lightGrid[j * 512 + i] - 0.55) / 1.5, 0, 1);
   }
 
+  /** 1 on paving, 0 on grass. */
+  pavedAt(x, z) { const [x0, x1, z0, z1] = this.info.bounds, i = Math.floor((x - x0) / (x1 - x0) * 512), j = Math.floor((z - z0) / (z1 - z0) * 512); return i < 0 || j < 0 || i > 511 || j > 511 ? 0 : this.pathGrid[j * 512 + i]; }
+
+  /** Height of the drawn triangle under a point, so feet and ground always agree. */
   height(x, z) {
     const { bounds: [x0, , z0], step, nx, nz, heights } = this.info;
     const fx = THREE.MathUtils.clamp((x - x0) / step, 0, nx - 1.001), fz = THREE.MathUtils.clamp((z - z0) / step, 0, nz - 1.001);
     const i = Math.floor(fx), j = Math.floor(fz), a = fx - i, b = fz - j, h = (u, v) => heights[v * nx + u];
-    return (h(i, j) * (1 - a) + h(i + 1, j) * a) * (1 - b) + (h(i, j + 1) * (1 - a) + h(i + 1, j + 1) * a) * b;
+    const p = h(i + 1, j), q = h(i, j + 1);
+    if (a + b < 1) { const o = h(i, j); return o + a * (p - o) + b * (q - o); }
+    const o = h(i + 1, j + 1); return o + (1 - a) * (q - o) + (1 - b) * (p - o);
   }
 
   /** Push a point out of walls, trees and props. Returns true when it touched something. */
@@ -216,7 +229,12 @@ export class Zone {
   }
   grassRange = 42;
 }
-export const ZONE_STEPS = 14;
+export const ZONE_STEPS = 15;
+
+function pixels(image, size) {
+  const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(image, 0, 0, size, size);
+  const d = x.getImageData(0, 0, size, size).data, out = new Float32Array(size * size); for (let i = 0; i < out.length; i++) out[i] = d[i * 4] / 255; return out;
+}
 
 /** Painted mountains and sky, plus a moving lake surface. */
 export class Backdrop {
@@ -261,6 +279,8 @@ export class Backdrop {
     this.water.position.set(0, -0.75, -103);
     return this;
   }
+  /** Water starts at the quay of a zone, or stays away when it has none. */
+  shore(info) { this.water.visible = info.shore !== undefined; if (info.shore !== undefined) this.water.position.z = -info.shore - 65.3; }
   update(camera) { this.sky.position.set(camera.position.x, 0, camera.position.z); }
 }
 export const BACKDROP_STEPS = 2;

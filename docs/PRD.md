@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Nama | Oathwyrm |
-| Versi dokumen | 0.5 (memuat keputusan pengguna) |
+| Versi dokumen | 0.6 (memuat keputusan pengguna) |
 | Cara dibagikan | PWA: dibuka di browser, dapat dipasang, berjalan tanpa internet |
 | Tanggal | 25 Desember 2026 |
 | Tujuan proyek | Pribadi, dimainkan sendiri |
@@ -47,6 +47,8 @@ Setiap class memiliki skill sendiri. Class Advanced mendapat **ultimate di level
 ## 4. Karakter AI
 
 ### Tahap A: rekan party (rilis pertama)
+
+**Pemain memulai sendirian.** Rekan dicari di kota saat ada misi yang mengharuskan tim (D-039).
 
 - 2 rekan, memakai pohon class yang sama dengan pemain.
 - Rekan menerima XP, naik level sampai 24, dan memilih class Advanced di level 15 sesuai kepribadiannya.
@@ -103,7 +105,7 @@ Dragon Nest menjadi rujukan suasana, bukan untuk ditiru. Kualitas dicapai lewat 
 | Kebutuhan | Pilihan |
 |---|---|
 | Cara dibagikan | PWA |
-| Engine | **Menunggu keputusan.** Prototipe memakai three.js, rencana awal Godot 4.8. Alasan ada di `ARCHITECTURE.md` |
+| Engine | three.js (D-038) |
 | Renderer | WebGL 2 |
 | Model 3D | Blender |
 | Bahasa kode | JavaScript untuk prototipe |
@@ -160,7 +162,7 @@ Fitur lain yang sudah disebut (guild, Dragon Lair, costume, tunggangan, ultimate
 
 ## 12. Pertanyaan terbuka
 
-1. Engine setelah PWA menjadi syarat.
+1. Cerita, NPC, tim, guild, combo, dan pembuka. Usulannya ada di `STORY.md`.
 2. Fitur tambahan untuk rilis pertama, sebelum isinya dikunci.
 3. Gaya rambut karakter.
 4. Level maksimum akhir dan nama tahap class level 45, dibahas nanti.

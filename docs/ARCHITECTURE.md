@@ -9,7 +9,7 @@
 
 ## 1a. Engine untuk PWA
 
-**Status: menunggu keputusan pengguna.** Game harus dibagikan sebagai PWA (D-027), sedangkan Godot dipilih sebelum syarat itu ada.
+**Keputusan: three.js (D-038).** Tabel ini disimpan sebagai catatan alasan.
 
 | Hal | Godot 4.8, ekspor web | three.js |
 |---|---|---|
@@ -20,16 +20,19 @@
 | Fisika, animasi, dan antarmuka | Tersedia lengkap | Ditulis sendiri atau memakai pustaka |
 | Versi Windows biasa | Mudah | Perlu pembungkus tambahan |
 
-**Saran Claude: three.js**, karena sasaran utamanya browser di laptop 2 core. Kekurangannya, lebih banyak sistem harus ditulis sendiri dan tidak ada editor visual. Jika Godot tetap dipilih, model, animasi, tekstur, dan teks dapat dipindahkan. Kodenya ditulis ulang.
+three.js dipilih karena sasaran utamanya browser di laptop 2 core. Kekurangannya, lebih banyak sistem harus ditulis sendiri dan tidak ada editor visual.
 
-Prototipe di `src/` memakai three.js. Bagian lapisan, sinyal, dan pemisahan data di bawah tetap berlaku untuk pilihan mana pun. Susunan folder di bawah masih versi Godot dan diperbarui setelah keputusan diambil.
+Bagian lapisan dan pemisahan data di bawah tetap berlaku. Susunan folder yang memakai istilah Godot di bagian selanjutnya sudah tidak dipakai dan akan ditulis ulang pada tugas dokumen berikutnya.
 
 ### Isi prototipe
 
 | File | Isi |
 |---|---|
 | `src/main.js` | Alur game, zona, input, dan putaran frame |
-| `src/player.js` | Gerak, combo, menghindar, skill, dan kamera |
+| `src/player.js` | Gerak, lompat, dash, combo, skill, item, dan kamera |
+| `src/stats.js`, `src/data.js` | Angka karakter, daftar skill, dan daftar item |
+| `src/windows.js`, `src/stage.js` | Inventory, karakter, skill tree dengan pratinjau, menu, dan pengaturan |
+| `src/select.js` | Daftar karakter |
 | `src/people.js`, `src/nav.js`, `src/lines.js` | Karakter AI, pencarian jalan, dan ucapan |
 | `src/story.js`, `src/creation.js` | Tutorial, quest, dan pembuatan karakter |
 | `src/world.js`, `src/character.js`, `src/weapons.js`, `src/fx.js` | Dunia, karakter, senjata, dan efek |

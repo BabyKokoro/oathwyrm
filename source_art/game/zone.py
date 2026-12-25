@@ -108,7 +108,7 @@ def sign_shape(m,s,x,y,z):
         if s=='flask':m.box((X,y,z-.05),(.02,.24,.22),'paint',tint=(.30,.65,.50));m.box((X,y,z+.12),(.02,.08,.14),'paint',tint=c)
         if s=='bed':m.box((X,y,z-.05),(.02,.42,.10),'paint',tint=c);m.box((X,y+.18,z+.03),(.02,.06,.24),'paint',tint=c);m.box((X,y+.08,z+.04),(.02,.12,.08),'paint',tint=(.85,.82,.76))
 class Zone:
-    def __init__(s,name,h,path,b,seed=1):s.name=name;s.h=h;s.path=path;s.b=b;s.m=Mesh();s.col=[];s.trees=[];s.poi={};s.R=random.Random(seed);s.leaf=[];s.m.leaf=s.leaf
+    def __init__(s,name,h,path,b,seed=1):s.name=name;s.h=h;s.path=path;s.b=b;s.m=Mesh();s.col=[];s.trees=[];s.poi={};s.R=random.Random(seed);s.leaf=[];s.m.leaf=s.leaf;s.extra={};s.walk=None;s.far=None
     def barrel(s,x,y,k=1):
         z=s.h(x,y);s.m.cyl([((x,y,z+a*k),r*k) for a,r in((0,.27),(.14,.32),(.42,.35),(.70,.32),(.84,.27))],'plank',10)
         for a,r in((.16,.328),(.68,.328)):s.m.cyl([((x,y,z+(a-.025)*k),r*k+.006),((x,y,z+(a+.025)*k),r*k+.006)],'paint',10,(.09,.09,.095),False)
@@ -178,9 +178,9 @@ class Zone:
                 if h[0] is None:a+=SKY*(.55+.45*max(0,d.z)) if d.z>-.02 else GND*1.1
                 else:a+=GND*.55+(SUNC*.10 if h[1].dot(SUN)>0 else 0)
             return (c+a/len(D))
-        cache={};by={m:dict(p=[],n=[],uv=[],c=[],i=[]) for m in MAT}
+        cache={};by={};CH=34.
         for p,uv,n,mt,tn,nc in q:
-            B=by[mt];o=len(B['p']);cc=sum(p,Vector())/len(p)
+            cc=sum(p,Vector())/len(p);B=by.setdefault((mt,int((cc.x-x0)//CH),int((cc.y-y0)//CH)),dict(p=[],n=[],uv=[],c=[],i=[]));o=len(B['p'])
             for a,u in zip(p,uv):
                 if mt=='glow':col=np.array(tn)*1.0
                 else:
@@ -202,25 +202,37 @@ class Zone:
         while len(gr)<grass and tries<grass*12:
             tries+=1;x,y=rg.uniform(x0+1,x1-1),rg.uniform(y0+1,y1-1);pm=s.path(x,y)
             if pm>.30-.18*rg.random() or s.h(x,y)<-.5 or rg.random()<s.sparse(x,y):continue
-            if any((c['t']=='circle' and (x-c['x'])**2+(y-c['y'])**2<(c['r']*.7)**2) or (c['t']=='box' and c['hy']>.5 and abs((x-c['x'])*math.cos(c['r'])+(y-c['y'])*math.sin(c['r']))<c['hx']-.1 and abs(-(x-c['x'])*math.sin(c['r'])+(y-c['y'])*math.cos(c['r']))<c['hy']-.1) for c in s.col):continue
+            if any((c['t']=='circle' and c.get('r',0)<9 and (x-c['x'])**2+(y-c['y'])**2<(c['r']*.7)**2) or (c['t']=='box' and c['hy']>.5 and abs((x-c['x'])*math.cos(c['r'])+(y-c['y'])*math.sin(c['r']))<c['hx']-.1 and abs(-(x-c['x'])*math.sin(c['r'])+(y-c['y'])*math.cos(c['r']))<c['hy']-.1) for c in s.col):continue
             px=a[min(lm-1,int((1-(y-y0)/(y1-y0))*lm)),min(lm-1,int((x-x0)/(x1-x0)*lm))];gr.append((x,s.h(x,y)-.02,-y,rg.uniform(0,6.283),rg.uniform(.65,1.15)*(1-.35*max(0,pm)/.3),*(px*rg.uniform(.85,1.1))))
         np.array(gr,np.float32).tofile(OUT+f'grass_{s.name}.bin')
         # files
         E=GLB();j=E.j;top=[]
         def put(nm,B,k):
-            c=np.array(B['c'])/MX;d=dict(p=np.array(B['p'],float),n=np.array(B['n'],float),uv=np.stack([np.array(B['uv'])[:,0],1-np.array(B['uv'])[:,1]],1),c=np.clip(c,0,1)**(1/2),i=np.array(B['i']));j['materials'].append(dict(name=nm));top.append(len(j['nodes']));j['nodes'].append(dict(name=nm,mesh=E.mesh(nm,d,len(j['materials'])-1)))
-        for mt in MAT:
-            if by[mt]['p']:put(mt,by[mt],0)
+            c=np.array(B['c'])/MX;d=dict(p=np.array(B['p'],float),uv=np.stack([np.array(B['uv'])[:,0],1-np.array(B['uv'])[:,1]],1),c=np.clip(c,0,1)**(1/2),i=np.array(B['i']));j['materials'].append(dict(name=nm));top.append(len(j['nodes']));j['nodes'].append(dict(name=nm,mesh=E.mesh(nm,d,len(j['materials'])-1)))
+        for k,(key,B) in enumerate(sorted(by.items())):put(f'{key[0]}_c{k}',B,0)
+        LB={}
         if s.leaf:
-            B=dict(p=[],n=[],uv=[],c=[],i=[])
             for p,n,c in s.leaf:
+                cc=sum(p,Vector())/4;B=LB.setdefault((int((cc.x-x0)//CH),int((cc.y-y0)//CH)),dict(p=[],n=[],uv=[],c=[],i=[]))
                 if isinstance(c,str):c=irr(sum(p,Vector())/4+n*.12,(n+Vector((0,0,.5))).normalized())*1.0
                 o=len(B['p']);B['p']+=[tuple(x) for x in p];B['n']+=[tuple(n)]*4;B['uv']+=[(0,0),(1,0),(1,1),(0,1)];B['c']+=[c]*4;B['i']+=[o,o+1,o+2,o,o+2,o+3]
-            put('leaves',B,0)
+            for k,(_,B) in enumerate(sorted(LB.items())):put(f'leaves_c{k}',B,0)
         G=np.array(gv);gn=np.zeros_like(G);gn[:,2]=1;pc=np.repeat(Pg.ravel()[:,None],3,1)*MX
-        put('ground',dict(p=G,n=gn,uv=np.stack([(G[:,0]-x0)/(x1-x0),1-(G[:,1]-y0)/(y1-y0)],1),c=pc**2/MX if 0 else pc**2/MX,i=[k for f in gf for k in(f[0],f[1],f[2],f[0],f[2],f[3])]),0)
+        put('ground',dict(p=G,n=gn,uv=np.stack([(G[:,0]-x0)/(x1-x0),1-(G[:,1]-y0)/(y1-y0)],1),c=np.full((len(G),3),MX),i=[k for f in gf for k in(f[0],f[1],f[2],f[0],f[2],f[3])]),0)
+        M_=1024;mask=np.array([[s.path(x0+(i+.5)/M_*(x1-x0),y1-(j_+.5)/M_*(y1-y0)) for i in range(M_)] for j_ in range(M_)]);Image.fromarray((np.clip(mask,0,1)*255).astype(np.uint8)).save(OUT+f'path_{s.name}.jpg',quality=90)
+        if s.far: # rough land outside the walls, so the view never ends in a hole
+            st,R0=s.far['step'],s.far['reach'];xa=sorted(set(np.arange(x0-R0,x1+R0+1e-6,st).round(3))|{x0,x1});ya=sorted(set(np.arange(y0-R0,y1+R0+1e-6,st).round(3))|{y0,y1});B=dict(p=[],n=[],uv=[],c=[],i=[]);idx={};lit=(SUNC*SUN.z+SKY*.8)
+            for q_,y in enumerate(ya):
+                for r_,x in enumerate(xa):
+                    idx[(r_,q_)]=len(B['p']);z=s.far['h'](x,y);e=st*.5;nn=Vector((s.far['h'](x-e,y)-s.far['h'](x+e,y),s.far['h'](x,y-e)-s.far['h'](x,y+e),2*e)).normalized();B['p'].append((x,y,z));B['uv'].append((x/3.7,y/3.7));B['c'].append((SUNC*max(0,nn.dot(SUN))+SKY*.8)*s.far['tint'](x,y))
+            for q_ in range(len(ya)-1):
+                for r_ in range(len(xa)-1):
+                    if xa[r_]>=x0-1e-6 and xa[r_+1]<=x1+1e-6 and ya[q_]>=y0-1e-6 and ya[q_+1]<=y1+1e-6:continue
+                    a_,b_,c_,d_=idx[(r_,q_)],idx[(r_+1,q_)],idx[(r_+1,q_+1)],idx[(r_,q_+1)];B['i']+=[a_,b_,c_,a_,c_,d_]
+            put('meadow',B,0)
         j['scenes'][0]['nodes']=top;E.save(OUT+f'zone_{s.name}.glb')
         cl=[{k:(round(v,3) if isinstance(v,float) else v) for k,v in dict(c,z=-c['y'],r=(c['r'] if c['t']=='circle' else -c['r'])).items() if k!='y'} for c in s.col]
-        json.dump(dict(bounds=[x0,x1,-y1,-y0],step=gridstep,nx=nx,nz=len(ys),heights=[round(float(v),3) for v in Hg[::-1].ravel()],colliders=cl,poi={k:[round(v[0],2),round(-v[1],2)]+[float(x) for x in v[2:]] for k,v in s.poi.items()}),open(OUT+f'zone_{s.name}.json','w'),separators=(',',':'))
+        Hw=Hg if s.walk is None else np.array([[s.walk(x,y) for x in xs] for y in ys])
+        json.dump(dict(**s.extra,bounds=[x0,x1,-y1,-y0],step=gridstep,nx=nx,nz=len(ys),heights=[round(float(v),3) for v in Hw[::-1].ravel()],colliders=cl,poi={k:[round(v[0],2),round(-v[1],2)]+[float(x) for x in v[2:]] for k,v in s.poi.items()}),open(OUT+f'zone_{s.name}.json','w'),separators=(',',':'))
         print('grass',len(gr),round(time.time()-t0,1),flush=True)
     def sparse(s,x,y):return 0

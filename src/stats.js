@@ -1,0 +1,17 @@
+import { WEAPONS } from './weapons.js';
+
+/** Every number shown in the character window, worked out from level and gear. */
+export function stats(player) {
+  const L = player.level, w = WEAPONS[(player.equipment.main_weapon ?? '').replace('item.wooden_', '')] ?? { damage: 4 };
+  return {
+    hp: 160 + 38 * L, mp: 60 + 9 * L,
+    attack: w.damage + 3 * L, magic: 4 + L, defense: 6 + 2 * L, resist: 4 + Math.round(1.5 * L),
+    critical: 5 + 0.3 * L, critDamage: 150, paralyze: w.paralyze ?? 0, stagger: w.stagger ?? 0,
+    attackSpeed: Math.round((w.pace ?? 1) * 100), moveSpeed: 100, hpRegen: +(1 + 0.25 * L).toFixed(1), mpRegen: +(2.4 + 0.2 * L).toFixed(1),
+  };
+}
+export const STAT_ROWS = [
+  ['HP', (s) => s.hp], ['MP', (s) => s.mp], ['Attack Power', (s) => s.attack], ['Magic Attack', (s) => s.magic], ['Defense', (s) => s.defense], ['Magic Defense', (s) => s.resist],
+  ['Critical', (s) => s.critical.toFixed(1) + '%'], ['Critical Damage', (s) => s.critDamage + '%'], ['Paralyze', (s) => s.paralyze + '%'], ['Stagger', (s) => s.stagger + '%'],
+  ['Attack Speed', (s) => s.attackSpeed + '%'], ['Move Speed', (s) => s.moveSpeed + '%'], ['HP per second', (s) => s.hpRegen], ['MP per second', (s) => s.mpRegen],
+];

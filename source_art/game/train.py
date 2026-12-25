@@ -35,4 +35,12 @@ for i in range(46):
     if .2<pathd(x,y)<6:Z.rock(x,y,rr.uniform(.07,.3))
 Z.sparse=lambda x,y:.0 if math.hypot(x,y-4)<17 else .5
 Z.poi=dict(spawn=(0,-9.5,3.14),trainer=(-2.4,1.6,.3),dummy1=(-2.6,6.6),dummy2=(0,7.8),dummy3=(2.6,6.6),exit=(-.3,13.6),centre=(0,3.4))
+def far(x,y):
+    d=max(abs(x)-30,-26-y,y-34,0);k=min(1,d/18);return gh(max(-34,min(34,x)),max(-30,min(38,y)))+k*(d*.05+noise.noise((x*.02,y*.02,4))*4)
+Z.far=dict(step=4,reach=112,h=far,tint=lambda x,y:.92+.14*noise.noise((x*.03,y*.03,1)))
+for i in range(60):
+    a=rr.uniform(0,2*math.pi);r=rr.uniform(40,78);x,y=r*math.cos(a),4+r*math.sin(a)
+    if any(math.hypot(x-t[0],y-t[1])<6 for t in Z.trees):continue
+    h0=Z.h;Z.h=far;Z.tree(x,y,rr.uniform(8,12),200+i,cards=70);Z.h=h0
+Z.extra['stroll']=[]
 if __name__=='__main__':Z.bake(2048,int(sys.argv[1]) if len(sys.argv)>1 else 40,8000)
