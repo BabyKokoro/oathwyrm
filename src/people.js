@@ -64,7 +64,7 @@ export class Person {
   /** Far people use a lighter mesh and update their pose less often. */
   draw(dt) {
     const far = this.pos.distanceTo(this.game.camera.position), b = this.body;
-    this.group.visible = far < 46 && far > 1.55;
+    this.group.visible = !this.away && far < 46 && far > 1.55;
     if (!this.group.visible) return;
     b.detail(far > 15 ? 2 : far > 7 ? 1 : 0);
     b.root.position.copy(this.pos); b.root.rotation.y = this.yaw;
