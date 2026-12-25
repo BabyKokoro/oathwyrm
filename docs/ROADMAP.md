@@ -2,12 +2,30 @@
 
 ## 1. Prinsip
 
-- Pembagian fitur per versi **belum dikunci**.
+- Pembagian fitur per versi **belum dikunci**. Bagian 2 adalah usulan.
 - Yang sudah ditetapkan hanya batas level rilis pertama, yaitu 24.
+- Yang sudah selesai dicatat di `CHANGELOG.md`, dan yang akan datang dicatat di sini.
 - Sebelum setiap versi dimulai, pengguna menambah, mengurangi, atau mengubah isinya.
 - Isi versi baru dikunci setelah pengguna berkata setuju. Sesudah itu, ide baru masuk ke kumpulan fitur.
 
-## 2. Rilis pertama: v0.1
+## 2. Rencana patch [USULAN]
+
+Urutannya mengikuti bab di `STORY.md`. Setiap patch bisa langsung dimainkan.
+
+| Patch | Isi | Tugas |
+|---|---|---|
+| v0.0.5 | Perbaikan pemasangan: identitas aplikasi sendiri dan patch yang aman | T-011 |
+| v0.0.6 | Pembenahan dari uji laptop. Pembuka Warrior: cutscene, 3 Goblin, loot copper, menggendong Liora. Menahan mengurangi damage. Nomor versi terlihat di game | T-006 |
+| v0.0.7 | Combo berbeda untuk setiap senjata dengan penutup memutar, 5 skill Warrior lain, pilihan bentuk wajah | T-007, T-008, T-009 |
+| v0.0.8 | Bab 1, level 1 sampai 5: toko, ramuan, equipment, loot, dan daily quest | Belum ada |
+| v0.0.9 | Bab 2, level 5 sampai 9: mencari tim 3 orang, dungeon pertama, boss Bog Matron | T-010 |
+| v0.0.10 | Bab 3, level 10 sampai 14: melamar atau mendirikan guild | T-010 |
+| v0.0.11 | Bab 4 dan lanjutannya, level 15 sampai 24: Oathblade dan Warbreaker | Belum ada |
+| v0.1.0 | Rilis pertama: dirapikan, diseimbangkan, dan memenuhi kriteria PRD | Belum ada |
+
+**Cara membaca nomor:** `v0.0.5` adalah patch kelima sebelum rilis pertama. Angka terakhir naik setiap patch, angka tengah naik saat rilis besar, dan angka pertama menjadi 1 saat game dianggap lengkap.
+
+## 3. Rilis pertama: v0.1
 
 **Status: terbuka, masih dapat ditambah.**
 
@@ -24,7 +42,7 @@ Bahan awal yang sudah dibahas:
 - NPC dan equipment
 - Main, daily, dan side quest
 
-## 3. Kumpulan fitur tanpa versi
+## 4. Kumpulan fitur tanpa versi
 
 | Fitur | Ketergantungan |
 |---|---|
@@ -42,7 +60,7 @@ Bahan awal yang sudah dibahas:
 
 Urutan tabel ini bukan urutan pengerjaan.
 
-## 4. Tahap teknis menuju v0.1
+## 5. Tahap teknis menuju v0.1
 
 Tahap ini menjelaskan urutan kerja, bukan pembatasan fitur.
 
