@@ -126,6 +126,11 @@ def ao(parts,rays=40,dist=.35):
                 if x[0] is not None:h+=c*(1-x[3]/dist)
             A[k]=1-h/t if t>1e-6 else 1
         a['ao']=A
+def belly(a,gender):
+    "bare waist: only a light shadow where cloth begins, and a soft dimple at the navel"
+    if gender=='m':return
+    p=a['p'];k=np.clip((p[:,2]-.90)/.02,0,1)*np.clip((1.12-p[:,2])/.03,0,1)*(np.abs(p[:,0])<.19)*(a['w'][:,[JO.index(b+'_'+s) for s in 'lr' for b in('upperarm','lowerarm','hand')]].sum(1)<.05);a['ao']=a['ao']*(1-k)+np.maximum(a['ao'],.88)*k
+    d=np.hypot(p[:,0]/.0050,(p[:,2]-1.040)/.0085);n_=np.exp(-d*d)*(p[:,1]<0)*k;a['ao']=a['ao']*(1-.50*n_)
 def build(gender):
     reset();mods=MALE if gender=='m' else FEMALE;h=Human(mods);h.curl('r',72,34);h.curl('l',62,28);h.skin();v=h.v[:NB].copy()
     nip=np.clip(np.linalg.norm(tgt('breast/nipple-size-incr'),axis=1)[:NB],0,None);nip=nip/(nip.max()+1e-9);nip=(nip>.02).astype(float)
@@ -165,7 +170,9 @@ def build(gender):
         x=np.abs(p[:,0]);front=1/(1+np.exp((p[:,1]-ay)*60));a=((.60 if gender=='m' else .66)*sx+.80*np.clip(zs-.01-p[:,2],0,1)-x);s=np.clip((x-(.20 if gender=='m' else .37)*sx)/((.20 if gender=='m' else .15)*sx),0,1);s=s*s*(3-2*s);zl=(zs-(.055 if gender=='m' else .050))*front+(zs+(.005 if gender=='m' else -.035))*(1-front)+.24*s;return np.minimum(a,zl-p[:,2])
     armw=wsum('upperarm_l','upperarm_r','lowerarm_l','lowerarm_r')
     zcrop=J('spine_02').z+(J('spine_03').z-J('spine_02').z)*.62;print('crop',gender,round(zh,3),round(J('spine_02').z,3),round(J('spine_03').z,3),round(zcrop,3)) # hem of the crop top, just under the ribs
-    hide=(tm0(v)>.028)&(v[:,2]>(zh-.03 if gender=='m' else zcrop+.035))&(armw<.35)&(hand<.01)|((v[:,2]<zh)&(v[:,2]>zcut+.05)&(hand<.01)&(wsum('lowerarm_l','lowerarm_r')<.01))
+    zw=zh if gender=='m' else zh-.040 # waistband; lower for her, so the navel shows between shorts and crop top
+    ws=v[(np.abs(v[:,2]-zh)<.03)&(torso>.9)][:,1];wy0,wy1=ws.min(),ws.max();wm=0. if gender=='m' else (zh+.018-zw)/(wy1-wy0);wz=lambda y:zw+wm*(np.clip(y,wy0,wy1)-wy0) # low in front, usual height at the back
+    hide=(tm0(v)>.028)&(v[:,2]>(zh-.03 if gender=='m' else zcrop+.035))&(armw<.35)&(hand<.01)|((v[:,2]<wz(v[:,1]))&(v[:,2]>zcut+.05)&(hand<.01)&(wsum('lowerarm_l','lowerarm_r')<.01))
     bv0=BVHTree.FromPolygons([tuple(p) for p in v],[tuple(map(int,q)) for q in FB]);inn=np.zeros(NB,bool);ecz=h.v[grp('helper-l-eye')].mean(0)
     for i in np.nonzero(hd&(v[:,2]<ecz[2]-.02)&(v[:,2]>ecz[2]-.12)&(np.abs(v[:,0])<.05))[0]:
         c_=0;nv=Vector(n[i])
@@ -173,7 +180,7 @@ def build(gender):
             u_=nv.orthogonal().normalized();w_=nv.cross(u_);q=bv0.ray_cast(Vector(v[i])+nv*.0015,(nv+u_*a_[0]+w_*a_[1]).normalized(),.06);c_+=q[0] is not None
         inn[i]=False
     s1=hd[FB].max(1)&~inn[FB].all(1);s2=~hd[FB].min(1)&~hide[FB].all(1)
-    A=fin(toobj(mkmesh(v,FB[s1],FU[s1],RW),'h'),None);B_=fin(toobj(mkmesh(v,FB[s2],FU[s2],RW),'b'),2600)
+    A=fin(toobj(mkmesh(v,FB[s1],FU[s1],RW),'h'),None);mid=np.zeros(NB,bool) if gender=='m' else (v[:,2]>wz(v[:,1])-.035)&(v[:,2]<zcrop+.05)&(torso>.9)&(hand<.01);s3=s2&mid[FB].any(1);s2=s2&~mid[FB].all(1);B_=fin(toobj(mkmesh(v,FB[s2],FU[s2],RW),'b'),2600);M_=[] if gender=='m' else [fin(toobj(mkmesh(v,FB[s3],FU[s3],RW),'w'),None)]
     # weld normals across the seam
     kd=kdtree.KDTree(NB);[kd.insert(p,i) for i,p in enumerate(v)];kd.balance()
     # soft face light: normals lean towards those of a much smoother head, so nose and mouth never throw hard patches
@@ -187,14 +194,15 @@ def build(gender):
     # close the lids fully: stretch the closing move until the ball is covered
     d_=np.abs(v[:,0]);lid=(np.linalg.norm(MORPH['_BLINK'],axis=1)>1e-5);MORPH['_BLINK'][lid]*=1.12;MORPH['_BLINK'][lid,1]-=.0012*np.clip(np.linalg.norm(MORPH['_BLINK'][lid],axis=1)/.006,0,1)
     LP,LF=fc.lashes()
-    for a in(A,B_):
+    for a in M_:a['p']=a['p']+a['n']*.0009 # lies just above the coarser skin where the two overlap
+    for a in(A,B_,*M_):
         ix=np.array([kd.find(p)[1] for p in a['p']]);a['n']=nf[ix];a['c']=np.ones((len(a['p']),3))
         for m_,d in MORPH.items():a[m_]=d[ix]
     up_=np.array([kd.find(tuple(p))[1] for p in LP]);la=rigid(LP,LF,'head',(.055,.04,.04),np.tile([[.40,.75]],(len(LP),1)));lift=np.array([(0,0,-.0) if k%3<2 else (0,0,-.0070 if gender=='f' else -.0045) for k in range(len(LP))]);base_=up_.copy()
     for k in range(2,len(LP),3):base_[k]=base_[k-1]
     la['n']=nf[base_];la['_dark']=1
     for m_,d in MORPH.items():la[m_]=d[base_]+(lift if m_=='_BLINK' else 0)
-    parts['skin']=merge([A,B_,la]);nl_=len(LP)
+    parts['skin']=merge([A,B_,*M_,la]);nl_=len(LP)
     # tank top
     def tk(p,nn):
         q=p.copy();t=np.clip(((zh if gender=='m' else zcrop)+.12-q[:,2])/.16,0,1);q+=nn*((.010 if gender=='m' else .006)*t+(.004 if gender=='m' else .0015)*np.sin(q[:,2]*70+np.arctan2(q[:,1],q[:,0])*5)*t)[:,None];return q
@@ -232,17 +240,23 @@ def build(gender):
     # shorts
     def sh(p,nn):
         q=p.copy();t=np.clip((hipz+.02-q[:,2])/(hipz-zcut),0,1);q+=nn*(.006+.024*t**.8+.004*np.sin(np.arctan2(q[:,1]-J('thigh_l').y,np.abs(q[:,0])-J('thigh_l').x)*6)*t)[:,None];l=q[:,0]>0;q[:,0]=np.where(np.abs(q[:,0])<.012,np.sign(q[:,0])*.012*(t>.2)+q[:,0]*(t<=.2),q[:,0]);return q
-    shorts=shell(wsum('pelvis','thigh_l','thigh_r','spine_01','calf_l','calf_r')>.55,9,.006,[((0,0,zh+.0),(0,0,1)),((0,0,zcut),(0,0,-1))],1500,.006,sh,1)
+    shorts=shell(wsum('pelvis','thigh_l','thigh_r','spine_01','calf_l','calf_r')>.55,9,.006,[((0,wy0,zw),(0,-wm,1)),((0,0,zcut),(0,0,-1))],1500,.006,sh,1)
     shorts['c']=np.tile([.42,.33,.23],(len(shorts['p']),1))
     G=[shorts]
     # rope belt
-    x,nn,d=sm(9);sec=x[(np.abs(x[:,2]-zh)<.02)&(torso>.5)];rx=np.abs(sec[:,0]).max()+.026;y0,y1=sec[:,1].min()-.026,sec[:,1].max()+.026;cy=(y0+y1)/2;ry=(y1-y0)/2;wb=np.zeros(len(JO));wb[JO.index('spine_01')]=.5;wb[JO.index('pelvis')]=.5
+    x,nn,d=sm(9);sec=x[(np.abs(x[:,2]-zw)<.02)&(torso>.5)];rx=np.abs(sec[:,0]).max()+.026;y0,y1=sec[:,1].min()-.026,sec[:,1].max()+.026;cy=(y0+y1)/2;ry=(y1-y0)/2;wb=np.zeros(len(JO));wb[JO.index('spine_01')]=.5;wb[JO.index('pelvis')]=.5
     def rad(a,z):
         q=bv0.ray_cast(Vector((0,cy,z)),Vector((math.cos(a),math.sin(a),0)));return q[3] if q[0] is not None and q[3]<.25 else .15
-    sh_=lambda z:[ (lambda rr:(rr*math.cos(a),cy+rr*math.sin(a),z))(max(rad(a,z),rad(a,z-.02))+.0165) for a in np.linspace(0,2*math.pi,25)[:-1]]
-    ry=max(rad(-math.pi/2,zh-.02),rad(-math.pi/2,zh-.04))+.0165
-    for dz in(-.012,-.026):G.append(rigid(*tube(sh_(zh+dz),.0075,5,True),wb,(.52,.40,.25)))
-    for e in(-.03,.035):G.append(rigid(*tube([(e*.3,cy-ry-.006,zh-.022),(e*.7,cy-ry-.018,zh-.07),(e,cy-ry-.02,zh-.15)],[.008,.007,.004],5),wb,(.52,.40,.25)))
+    def sh_(dz):
+        o_=[]
+        for a in np.linspace(0,2*math.pi,25)[:-1]:
+            z=zw+dz;
+            for _ in range(3):rr=max(rad(a,z),rad(a,z-.02))+.0165;z=float(wz(cy+rr*math.sin(a)))+dz
+            o_.append((rr*math.cos(a),cy+rr*math.sin(a),z))
+        return o_
+    ry=max(rad(-math.pi/2,zw-.02),rad(-math.pi/2,zw-.04))+.0165
+    for dz in(-.012,-.026):G.append(rigid(*tube(sh_(dz),.0075,5,True),wb,(.52,.40,.25)))
+    for e in(-.03,.035):G.append(rigid(*tube([(e*.3,cy-ry-.006,zw-.022),(e*.7,cy-ry-.018,zw-.07),(e,cy-ry-.02,zw-.15)],[.008,.007,.004],5),wb,(.52,.40,.25)))
     # worn gloves
     for s in 'lr':
         E=J('lowerarm_'+s);H=J('hand_'+s);fd=(H-E).normalized();g=shell(wsum('hand_'+s,'lowerarm_'+s)>.6,1,.0032,[(H-fd*.055,-fd)],620,.004);g['c']=np.tile([.30,.20,.12],(len(g['p']),1));G.append(g)
@@ -309,7 +323,7 @@ def build(gender):
     for r,(q,g) in enumerate(zip(ring,P_)):
         for z in(0,1):vv.append(g[z]);wv.append(ww[ks.find(Vector(g[z]))[1]]);nv.append(tuple(q[z][1]))
     m_=len(ring);parts['strap']=dict(p=np.array(vv),n=np.array(nv),uv=np.array([[i//2*.35,i%2*.4] for i in range(2*m_)]),w=np.array(wv),i=np.array([k for i in range(m_) for k in(2*i,2*i+1,2*((i+1)%m_)+1,2*i,2*((i+1)%m_)+1,2*((i+1)%m_))]),c=np.tile([.30,.19,.11],(2*m_,1)))
-    ao([parts[k] for k in('skin','tank','gear')]);parts['skin']['ao'][-nl_:]=1;fa_=parts['skin'];zz_=np.clip((ecz[2]+.05-fa_['p'][:,2])/.02,0,1)*np.clip((fa_['p'][:,2]-ecz[2]+.10)/.02,0,1)*np.clip((J('head').y-.03-fa_['p'][:,1])/.02,0,1);fa_['ao']=fa_['ao']*(1-zz_*.75)+zz_*.75*np.clip((fa_['ao']-.22)/.25,0,1);parts['strap']['ao']=np.ones(len(parts['strap']['p']))
+    ao([parts[k] for k in('skin','tank','gear')]);parts['skin']['ao'][-nl_:]=1;belly(parts['skin'],gender);fa_=parts['skin'];zz_=np.clip((ecz[2]+.05-fa_['p'][:,2])/.02,0,1)*np.clip((fa_['p'][:,2]-ecz[2]+.10)/.02,0,1)*np.clip((J('head').y-.03-fa_['p'][:,1])/.02,0,1);fa_['ao']=fa_['ao']*(1-zz_*.75)+zz_*.75*np.clip((fa_['ao']-.22)/.25,0,1);parts['strap']['ao']=np.ones(len(parts['strap']['p']))
     for k in parts:
         a=parts[k];a['c']=a['c']*(a['ao'][:,None]**1.15*.9+.1) if 'ao' in a else a['c']
     0
