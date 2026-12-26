@@ -83,6 +83,11 @@ Keputusan lama tidak dihapus. Jika berubah, buat catatan baru dan sebutkan yang 
 | D-077 | 26 Des 2026 | Bilah kapak dan muka palu selalu menghadap arah ayunan, dan diperiksa tes otomatis | Permintaan pengguna | Pengguna |
 | D-078 | 26 Des 2026 | Tutorial tidak bisa dilewati, dan keluar game selalu ditanya dulu | Permintaan pengguna | Pengguna |
 | D-079 | 26 Des 2026 | Petualang punya kemahiran bertarung yang terus naik dan tersimpan | Permintaan pengguna | Pengguna |
+| D-080 | 26 Des 2026 | Gaya gambar skill memakai pilihan B: senjata besar dengan jejak cahaya | Dipilih dari 3 opsi | Pengguna |
+| D-081 | 26 Des 2026 | Combo setiap senjata seperti v0.0.6 dipakai untuk sementara | Pengguna sudah melihatnya | Pengguna |
+| D-082 | 26 Des 2026 | Warrior mendapat 4 skill tambahan: Kick, Weapon Mastery, Leaping Strike, Second Wind. Total 11 | Usulan disetujui | Pengguna |
+| D-083 | 26 Des 2026 | Provoke bukan skill Warrior. Disimpan untuk class lain | Keputusan pengguna | Pengguna |
+| D-084 | 26 Des 2026 | Setiap class punya cerita berbeda dengan akhir yang sama: membunuh Dragon King. Pengerjaan game ditahan sampai konsep cerita dan class selesai dibahas | Permintaan pengguna | Pengguna |
 
 ## Menunggu keputusan
 
@@ -90,9 +95,6 @@ Keputusan lama tidak dihapus. Jika berubah, buat catatan baru dan sebutkan yang 
 |---|---|
 | Nilai tukar copper, silver, dan gold | Lihat `STORY.md` bagian 8 |
 | Wajah | Arahnya disetujui, masih terus diperhalus |
-| Gambar skill Cleave: A, B, atau C | B, karena paling terbaca di slot kecil. Lihat `docs/preview/icons-cleave.jpg` |
-| 5 skill tambahan untuk Warrior | Usulan di `DESIGN.md` bagian 3 |
-| Combo setiap senjata | Sudah bisa dicoba. Lihat `STORY.md` bagian 7 |
 | Isi setiap patch | Usulan di `ROADMAP.md` bagian 2 |
 | Tambahan fitur untuk v0.1 | Dibahas sebelum v0.1 dikunci |
 | Level maksimum akhir | Dibahas nanti |

@@ -76,15 +76,14 @@ Mulai level 15, Oathblade memakai longsword, sedangkan Warbreaker memakai great 
 
 ### Skill **[USULAN]**
 
-Tujuh skill Warrior sudah berfungsi sejak v0.0.6. Lima skill berikut diusulkan supaya class pertama punya 12 skill dan setiap level ganjil membuka sesuatu:
+Tujuh skill Warrior sudah berfungsi sejak v0.0.6. Empat skill berikut sudah disetujui dan belum dibuat, sehingga totalnya nanti 11:
 
-| Level | Skill usulan | Jenis | Efek singkat |
+| Level | Skill | Jenis | Efek singkat |
 |---|---|---|---|
 | 2 | Kick | Aktif | Tendangan cepat tanpa MP, mematahkan serangan musuh |
 | 4 | Weapon Mastery | Pasif | Menaikkan damage senjata yang dipakai |
 | 7 | Leaping Strike | Aktif | Melompat ke arah musuh dan menghantam saat mendarat |
 | 9 | Second Wind | Aktif | Memulihkan sebagian HP saat terdesak |
-| 13 | Provoke | Aktif | Menarik perhatian musuh dan menaikkan pertahanan |
 
 Daftar skill sekarang:
 
