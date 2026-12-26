@@ -6,7 +6,7 @@ import { sfx, setVolume, setMusic } from './audio.js';
 import { ACTIONS } from './keys.js';
 import { Stage, Portrait } from './stage.js';
 
-const FIXED = [['Left click', 'Attack'], ['Right click', 'Special attack'], ['Mouse wheel', 'Zoom in and out'], ['Esc', 'Menu']];
+const FIXED = [['Left click', 'Attack'], ['Right click', 'Special attack'], ['Cursor shown', 'Drag to turn the camera'], ['Mouse wheel', 'Zoom in and out'], ['Esc', 'Menu']];
 
 /** Windows float over the running game. The game never stops while they are open. */
 export class Windows {
@@ -15,7 +15,7 @@ export class Windows {
   toggle(name) { if (this.open.has(name)) this.close(name); else this.show(name); }
   show(name) {
     if (this.open.has(name)) return; const g = this.game;
-    if (['menu', 'settings', 'shortkeys', 'portal'].includes(name)) this.closeAll(true);
+    if (['menu', 'settings', 'shortkeys', 'portal', 'quit'].includes(name)) this.closeAll(true);
     const [title, body, cls] = this[name](), w = el('section', { class: `panel window ${name} ${cls ?? ''}`, role: 'dialog', 'aria-label': title });
     const bar = el('header', { class: 'grab' }, el('h2', {}, title), el('button', { class: 'x', 'aria-label': 'Close', onclick: () => this.close(name) }, '×'));
     w.append(bar, ...[body].flat()); this.root.append(w); this.open.set(name, w); document.body.classList.toggle('windowed', true); this.drag(w, bar); (name === 'inventory' ? sfx.bag : name === 'character' ? sfx.gear : sfx.click)(); g.keys = {}; g.release();
@@ -55,14 +55,14 @@ export class Windows {
   character() {
     const g = this.game, p = g.save.player, st = g.player.stats, note = el('p', { class: 'note' }, 'Point at an item to read its name.'), row = ([n, v]) => [el('dt', {}, n), el('dd', {}, String(v))];
     const slot = (label, id) => { const it = ITEMS[id], text = `${label}: ${it?.name ?? 'empty'}`; return el('span', { class: 'gear' + (it ? '' : ' empty'), title: text, tabindex: 0, 'aria-label': text, onmouseenter: () => { note.textContent = text; }, onfocus: () => { note.textContent = text; } }, it ? icon(it.icon) : el('small', {}, label)); };
-    const right = el('div', { class: 'worn' }), below = el('div', { class: 'jewels' }), costume = () => this.tab === 'Costume', tabs = ['Basic Info', 'Costume'].map((n) => el('button', { onclick: () => { sfx.click(); this.tab = n; draw(); } }, n));
-    const draw = () => { tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === (this.tab ?? 'Basic Info')))); right.replaceChildren(...EQUIP.map(([l, k]) => slot(l, costume() ? null : p.equipment[k]))); below.replaceChildren(...ACCESSORIES.map(([l, k]) => slot(l, costume() ? null : p.equipment[k])), ...(costume() ? [slot('Decal'), slot('Wings')] : [])); }; draw();
+    const right = el('div', { class: 'worn' }), below = el('div', { class: 'jewels' }), extra = el('div', { class: 'extra' }), costume = () => this.tab === 'Costume', tabs = ['Basic Info', 'Costume'].map((n) => el('button', { onclick: () => { sfx.click(); this.tab = n; draw(); } }, n));
+    const draw = () => { tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === (this.tab ?? 'Basic Info')))); right.replaceChildren(...EQUIP.map(([l, k]) => slot(l, costume() ? null : p.equipment[k]))); below.replaceChildren(...ACCESSORIES.map(([l, k]) => slot(l, costume() ? null : p.equipment[k]))); extra.replaceChildren(...(costume() ? [slot('Decal'), slot('Wings')] : [])); }; draw();
     this.mirror = el('canvas', { class: 'mirror', 'aria-label': 'Your character. Drag to turn.' }); this.portrait ??= new Portrait(); this.portrait.look(p.appearance);
     this.mirror.addEventListener('pointerdown', (e) => { this.mirror.setPointerCapture(e.pointerId); this.mirror.onpointermove = (m) => { this.portrait.turn += m.movementX * 0.012; }; }); this.mirror.addEventListener('pointerup', () => { this.mirror.onpointermove = null; });
     const live = [['Class', p.path ?? 'Warrior'], ['Lv.', p.level], ['EXP', p.level >= LEVEL_CAP ? 'Highest level' : `${p.xp} / ${xpToNext(p.level)}`], ['HP', `${Math.round(g.player.hp)} / ${st.hp}`], ['MP', `${Math.round(g.player.mp)} / ${st.mp}`], ['MP Recovery', st.mpRegen], ['Battle Power', battlePower(st)]];
     return ['Character', el('div', { class: 'sheet' },
       el('div', { class: 'facts' }, el('p', { class: 'plate' }, p.name), el('div', { class: 'tabs' }, tabs, el('button', { disabled: true, title: 'Opens in a later update' }, 'Title')), el('dl', { class: 'stats' }, live.flatMap(row)), STAT_GROUPS.map(([title, rows]) => [el('h3', {}, title), el('dl', { class: 'stats' }, rows.map(([n, f]) => [n, f(st)]).flatMap(row))]).flat()),
-      el('div', { class: 'doll' }, el('div', { class: 'glass' }, this.mirror, right), below, note))];
+      el('div', { class: 'doll' }, el('div', { class: 'glass' }, this.mirror, extra, right), below, note))];
   }
 
   /** One tab per class tier. Changes are a draft until Apply is pressed. */
@@ -73,11 +73,11 @@ export class Windows {
     const pick = (id) => {
       const k = SKILLS[id], n = draft[id] ?? 0, why = blocked(id, draft, p.level), view = el('canvas', { class: 'view' }); this.pick = id; for (const [i, e] of Object.entries(nodes)) e.setAttribute('aria-pressed', String(i === id));
       if (k.ready) { this.stage ??= new Stage(g); this.stage.save = structuredClone(g.save); this.stage.player.body.setLook({ ...p.appearance }); this.stage.skill = id; this.stage.reset(); this.preview = view; } else this.preview = null;
-      const now = Math.max(1, n), rows = [['MP cost', k.mp || 'None'], ['Cooldown', k.cooldown ? `${k.cooldown} s` : 'None'], ...(k.power ? [['Damage', `${Math.round(powerAt(id, now) * 100)}%`], ...(n && n < SKILL_MAX ? [['Next level', `${Math.round(powerAt(id, n + 1) * 100)}%`]] : [])] : [])];
+      const now = Math.max(1, n), rows = [['MP cost', k.mp || 'None'], ['Cooldown', k.cooldown ? `${k.cooldown} s` : 'None'], ...(k.power ? [['Damage', `${Math.round(powerAt(id, now) * 100)}%${k.hits ? ` x ${k.hits}` : ''}`], ...(n && n < SKILL_MAX ? [['Next level', `${Math.round(powerAt(id, n + 1) * 100)}%`]] : [])] : [])];
       side.replaceChildren(...[k.ready ? view : el('div', { class: 'view none' }, 'The preview appears here once this skill is made.'), el('div', { class: 'about' }, el('strong', {}, k.name), el('span', { class: 'kind' }, `${k.type} skill, ${n ? `level ${n} of ${SKILL_MAX}` : 'not learned'}`), el('p', {}, k.text), el('dl', { class: 'stats' }, rows.map(([a, b]) => [el('dt', {}, a), el('dd', {}, String(b))]).flat()),
         el('button', { class: 'learn', disabled: !!why, onclick: () => { sfx.click(); draft[id] = n + 1; redraw(); } }, why ?? (n ? 'Raise level, 1 SP' : 'Learn, 1 SP')), p.skills[id] && k.type !== 'Passive' ? this.slotPicker(id) : null)].filter(Boolean));
     };
-    const node = (id) => { const k = SKILLS[id], n = draft[id] ?? 0, has = !!p.skills[id], b = has && k.type !== 'Passive' ? this.token(id) : el('button', { class: 'token' }, icon(k.icon)); b.classList.add('node'); b.classList.toggle('shut', !n); b.classList.toggle('can', !blocked(id, draft, p.level)); b.style.gridArea = `${k.at[1] + 1} / ${k.at[0] + 1}`; b.append(el('small', {}, `${n}/${SKILL_MAX}`)); b.setAttribute('aria-label', `${k.name}, level ${n} of ${SKILL_MAX}, needs character level ${k.level}`); b.addEventListener('click', () => { sfx.click(); pick(id); }); nodes[id] = b; return b; };
+    const node = (id) => { const k = SKILLS[id], n = draft[id] ?? 0, has = !!p.skills[id], b = has && k.type !== 'Passive' ? this.token(id) : el('button', { class: 'token' }, icon(k.icon)); b.classList.add('node'); b.classList.toggle('shut', !n); b.classList.toggle('can', !blocked(id, draft, p.level)); b.style.gridArea = `${k.at[1] + 1} / ${k.at[0] + 1}`; b.append(el('small', {}, `${n}/${SKILL_MAX}`)); b.setAttribute('aria-label', `${k.name}, level ${n} of ${SKILL_MAX}, needs character level ${k.level}`); b.addEventListener('pointerdown', () => { if (this.pick !== id) { sfx.click(); pick(id); } }); b.addEventListener('click', () => { if (this.pick !== id) { sfx.click(); pick(id); } }); nodes[id] = b; return b; };
     const W = 136, H = 92, X = (c) => c * W + 34, Y = (r) => r * H + 40, lines = ids.filter((id) => SKILLS[id].from).map((id) => { const a = SKILLS[SKILLS[id].from].at, b = SKILLS[id].at, on = draft[SKILLS[id].from] ? 'on' : '', x0 = X(a[0]), y0 = Y(a[1]) + 30, x1 = X(b[0]), y1 = Y(b[1]) - 36, turn = a[0] === b[0] ? `M${x0} ${y0}V${y1}` : `M${x0 + (b[0] > a[0] ? 58 : -34)} ${Y(a[1])}H${x1}V${y1}`; return `<path class="${on}" d="${turn}"/><path class="tip ${on}" d="M${x1 - 6} ${y1 - 3}L${x1} ${y1 + 6}L${x1 + 6} ${y1 - 3}Z"/>`; }).join('');
     const art = el('span', { class: 'lines', 'aria-hidden': 'true' }); art.innerHTML = `<svg viewBox="0 0 ${W * 3} ${H * 4}" width="${W * 3}" height="${H * 4}">${lines}</svg>`;
     const tabs = TIERS.map((t, i) => el('button', { class: 'tier', disabled: !reached(i), 'aria-pressed': i === tab, title: reached(i) ? '' : `Opens after you reach this class at level ${t.level}`, onclick: () => { sfx.click(); this.tier = i; this.pick = null; redraw(); } }, i === 1 && p.path ? p.path : t.name, reached(i) ? null : el('small', {}, `Lv ${t.level}`)));
@@ -90,7 +90,11 @@ export class Windows {
 
   menu() {
     const g = this.game, b = (t, f, cls) => el('button', { class: cls, onclick: () => { sfx.click(); f(); } }, t);
-    return ['Menu', el('nav', {}, b('Character', () => { this.close('menu', true); this.show('character'); }), b('Inventory', () => { this.close('menu', true); this.show('inventory'); }), b('Skills', () => { this.close('menu', true); this.show('skills'); }), b('Shortkeys', () => this.show('shortkeys')), b('Settings', () => this.show('settings')), g.zone.name !== 'town' && g.save.tutorial_done ? b('Return to town', () => { this.closeAll(true); g.travel('town'); }) : null, g.tutorial ? b('Skip tutorial', () => { this.closeAll(true); g.travel(); }) : null, b('Select character', () => { this.closeAll(true); g.toSelect(); }), b('Exit game', () => { this.closeAll(true); g.exit(); }))];
+    return ['Menu', el('nav', {}, b('Character', () => { this.close('menu', true); this.show('character'); }), b('Inventory', () => { this.close('menu', true); this.show('inventory'); }), b('Skills', () => { this.close('menu', true); this.show('skills'); }), b('Shortkeys', () => this.show('shortkeys')), b('Settings', () => this.show('settings')), g.zone.name !== 'town' && g.save.tutorial_done ? b('Return to town', () => { this.closeAll(true); g.travel('town'); }) : null, b('Select character', () => { this.closeAll(true); g.toSelect(); }), b('Exit game', () => this.show('quit')))];
+  }
+  quit() {
+    const g = this.game, b = (t, f, cls) => el('button', { class: cls, onclick: () => { sfx.click(); f(); } }, t);
+    return ['Exit game', [el('p', {}, 'Are you sure you want to exit? Your progress is saved.'), el('footer', {}, b('No', () => this.show('menu')), b('Yes', () => { this.closeAll(true); g.exit(); }, 'main'))]];
   }
   portal() {
     const g = this.game, go = (name, text, to) => el('button', { disabled: !to, onclick: () => { this.closeAll(true); g.travel(to); } }, el('strong', {}, name), el('span', {}, text));
@@ -120,6 +124,6 @@ export class Windows {
     const g = this.game, s = g.settings, keep = () => { this.keep(); g.scaler.k = 1; g.scaler.top = 1; g.resize(); g.calm = !s.shake; g.ui.fps.hidden = !s.fps; };
     const choice = (label, key, list) => { const row = el('div', { class: 'options' }), draw = () => row.replaceChildren(...list.map(([v, t]) => el('button', { 'aria-pressed': s[key] === v, onclick: () => { sfx.click(); s[key] = v; keep(); draw(); } }, t))); draw(); return el('fieldset', {}, el('legend', {}, label), row); };
     const vol = el('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.volume, 'aria-label': 'Volume', oninput: () => { s.volume = Number(vol.value); setVolume(s.volume); this.keep(); } }), tune = el('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.music, 'aria-label': 'Music volume', oninput: () => { s.music = Number(tune.value); setMusic(s.music); this.keep(); } }), aim = el('input', { type: 'range', min: 0.4, max: 2, step: 0.1, value: s.mouse, 'aria-label': 'Mouse speed', oninput: () => { s.mouse = Number(aim.value); keep(); } });
-    return ['Settings', [choice('Quality', 'quality', [['auto', 'Auto'], ['low', 'Low'], ['high', 'High'], ['ultra', 'Ultra']]), choice('Frame limit', 'cap', [[30, '30 FPS'], [60, '60 FPS']]), choice('Show FPS', 'fps', [[true, 'On'], [false, 'Off']]), choice('Camera shake', 'shake', [[true, 'On'], [false, 'Off']]), el('fieldset', {}, el('legend', {}, 'Mouse speed'), aim), choice('Double tap to dash', 'doubleTap', [[true, 'On'], [false, 'Off']]), el('fieldset', {}, el('legend', {}, 'Music'), tune), el('fieldset', {}, el('legend', {}, 'Effects'), vol), el('fieldset', {}, el('legend', {}, 'Full screen'), el('button', { onclick: () => g.fullscreen() }, 'Turn on or off')), g.saved === false ? el('p', { class: 'hint bad' }, 'This browser blocks saving. Progress lasts until you close the page.') : '', this.back()]];
+    return ['Settings', [choice('Quality', 'quality', [['auto', 'Auto'], ['low', 'Low'], ['high', 'High'], ['ultra', 'Ultra']]), choice('Frame limit', 'cap', [[30, '30 FPS'], [60, '60 FPS']]), choice('Show FPS', 'fps', [[true, 'On'], [false, 'Off']]), choice('Character shadows', 'shadows', [[true, 'On'], [false, 'Off']]), choice('Camera shake', 'shake', [[true, 'On'], [false, 'Off']]), el('fieldset', {}, el('legend', {}, 'Mouse speed'), aim), choice('Double tap to dash', 'doubleTap', [[true, 'On'], [false, 'Off']]), el('fieldset', {}, el('legend', {}, 'Music'), tune), el('fieldset', {}, el('legend', {}, 'Effects'), vol), el('fieldset', {}, el('legend', {}, 'Full screen'), el('button', { onclick: () => g.fullscreen() }, 'Turn on or off')), g.saved === false ? el('p', { class: 'hint bad' }, 'This browser blocks saving. Progress lasts until you close the page.') : '', this.back()]];
   }
 }

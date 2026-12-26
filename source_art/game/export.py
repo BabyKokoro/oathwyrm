@@ -112,7 +112,7 @@ class GLB:
         s.j['buffers']=[dict(byteLength=len(s.b))];J=json.dumps(s.j,separators=(',',':')).encode();J+=b' '*(-len(J)%4);open(p,'wb').write(struct.pack('<4sII',b'glTF',2,20+len(J)+8+len(s.b))+struct.pack('<I4s',len(J),b'JSON')+J+struct.pack('<I4s',len(s.b),b'BIN\0')+bytes(s.b));print(p,round((28+len(J)+len(s.b))/1e6,2),'MB')
 def character(g):
     h,parts,(G0,up,fw)=build(g);jp={b:Yv(h.pos(b)) for b in JO};G=GLB();j=G.j
-    for m in('skin','tank','gear','eyes','hair','bandana'):j['materials'].append(dict(name=m,pbrMetallicRoughness=dict(metallicFactor=0,roughnessFactor=.8)))
+    for m in('skin','tank','gear','eyes','hair','bandana','shorts','strap'):j['materials'].append(dict(name=m,pbrMetallicRoughness=dict(metallicFactor=0,roughnessFactor=.8)))
     ni={}
     for b in JO:
         ni[b]=len(j['nodes']);P=PAR[b];j['nodes'].append(dict(name=b,translation=(jp[b]-(jp[P] if P else 0)).tolist(),children=[]))
@@ -122,7 +122,7 @@ def character(g):
     ib=np.tile(np.eye(4),(len(JO),1,1))
     for k,b in enumerate(JO):ib[k,3,:3]=-jp[b]
     j['skins'].append(dict(joints=[ni[b] for b in JO],skeleton=ni['pelvis'],inverseBindMatrices=G.acc(ib.reshape(-1,16),5126,'MAT4')));top=[ni['pelvis']]
-    mt=dict(skin=0,tank=1,gear=2,eyes=3,bandana=5,strap=2)
+    mt=dict(skin=0,tank=1,gear=2,eyes=3,bandana=5,shorts=6,strap=7)
     for k,a in parts.items():
         top.append(len(j['nodes']));j['nodes'].append(dict(name=k,mesh=G.mesh(k,a,mt.get(k,4),True),skin=0))
     j['scenes'][0]['nodes']=top

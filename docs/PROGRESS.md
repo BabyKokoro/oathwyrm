@@ -1,45 +1,47 @@
 # PROGRESS: status terakhir
 
 **Diperbarui:** 26 Desember 2026
-**Tahap:** v0.0.4 sudah tayang, v0.0.5 menunggu merge
+**Tahap:** v0.0.5 sudah tayang, v0.0.6 menunggu merge
 
-## Selesai pada versi ini (T-005)
+## Selesai pada versi ini (T-012, T-007, T-008)
 
-- [x] Kepala tegak saat berjalan, dan roll belakang bangun sampai berdiri
-- [x] Postur longsword mengikuti rujukan pengguna
-- [x] Klik kanan berbeda untuk setiap senjata
-- [x] Combat mode, skill terkunci di kota
-- [x] Portal di tempat latihan dan Return to town di menu
-- [x] Skill tree berbentuk pohon dengan SP, Reset, Apply, dan tab class terkunci
-- [x] Jendela karakter baru dengan model yang bisa diputar dan Battle Power
-- [x] Skill baru: Ground Slam di level 3
-- [x] Kulit berpori dan berkilau halus, mata lebih kecil, crop top untuk karakter wanita
+- [x] Konfirmasi keluar, E untuk bicara, F untuk mengambil item
+- [x] Serangan sambil berjalan dan melompat
+- [x] Combo per senjata dengan penutup memutar, dan arah bilah yang benar
+- [x] Balasan guard dari kiri atas ke kanan bawah
+- [x] Kunci shortkey saat jendela terbuka, perbaikan Ctrl, dan kursor untuk memutar kamera
+- [x] Pratinjau skill, tab Costume, warna celana, detail outfit, bentuk badan
+- [x] Bayangan karakter
+- [x] Mencabut dan menyarungkan senjata
+- [x] Lima skill Warrior yang sebelumnya belum berfungsi
+- [x] Kemahiran bertarung petualang
 
 ## Menunggu pengguna
 
-- [x] Merge pull request #2 dan mengaktifkan GitHub Pages
-- [ ] Memasang PWA dan mengirim daftar pembenahan
-- [ ] Persetujuan rencana patch di `ROADMAP.md` bagian 2
-- [ ] Fps versi ini
+- [ ] Merge pull request v0.0.6
+- [ ] Memilih gambar Cleave: A, B, atau C
+- [ ] Mencoba combo dan memberi masukan
+- [ ] Persetujuan 5 skill tambahan di `DESIGN.md`
+- [ ] Fps versi ini, dengan bayangan menyala dan mati
 
 ## Tugas berikutnya
 
 | ID | Tugas | Syarat mulai |
 |---|---|---|
 | T-006 | Pembuka Warrior: cutscene, 3 Goblin, loot, dan menggendong Liora | Tidak ada |
-| T-007 | Combo berbeda per senjata dengan penutup memutar | Tidak ada |
-| T-008 | Skill Warrior lainnya: Shoulder Charge, War Cry, Iron Body, Rising Slash, Whirlwind | Tidak ada |
+| T-013 | Gambar semua skill dan animasi mengobrol tambahan | Pengguna memilih gaya gambar |
+| T-014 | Pembahasan scaling stats | Diskusi dengan pengguna |
 | T-009 | Pilihan bentuk wajah saat membuat karakter | Tidak ada |
 | T-010 | Mencari tim dan melamar guild | T-006 selesai |
 
 ## Belum ada atau masih sementara
 
-- Combo klik kiri ketiga senjata masih sama
+- Tahan klik kiri dan klik setelah berguling
 - Tutorial masih melawan boneka jerami, dan pilihan kota masih muncul
 - Menahan dengan longsword belum mengurangi damage karena belum ada musuh
+- Petualang belum memakai kemahirannya melawan musuh sungguhan
 - Hadric belum ada
 
 ## Belum diuji
 
 - Fps, suhu, dan rasa bermain versi ini di laptop pengguna
-- Memasang PWA di laptop pengguna. Situs sudah tayang dan isinya sama dengan build yang lulus tes

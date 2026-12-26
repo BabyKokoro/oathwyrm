@@ -85,7 +85,7 @@ def moves(jp,grip):
     ln=lambda x,y:np.linalg.norm(jp[x]-jp[y]);n=121;tm=np.linspace(0,2*np.pi,n);hipw=abs(jp['thigh_l'][0]);sh=abs(jp['upperarm_l'][0]);hy=jp['pelvis'][1]
     def limb(H,T,a,b_,pole):
         d=T-H;c=min(np.linalg.norm(d),(a+b_)*.992);d=nz(d);pole=np.array(pole,float);pole=nz(pole-d*(pole@d));x=(a*a-b_*b_+c*c)/(2*c);return H+d*x+pole*math.sqrt(max(0,a*a-x*x)),H+d*c
-    def pose(hip=0.,chest=0.,feet=((.13,.0,.15),(-.13,.0,-.15)),drop=.012,right=None,left=None,sway=1.,arch=.075,chin=-.03,lean=0.,N=None):
+    def pose(hip=0.,chest=0.,feet=((.13,.0,.15),(-.13,.0,-.15)),drop=.012,right=None,left=None,sway=1.,arch=.075,chin=-.03,lean=0.,N=None,lift=(0,0)):
         n=N or 121;tm=np.linspace(0,2*np.pi,121)[:n]
         W={b:np.zeros((n,3,3)) for b in JO};p=np.zeros((n,3))
         for i,u in enumerate(tm):
@@ -99,8 +99,8 @@ def moves(jp,grip):
             for s,g in(('l',1),('r',-1)):W['clavicle_'+s][i]=W['spine_03'][i]@rz(g*(-.02+.010*br))@ry(-g*.05)
             P={}
             for b in JO:q=PAR[b];P[b]=p[i].copy() if q is None else P[q]+W[q][i]@(jp[b]-jp[q])
-            for s,(fx,fz,fy) in zip('lr',feet):
-                A=np.array([fx,jp['foot_'+s][1],fz]);H=P['thigh_'+s];K,A=limb(H,A,ln('calf_'+s,'thigh_'+s),ln('foot_'+s,'calf_'+s),[math.sin(fy)*1.0,0,1]);T_=ry(fy)
+            for s,(fx,fz,fy),up_ in zip('lr',feet,lift):
+                A=np.array([fx,jp['foot_'+s][1]+up_,fz]);H=P['thigh_'+s];K,A=limb(H,A,ln('calf_'+s,'thigh_'+s),ln('foot_'+s,'calf_'+s),[math.sin(fy)*1.0,0,1]);T_=ry(fy)
                 W['thigh_'+s][i]=between(T_@(jp['calf_'+s]-jp['thigh_'+s]),K-H)@T_;W['calf_'+s][i]=between(T_@(jp['foot_'+s]-jp['calf_'+s]),A-K)@T_;W['foot_'+s][i]=T_;W['ball_'+s][i]=T_
             S3=W['spine_03'][i];o=P['spine_03']
             for s,arm in(('r',right),('l',left)):
@@ -141,13 +141,7 @@ def moves(jp,grip):
     WIDE=lambda f,b:((hipw+.05,f,.12),(-hipw-.09,-b,-.75));CLOSE=dict(hip=-.30,chest=-.22,feet=WIDE(.18,.20),drop=.05,lean=.08,arch=.03)
     G1=dict(at=(.12,-.20,.36),elbow=(-.7,-.8,.1),blade=(.42,.88,.12),knuckles=(.2,.0,1));G2=dict(at=(-.10,-.10,.36),elbow=(.9,-.7,.1),turn=0.)
     GUARD=dict(hip=-.38,chest=-.20,feet=WIDE(.20,.22),drop=.085,lean=.10,arch=.02,chin=-.02,right=G1,left=G2);put('guard',*pose(sway=.4,**GUARD))
-    RDY=dict(hip=-.50,chest=-.36,feet=((hipw+.03,.20,.10),(-hipw-.10,-.22,-.85)),drop=.075,right=LOW,left=fist(1),arch=.02,lean=.10,chin=-.06)
-    keyed('riposte',[(0,0,GUARD),(.12,.02,dict(hip=-.75,chest=-.70,feet=WIDE(.16,.24),drop=.11,lean=.02,right=dict(at=(-.16,-.16,-.10),elbow=(-.8,.2,-.8),blade=(.10,.06,.99),knuckles=(-1,0,.1)),left=dict(at=(.02,-.12,.42),elbow=(.6,-.8,0),turn=0.))),(.25,.62,dict(hip=.10,chest=.42,feet=WIDE(.36,.34),drop=.17,lean=.22,right=dict(at=(.10,-.03,.56),elbow=(-.4,-.9,0),blade=(-.02,.02,1.),knuckles=(-1,.1,0)),left=dict(at=(.24,-.22,-.26),elbow=(.7,-.2,-.7),turn=0.))),(.42,.66,dict(hip=.08,chest=.38,feet=WIDE(.34,.34),drop=.16,lean=.20,right=dict(at=(.10,-.05,.54),elbow=(-.4,-.9,0),blade=(-.04,-.02,1.),knuckles=(-1,.1,0)),left=dict(at=(.24,-.24,-.24),elbow=(.7,-.2,-.7),turn=0.))),(.74,.66,RDY)])
-    SHLD=dict(hip=.10,chest=.06,feet=((hipw+.07,.08,.35),(-hipw-.08,-.07,-.42)),drop=.022,right=dict(at=(.02,-.20,.27),elbow=(-.75,-.8,.1),blade=(-.10,.70,-.70),knuckles=(-.2,.6,.7)),left=fist(1),arch=.10)
-    keyed('hook',[(0,0,SHLD),(.20,.0,dict(hip=-.55,chest=-.75,feet=WIDE(.16,.22),drop=.07,lean=.0,right=dict(at=(-.10,.04,.10),elbow=(-1,.1,-.4),blade=(-.62,.70,-.34),knuckles=(.6,.5,.6)),left=dict(at=(-.26,-.12,.34),elbow=(.4,-.9,.3),turn=0.))),(.38,.30,dict(hip=.10,chest=.18,feet=WIDE(.30,.28),drop=.12,lean=.26,right=dict(at=(.12,-.16,.50),elbow=(-.6,-.8,0),blade=(-.10,.05,.99),knuckles=(.95,.2,.1)),left=dict(at=(-.20,-.26,.36),elbow=(.7,-.7,0),turn=0.))),(.62,.12,dict(hip=-.45,chest=-.62,feet=WIDE(.18,.26),drop=.12,lean=.06,right=dict(at=(-.20,-.32,.04),elbow=(-.8,.0,-.8),blade=(.20,-.08,.97),knuckles=(.95,.2,-.1)),left=dict(at=(-.18,-.36,.26),elbow=(.8,-.5,-.2),turn=0.))),(.98,.12,SHLD)])
-    UPR=dict(hip=-.05,chest=-.05,feet=WIDE(.16,.18),drop=.03,lean=-.16,arch=.12,chin=-.12,right=dict(at=(.13,.36,.10),elbow=(-.8,.5,.2),blade=(.04,.42,-.90),knuckles=(0,.9,.42)),left=dict(at=(-.13,.32,.12),elbow=(.8,.5,.2),turn=0.))
-    DWN=dict(hip=-.05,chest=.0,feet=WIDE(.26,.26),drop=.20,lean=.62,arch=.0,chin=-.28,right=dict(at=(.12,-.30,.40),elbow=(-.8,-.2,-.2),blade=(.0,-.44,.90),knuckles=(0,.9,.44)),left=dict(at=(-.13,-.36,.34),elbow=(.8,-.2,-.2),turn=0.))
-    keyed('slam',[(0,0,CLOSE|dict(right=dict(at=(.02,-.20,.27),elbow=(-.75,-.8,.1),blade=(-.10,.70,-.70),knuckles=(-.2,.6,.7)),left=dict(at=(-.18,-.26,.24),elbow=(.8,-.6,0),turn=0.))),(.30,.06,UPR),(.36,.08,UPR),(.48,.42,DWN),(.70,.42,DWN),(1.06,.42,RDY)])
+    import swings;swings.add(dict(pose=pose,put=put,unlocal=unlocal,X=X,JO=JO,jp=jp,hipw=hipw,C=C,fk=fk,grip=grip))
     # armed walk and run: recorded legs, body and free arm; the weapon arm is posed and only gives a little with each step
     AR=['clavicle_r','upperarm_r','lowerarm_r','hand_r']
     for nm,(W,p,sp),k,arm in(('walk_armed',walk,.14,{b:LW[b][0] for b in AR}),('run_armed',run,.20,{b:LR[b][0] for b in AR}),('walk_heavy',walk,.05,heavy),('run_heavy',run,.07,heavy)):
@@ -159,8 +153,6 @@ def moves(jp,grip):
     def action(nm,f,a,b,rate,g=0,own=True,**k):
         W,p=X.retarget(jp,f,a,b,speed=rate);p[:,1]-=.03;g=g;W,p=plant(W,p,jp,0,False,ground=g if own else None)
         r=gauss(p[:,[0,2]]-p[0,[0,2]],2.0,False);r-=r[0];p[:,[0,2]]-=r+p[0,[0,2]];put(nm,W,p,root=[[round(float(u),3) for u in q] for q in r],**k);return W,p
-    W,p=X.retarget(jp,'002/02_07.bvh',1,2250);P=fk(W,p,jp);lo=np.min([np.min([q[:,1] for q in soles(W,P,jp,s)],0) for s in 'lr'],0);g7=float(np.percentile(lo,30))
-    for nm,a,b,sp in X.SW:action(nm,'002/02_07.bvh',a,b,sp,g7)
     # dive and roll: starts as the hands go down, ends standing
     W,p=X.retarget(jp,'127/127_23.bvh',70,240,speed=1.0,heading=True);v=p[-1]-p[0];an=math.atan2(v[0],v[2]);c,s=math.cos(-an),math.sin(-an);R=np.array([[c,0,s],[0,1,0],[-s,0,c]]);W={k:R@m for k,m in W.items()};p=p@R.T
     P=fk(W,p,jp);low=np.min([P[b][:,1]-(.09 if b in('spine_02','spine_03','pelvis','head') else .05) for b in JO if b[:4]!='ball'],0);sl=np.min([np.min([q[:,1] for q in soles(W,P,jp,s)],0) for s in 'lr'],0);low=np.minimum(low,sl);p[:,1]-=gauss(np.minimum(low,np.percentile(low[-8:],50)+9)[:,None],2.2,False)[:,0]
@@ -187,23 +179,4 @@ def moves(jp,grip):
         put(nm,W,p,meta=dict(up=round(float(air[0])/30,3),down=round(float(air[-1]+1)/30,3)));print(nm,C[nm]['meta'],C[nm]['dur'])
     for nm,a,b in(('talk',1100,1700),):
         W,p=X.retarget(jp,'018/18_08.bvh',a,b);W,p=seam_w(W,p);W,p=plant(W,p,jp,0,False,vth=.3);p[:,[0,2]]-=p[:,[0,2]].mean(0);W,p=seam_w(W,p);L=X.local(W);L={b:gauss(q,4.,True) for b,q in L.items()};L={b:q/np.linalg.norm(q,axis=1)[:,None] for b,q in L.items()};W=unlocal(L);p=gauss(p,5.,True);n_=len(p);UP=[b for b in JO if b[:4] in('clav','uppe','lowe','hand','head','neck')];S_=C['stand'];k_=np.linspace(0,120,n_);LS={b:S_['L'][b][np.round(k_).astype(int)] for b in JO};LS.update({b:L[b] for b in UP});W=unlocal(LS);p=S_['p'][np.round(k_).astype(int)];put(nm,W,p)
-    # reach over the shoulder, used to take or stow the weapon while the legs do anything else
-    side=X.local(unlocal({b:np.tile(C['stand']['L'][b].mean(0)/np.linalg.norm(C['stand']['L'][b].mean(0)),(2,1)) for b in JO}))
-    rest={b:side[b][0] for b in JO};keys=[(0,'rest'),(.30,'back'),(.40,'back'),(.72,'guard')];chain=['clavicle_r','upperarm_r','lowerarm_r','hand_r']
-    base=unlocal({b:np.tile(rest[b],(1,1)) for b in JO});P=fk(base,jp['pelvis'][None],jp);S3=base['spine_03'][0];o=P['spine_03'][0]
-    hilt=o+S3@np.array([-.175,.40,-.10]);W1={b:base[b].copy() for b in JO};W1['clavicle_r'][0]=np.array(Matrix.Rotation(-.30,3,'Z')).T@np.array(Matrix.Rotation(-.0,3,'X'))@W1['clavicle_r'][0]
-    P=fk(W1,jp['pelvis'][None],jp);H=P['upperarm_r'][0];T=hilt;a=np.linalg.norm(jp['lowerarm_r']-jp['upperarm_r']);b_=np.linalg.norm(jp['hand_r']-jp['lowerarm_r']);d=T-H;c=min(np.linalg.norm(d),(a+b_)*.97);d=nz(d);pole=np.array([-.75,.62,.30]);pole=nz(pole-d*(pole@d));x=(a*a-b_*b_+c*c)/(2*c);K=H+d*x+pole*math.sqrt(max(0,a*a-x*x))
-    W1['upperarm_r'][0]=between(W1['upperarm_r'][0]@(jp['lowerarm_r']-jp['upperarm_r']),K-H)@W1['upperarm_r'][0];W1['lowerarm_r'][0]=between(W1['lowerarm_r'][0]@(jp['hand_r']-jp['lowerarm_r']),H+d*c-K)@W1['upperarm_r'][0]@np.eye(3);W1['lowerarm_r'][0]=between(W1['lowerarm_r'][0]@(jp['hand_r']-jp['lowerarm_r']),H+d*c-K)@W1['lowerarm_r'][0]
-    # hand: weapon axis along the stowed hilt
-    want=S3@np.array([math.sin(2.47),math.cos(2.47),0.]);W1['hand_r'][0]=between(W1['lowerarm_r'][0]@GR[:,1],want)@W1['lowerarm_r'][0];back={b:X.local(W1)[b][0] for b in JO};n=23;tt=np.linspace(0,.72,n)
-    for suf,gd in(('',guard),('_heavy',heavy)):
-     POSE=dict(rest=rest,back=back,guard=gd);L={}
-     for b in chain:
-         q=[]
-         for u in tt:
-             k=max(i for i in range(len(keys)-1) if keys[i][0]<=u+1e-9);t0,a0=keys[k];t1,a1=keys[k+1];f=(u-t0)/(t1-t0);f=f*f*(3-2*f);qa,qb=(Quaternion((POSE[z][b][3],*POSE[z][b][:3])) for z in(a0,a1));r_=qa.slerp(qb,f);q.append((r_.x,r_.y,r_.z,r_.w))
-         L[b]=np.array(q)
-         for i in range(1,n):
-             if L[b][i]@L[b][i-1]<0:L[b][i]*=-1
-     C['draw'+suf]=dict(L=L,p=np.zeros((n,3)),dur=.72,speed=0.,only=chain);C['stow'+suf]=dict(L={b:q[::-1].copy() for b,q in L.items()},p=np.zeros((n,3)),dur=.72,speed=0.,only=chain)
     return C

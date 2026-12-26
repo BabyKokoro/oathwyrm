@@ -50,3 +50,13 @@ Image.fromarray((im.clip(0,1)*255).astype(np.uint8)).save(T+'hair.png')
 # cloth weave
 S=128;y,x=np.mgrid[0:S,0:S];a=.80+.10*np.sin(x*2*np.pi/4)*np.sign(np.sin(y*2*np.pi/8))+.08*np.sin(y*2*np.pi/4);a+=g.normal(0,.03,(S,S));Image.fromarray((np.clip(a,0,1)*255).astype(np.uint8)).save(T+'weave.png')
 print('tex ok')
+# leather for the weapon strap: grain, darker worn edges, two rows of stitches
+def strap():
+    from PIL import Image,ImageFilter;W,H=512,128;g=np.random.default_rng(7);n=lambda s,k:np.array(Image.fromarray((g.random((H//k+2,W//k+2))*255).astype('uint8')).resize((W,H),3).filter(ImageFilter.GaussianBlur(s)),float)/255-.5
+    b=.80+.16*n(.6,2)+.22*n(3,12)+.16*n(8,40);y=np.abs(np.linspace(-1,1,H))[:,None];b=b*(1-.38*np.clip((y-.80)/.2,0,1)**1.5);b+=.10*np.exp(-((y-.90)/.03)**2);im=np.stack([b,b*.97,b*.93],2)
+    for row in(-1,1):
+        cy=H/2+row*H*.33;yy,xx=np.mgrid[0:H,0:W];im*=(1-.45*np.exp(-((yy-cy)/4.2)**2))[:,:,None];d=(xx%32)-16;on=np.clip((10-np.abs(d)),0,1)*np.exp(-((yy-cy-d*.10)/2.4)**4);im=im*(1-on[:,:,None])+on[:,:,None]*np.array([1.95,1.55,1.05])*(.9+.2*np.cos(d/16*3))[:,:,None]
+        hole=np.exp(-(((np.abs(d)-13)/2.0)**2+((yy-cy)/2.4)**2));im*=(1-.6*hole)[:,:,None]
+    im=np.concatenate([im],0);Image.fromarray((np.clip(im/1.95,0,1)**.4545*255).astype('uint8')).save(OUT+'strap.png')
+strap()
+

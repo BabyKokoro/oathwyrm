@@ -85,14 +85,16 @@ Pemain memulai sendirian. Brannoc dan Ysolde sekarang menjadi petualang biasa di
 
 ## 7. Combo serangan biasa
 
-Saat ini ketiga senjata masih memakai rangkaian yang sama, yaitu 3 pukulan dengan kecepatan berbeda.
+Baris klik kiri, klik kanan, dan klik saat melompat sudah ada sejak v0.0.6. Tahan klik kiri dan klik setelah berguling belum dibuat. Gerakan bisa diubah setelah dicoba pengguna.
+
+**Aturan senjata:** bilah kapak dan mata pedang selalu menghadap arah ayunan. Palu selalu mengenai dengan salah satu dari dua muka tumpulnya.
 
 | | Longsword | Great axe | Great hammer |
 |---|---|---|---|
 | Rasa | Cepat dan mengalir | Lebar dan berputar | Lambat dan menghancurkan |
-| Klik kiri berturut-turut | **5 pukulan:** tebas kanan, tebas kiri, tusuk, tebas naik, putaran penutup | **4 pukulan:** ayun lebar, ayun balik, hantam dari atas, putaran penuh | **3 pukulan:** ayun samping, angkat ke atas, hantam tanah |
+| Klik kiri berturut-turut | **5 pukulan:** tebas kanan, tebas kiri, tusuk, tebas naik, putaran penutup | **4 pukulan:** bacokan menyilang, ayun lebar, hantam dari atas, putaran penuh | **3 pukulan:** hantam dari atas, angkat ke atas, putaran yang berakhir menghantam tanah |
 | Tahan klik kiri | Menerjang dengan tusukan | Berputar selama ditahan | Mengisi tenaga sampai 3 tingkat |
-| Klik kanan | Tangkis, lalu balas jika waktunya tepat | Menarik musuh mendekat | Menghancurkan guard |
+| Klik kanan | Bertahan dengan pedang di kiri atas, lalu membalas dengan tebasan ke kanan bawah | Menarik musuh mendekat | Menghancurkan guard |
 | Klik saat melompat | Tebasan turun yang cepat | Bantingan ke depan | Hantaman yang membuat gelombang |
 | Klik setelah berguling | Tebasan sambil bangkit | Sapuan kaki | Dorongan dengan kepala palu |
 

@@ -15,9 +15,9 @@ Urutannya mengikuti bab di `STORY.md`. Setiap patch bisa langsung dimainkan.
 | Patch | Isi | Tugas |
 |---|---|---|
 | v0.0.5 | Perbaikan pemasangan: identitas aplikasi sendiri dan patch yang aman | T-011 |
-| v0.0.6 | Pembenahan dari uji laptop. Pembuka Warrior: cutscene, 3 Goblin, loot copper, menggendong Liora. Menahan mengurangi damage. Nomor versi terlihat di game | T-006 |
-| v0.0.7 | Combo berbeda untuk setiap senjata dengan penutup memutar, 5 skill Warrior lain, pilihan bentuk wajah | T-007, T-008, T-009 |
-| v0.0.8 | Bab 1, level 1 sampai 5: toko, ramuan, equipment, loot, dan daily quest | Belum ada |
+| v0.0.6 | Pembenahan dari uji laptop: serangan sambil bergerak, combo per senjata, 5 skill Warrior lain, bayangan, dan detail outfit | T-012, T-007, T-008 |
+| v0.0.7 | Pembuka Warrior: cutscene, 3 Goblin, loot copper, menggendong Liora. Menahan mengurangi damage. Gambar skill baru dan animasi mengobrol tambahan. Nomor versi terlihat di game | T-006, T-013 |
+| v0.0.8 | Bab 1, level 1 sampai 5: toko, ramuan, equipment, loot, dan daily quest. Pembahasan scaling stats dan pilihan bentuk wajah | T-009, T-014 |
 | v0.0.9 | Bab 2, level 5 sampai 9: mencari tim 3 orang, dungeon pertama, boss Bog Matron | T-010 |
 | v0.0.10 | Bab 3, level 10 sampai 14: melamar atau mendirikan guild | T-010 |
 | v0.0.11 | Bab 4 dan lanjutannya, level 15 sampai 24: Oathblade dan Warbreaker | Belum ada |

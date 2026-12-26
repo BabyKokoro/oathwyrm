@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Character, EYE_COLORS } from './character.js';
-import { WEAPONS } from './weapons.js';
+import { WEAPONS, COMBO } from './weapons.js';
+import { MOVES, clipOf } from './moves.js';
 import { makeShadow } from './fx.js';
 import * as L from './lines.js';
 import { gainXp, xpToNext } from './save.js';
@@ -35,6 +36,8 @@ export class Person {
   }
   say(text, extra) { const t = this.fill(text, extra); this.body.speak?.(0.8 + t.length * 0.05); this.game.ui.bubble(this, t); return t; }
 
+  /** Getting better at fighting. Reaching a new stage is worth telling the town. */
+  learn(amount) { const old = stageOf(this.mastery ?? 0.2); this.mastery = Math.min(1, (this.mastery ?? 0.2) + amount); const now = stageOf(this.mastery); if (now > old && this.name && !this.title) { this.game.ui.feed(`${this.name} now ${STAGES[now][1]}.`, 'good'); this.mood = Math.min(1, this.mood + 0.2); } }
   /** Take the weapon in hand or put it away. Returns true once that is done. */
   arm(on) { const b = this.body; if (!b.weapon) return true; if (!b.reach && !!b.drawn !== on) b.switchWeapon(on); return !b.reach && !!b.drawn === on; }
   think() {}
@@ -95,18 +98,26 @@ export class Villager extends Person {
   }
 }
 
-/** Fights dummies in turns, used by trainees and by adventurers in the yard. */
+/** How well somebody fights, from 0 to 1. It grows with every swing and every trip, and it is saved. */
+export const STAGES = [[0, 'swings once and hopes'], [0.2, 'links two attacks'], [0.42, 'finishes the full combo'], [0.62, 'adds a special attack'], [0.8, 'steps out of reach and strikes back']];
+export const stageOf = (m) => STAGES.filter(([k]) => m >= k).length - 1;
+export const startMastery = (level) => Math.min(0.85, 0.04 + 0.075 * level);
+/** Fights a dummy. Beginners swing once, miss now and then, and need long breaks. The better they get, the longer and cleaner the chain. */
 function practise(who, dt, target) {
-  who.fighting = true; who.face(target.pos); if (!who.arm(true)) return;
-  who.swing = (who.swing ?? 0.6) - dt;
-  if (who.swing > 0) return;
-  const n = (who.combo = ((who.combo ?? 0) % 3) + 1), pace = who.look.weapon === 'longsword' ? 1.2 : 0.95;
-  who.busy = true; who.body.play('slash' + n, 0.1, { once: true, restart: true, speed: pace });
-  who.game.after(0.29 / pace, () => { if (who.fighting && !who.away) who.game.hitDummy(target, Math.round(WEAPONS[who.look.weapon].damage * rand(0.8, 1.2)), who); });
-  who.swing = (n === 3 ? rand(1.6, 3.2) : 0.62) / pace;
-  who.game.after(0.95 / pace, () => { if ((who.swing ?? 0) > 0.7) who.busy = false; });
+  who.fighting = true; if (!who.arm(true)) return; const kind = who.look.weapon, m = who.mastery ?? 0.2, stage = stageOf(m), g = who.game;
+  if (who.dodging) { who.dodging -= dt; const back = who.yaw + Math.PI; who.pos.x += Math.sin(back) * 1.5 * dt; who.pos.z += Math.cos(back) * 1.5 * dt; g.zone.collide(who.pos, 0.3); if (who.dodging <= 0) { who.dodging = 0; who.swing = 0.15; } return; }
+  who.face(target.pos); who.swing = (who.swing ?? 0.6) - dt; if (who.swing > 0) return;
+  if (!who.chain?.length) {
+    const combo = COMBO[kind], n = stage === 0 ? 1 : stage === 1 ? 2 : combo.length; who.chain = combo.slice(0, n); if (stage >= 3 && Math.random() < 0.6) who.chain.push(kind === 'axe' ? 'hook' : kind === 'hammer' ? 'slam' : 'riposte');
+    if (who.distance(target.pos) > 1.9) { const d = who.distance(target.pos), k = Math.min(0.5, d - 1.6); who.pos.x += ((target.pos.x - who.pos.x) / d) * k; who.pos.z += ((target.pos.z - who.pos.z) / d) * k; }
+  }
+  const name = who.chain.shift(), v = MOVES[name], pace = 0.82 + 0.22 * m, miss = Math.random() > 0.72 + 0.4 * m; who.busy = true; who.body.play(clipOf(name, kind), 0.12, { once: true, restart: true, speed: pace });
+  for (const t of v.hits) g.after(t / pace, () => { if (who.fighting && !who.away && !miss) g.hitDummy(target, Math.round(WEAPONS[kind].damage * v.power * (0.7 + 0.5 * m) * rand(0.9, 1.1)), who); });
+  who.learn(0.0012); if (who.chain.length) { who.swing = (v.next + 0.3 * (1 - m) * Math.random()) / pace; return; }
+  who.swing = (v.end + rand(0.5, 2.6) * (1.25 - m)) / pace; g.after((v.end - 0.05) / pace, () => { who.busy = false; });
+  if (stage >= 4 && Math.random() < 0.5) g.after((v.end + 0.02) / pace, () => { if (who.fighting && !who.away) { who.dodging = 0.5; who.busy = true; who.body.play(who.body.stance('walk_armed'), 0.1, { speed: -1.4 }); g.after(0.5, () => { who.busy = false; }); } });
 }
-function calm(who) { if (who.fighting) { who.fighting = false; who.busy = false; who.arm(false); } }
+function calm(who) { if (who.fighting) { who.fighting = false; who.chain = null; who.dodging = 0; who.busy = false; who.arm(false); } }
 
 /** Party member: keeps formation, comments on what happens, helps at the training ground. */
 export class Companion extends Person {
@@ -132,7 +143,7 @@ export class Companion extends Person {
 
 /** World adventurer: has a level, a mood, a memory of the player, and plans of their own. */
 export class Adventurer extends Person {
-  constructor(game, def) { super(game, def); this.plan = null; this.wait = rand(2, 24); this.questReady = game.time + rand(5, 150); this.memory = { met: 0, ...(def.memory ?? {}) }; this.greeted = -99; }
+  constructor(game, def) { super(game, def); this.plan = null; this.wait = rand(2, 24); this.questReady = game.time + rand(5, 150); this.memory = { met: 0, ...(def.memory ?? {}) }; this.greeted = -99; this.mastery = def.mastery ?? startMastery(this.level); }
   think(dt) {
     const g = this.game;
     if (this.away) { this.away -= dt; if (this.away <= 0) this.comeBack(); return; }
@@ -214,6 +225,7 @@ export class Adventurer extends Person {
     const win = Math.random() < 0.55 + this.brave * 0.2 + this.level * 0.02;
     this.last = win ? `I cleared a ${this.foe} at ${this.placeName}. The board has more.` : `The ${this.foe} at ${this.placeName} chased me off. I will try again.`;
     this.mood = THREE.MathUtils.clamp(this.mood + (win ? 0.12 : -0.4), 0, 1);
+    this.learn(win ? 0.03 : 0.045); // a defeat teaches more
     const ups = gainXp(this, Math.round(xpToNext(this.level) * (win ? rand(0.35, 0.6) : 0.1)));
     this.plan = null; this.wait = 0.5; this.say(pick(win ? L.RETURN_WIN : L.RETURN_LOSS));
     if (ups) {

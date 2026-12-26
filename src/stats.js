@@ -3,9 +3,10 @@ import { WEAPONS } from './weapons.js';
 /** Every number shown in the character window, worked out from level and gear. */
 export function stats(player) {
   const L = player.level, w = WEAPONS[(player.equipment.main_weapon ?? '').replace('item.wooden_', '')] ?? { damage: 4 };
+  const iron = 1 + 0.06 * (player.skills?.['skill.iron_body'] ?? 0);
   return {
     hp: 160 + 38 * L, mp: 60 + 9 * L,
-    attack: w.damage + 3 * L, magic: 4 + L, defense: 6 + 2 * L, resist: 4 + Math.round(1.5 * L),
+    attack: w.damage + 3 * L, magic: 4 + L, defense: Math.round((6 + 2 * L) * iron), resist: 4 + Math.round(1.5 * L),
     critical: 5 + 0.3 * L, critDamage: 150, paralyze: w.paralyze ?? 0, stagger: w.stagger ?? 0, finalDamage: 0,
     attackSpeed: Math.round((w.pace ?? 1) * 100), moveSpeed: 100, hpRegen: +(1 + 0.25 * L).toFixed(1), mpRegen: +(2.4 + 0.2 * L).toFixed(1),
   };

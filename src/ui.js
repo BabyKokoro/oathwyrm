@@ -66,7 +66,8 @@ export class UI {
     this.guide.hidden = !step; if (!step) return;
     this.guide.replaceChildren(el('p', { class: 'keys' }, step.keys.map((k) => k === 'mouse' ? icon('<rect x="10" y="4" width="16" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M18 9v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>') : k === 'click' ? icon('<rect x="10" y="4" width="16" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M18 5a7 7 0 0 0-7 7v5h7z" fill="currentColor"/>') : el('kbd', {}, k.startsWith('@') ? this.game.controls.name(k.slice(1)) : k))), el('div', {}, el('strong', {}, step.title), el('span', {}, step.text.replace(/@(\w+)/g, (_, id) => this.game.controls.name(id)))), ...(step.count ? [el('b', {}, step.count)] : []));
   }
-  setPrompt(text) { if (this.pt === text) return; this.pt = text; this.prompt.hidden = !text; if (text) this.prompt.replaceChildren(el('kbd', {}, this.game.controls.name('talk')), el('span', {}, text)); }
+  /** What the keys do here: a list of [action, text]. */
+  setPrompt(list) { const id = list?.map((p) => p[1]).join('|') ?? ''; if (this.pt === id) return; this.pt = id; this.prompt.hidden = !id; if (id) this.prompt.replaceChildren(...list.map(([key, text]) => el('div', {}, el('kbd', {}, this.game.controls.name(key)), el('span', {}, text)))); }
   toast(text, kind = '') { const t = el('div', { class: 'toast ' + kind }, text); this.toasts.append(t); while (this.toasts.childElementCount > 3) this.toasts.firstChild.remove(); setTimeout(() => t.classList.add('out'), 2600); setTimeout(() => t.remove(), 3100); }
   /** Tab shows which mode the character is in. */
   mode(on) { this.modeBox?.remove(); const t = (this.modeBox = el('div', { class: 'mode ' + (on ? 'on' : '') }, 'Combat mode: ', el('b', {}, on ? 'on' : 'off'))); this.hud.append(t); setTimeout(() => t.remove(), 1900); }

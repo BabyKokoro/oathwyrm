@@ -77,6 +77,12 @@ Keputusan lama tidak dihapus. Jika berubah, buat catatan baru dan sebutkan yang 
 | D-071 | 26 Des 2026 | Setiap patch dicatat di `CHANGELOG.md`. Nomornya v0.0.x sampai rilis pertama v0.1.0 | Permintaan catatan patch dari pengguna. Penomoran adalah pilihan Claude | Pengguna |
 | D-072 | 26 Des 2026 | Patch baru diunduh diam-diam, lalu dipakai saat game ditutup dan dibuka lagi | Mencegah file berganti di tengah permainan | Claude |
 | D-073 | 26 Des 2026 | Identitas PWA adalah `/oathwyrm/` dan tidak boleh diubah lagi | `./` terbaca sebagai alamat utama dan bentrok dengan aplikasi pengguna yang lain | Claude |
+| D-074 | 26 Des 2026 | E untuk bicara, F untuk mengambil item | Permintaan pengguna | Pengguna |
+| D-075 | 26 Des 2026 | Combat mode hanya berubah lewat Tab. Selama ada jendela terbuka, hanya WASD, Esc, dan tombol jendela itu yang bekerja | Permintaan pengguna | Pengguna |
+| D-076 | 26 Des 2026 | Serangan biasa bisa sambil berjalan pelan dan sambil melompat. Penutup combo dan skill tetap memakai seluruh badan | Permintaan pengguna. Pengecualian penutup combo adalah pilihan Claude | Pengguna |
+| D-077 | 26 Des 2026 | Bilah kapak dan muka palu selalu menghadap arah ayunan, dan diperiksa tes otomatis | Permintaan pengguna | Pengguna |
+| D-078 | 26 Des 2026 | Tutorial tidak bisa dilewati, dan keluar game selalu ditanya dulu | Permintaan pengguna | Pengguna |
+| D-079 | 26 Des 2026 | Petualang punya kemahiran bertarung yang terus naik dan tersimpan | Permintaan pengguna | Pengguna |
 
 ## Menunggu keputusan
 
@@ -84,6 +90,9 @@ Keputusan lama tidak dihapus. Jika berubah, buat catatan baru dan sebutkan yang 
 |---|---|
 | Nilai tukar copper, silver, dan gold | Lihat `STORY.md` bagian 8 |
 | Wajah | Arahnya disetujui, masih terus diperhalus |
+| Gambar skill Cleave: A, B, atau C | B, karena paling terbaca di slot kecil. Lihat `docs/preview/icons-cleave.jpg` |
+| 5 skill tambahan untuk Warrior | Usulan di `DESIGN.md` bagian 3 |
+| Combo setiap senjata | Sudah bisa dicoba. Lihat `STORY.md` bagian 7 |
 | Isi setiap patch | Usulan di `ROADMAP.md` bagian 2 |
 | Tambahan fitur untuk v0.1 | Dibahas sebelum v0.1 dikunci |
 | Level maksimum akhir | Dibahas nanti |
