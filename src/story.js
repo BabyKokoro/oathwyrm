@@ -59,6 +59,8 @@ export class Quests {
     const target = s.quest === 'oathkeeper' || s.quest === 'return' ? V.oathkeeper : s.quest === 'meet' ? ['smith', 'alchemist', 'innkeeper'].filter((k) => !s.met.includes(k)).map((k) => V[k]).sort((a, b) => a.distance(g.player.pos) - b.distance(g.player.pos))[0] : s.side === 'bread' ? V.alchemist : null;
     if (target) g.marker.show(target.pos.x, target.pos.y, target.pos.z, 2.75); else g.marker.hide();
   }
+  /** True for somebody a running quest wants the player to talk to. */
+  needs(who) { const s = this.game.save, V = this.game.villagers; return (who === V.oathkeeper && ['oathkeeper', 'return'].includes(s.quest)) || (s.quest === 'meet' && ['smith', 'alchemist', 'innkeeper'].some((k) => who === V[k] && !s.met.includes(k))) || (s.side === 'bread' && who === V.alchemist); }
   hit() { const d = this.game.save.daily; if (!d.taken || d.done) return; if (++d.hits >= 10) { d.done = true; this.game.give(90, 'Daily complete: Keep your edge'); } this.refresh(); }
   meet(id) { const s = this.game.save; if (s.quest !== 'meet' || s.met.includes(id)) return; s.met.push(id); if (s.met.length === 3) { s.quest = 'return'; this.game.sound('quest'); } this.refresh(); this.game.persist(); }
   async board() {

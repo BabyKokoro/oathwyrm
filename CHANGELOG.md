@@ -2,6 +2,12 @@
 
 Patch terbaru berada di atas. Rencana patch berikutnya ada di [ROADMAP](docs/ROADMAP.md).
 
+## v0.0.7 (sedang dikerjakan)
+
+**Diperbaiki**
+- Petualang yang berdiri dekat pemain tidak lagi mengambil alih tombol E dari pemberi quest
+- Portal kota bisa dipakai dari jarak sedikit lebih jauh, sehingga tidak gagal saat pemain terdorong petualang
+
 ## v0.0.6 (26 Desember 2026)
 
 **Baru**

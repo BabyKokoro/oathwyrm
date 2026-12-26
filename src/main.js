@@ -174,11 +174,12 @@ class Game {
   persistAll() { this.saved = store.store(this.all); }
 
   // ---------- talking ----------
-  nearby() { const p = this.player; let best = null, score = 2.7; for (const w of this.people) { if (w.away || w.fighting) continue; const d = w.distance(p.pos) + (w.companion ? 0.9 : 0) - (w.title ? 1 : 0); if (w.distance(p.pos) > 2.7) continue; if (d < score) { score = d; best = w; } } return best; }
+  /** Who the talk key means: the closest person, but whoever a quest waits for comes first. */
+  nearby() { const p = this.player; let best = null, score = 2.7; for (const w of this.people) { if (w.away || w.fighting) continue; const d = w.distance(p.pos) + (w.companion ? 0.9 : 0) - (w.title ? 1 : 0) - (this.quests?.needs(w) ? 3 : 0); if (w.distance(p.pos) > 2.7) continue; if (d < score) { score = d; best = w; } } return best; }
   spot() {
     if (this.mode !== 'play' || this.player.locked || this.player.move || this.player.dodge || this.player.picking || !this.player.grounded) return null; const p = this.player.pos, P = this.zone.info.poi, near = (s, r) => Math.hypot(p.x - s[0], p.z - s[1]) < r;
     if (this.exitOpen && near(P.exit, 2.4)) return { text: this.save.tutorial_done ? 'Return to Hearthmere' : 'Travel to Hearthmere', go: () => this.travel() };
-    if (this.zone.name === 'town' && near(P.portal, 2.4)) return { text: 'Enter the portal', go: () => this.windows.show('portal') };
+    if (this.zone.name === 'town' && near(P.portal, 3.2)) return { text: 'Enter the portal', go: () => this.windows.show('portal') };
     const board = P.board && near(P.board, 2.4), w = this.nearby(), post = w && Object.values(this.villagers).includes(w);
     if (w && (post || !board)) { const id = Object.keys(this.villagers).find((k) => this.villagers[k] === w); return { text: `Talk to ${w.name}`, go: () => id === 'trainer' ? (this.tutorial ? this.tutorial.talkTrainer() : Tutorial.after(this)) : id ? this.quests.talk(id) : this.quests.adventurer(w) }; }
     if (board) return { text: 'Read the notice board', go: () => this.quests.board() };
