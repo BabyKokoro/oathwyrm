@@ -17,6 +17,7 @@ try {
     const after = await page.evaluate(async () => { oathwyrm.manual = true; for (let i = 0; i < 50 && (await caches.keys()).length > 1; i++) await new Promise((f) => setTimeout(f, 100)); return caches.keys(); }); if (after.join() !== 'oathwyrm-patch') throw new Error('patch not used: ' + after);
     console.log('PASS  A patch waits until the game is closed, then is used');
   } finally { writeFileSync(sw, old); }
+  at = 'fingerprint'; const now = readFileSync(sw, 'utf8'); try { writeFileSync(sw, now.replace(/oathwyrm-\w+/, 'oathwyrm-broken').replace(/(char_m\.glb":")\w{4}/, '$10000')); const r = await page.evaluate(async () => { const g = await navigator.serviceWorker.getRegistration(); await g.update(); const w = g.installing; if (w) await new Promise((f) => { w.onstatechange = () => { if (w.state !== 'installing') f(); }; }); return [w?.state, !!g.waiting]; }); if (r[0] !== 'redundant' || r[1]) throw new Error('a wrong file was accepted: ' + r); console.log('PASS  A patch with a wrong file is refused'); } finally { writeFileSync(sw, now); }
   await new Promise((r) => { server.httpServer.close(r); server.httpServer.closeAllConnections?.(); }); await ctx.setOffline(true);
   at = 'offline reload'; await page.reload(); await page.waitForSelector('#nick', { timeout: 60000 }); ok = true;
   const town = await page.evaluate(() => Promise.all(['zone_town.glb', 'zone_town.json', 'light_town.jpg', 'grass_town.bin'].map((f) => fetch('./assets/' + f).then((r) => r.ok)))); ok = town.every(Boolean);

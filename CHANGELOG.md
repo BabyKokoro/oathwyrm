@@ -2,9 +2,14 @@
 
 Patch terbaru berada di atas. Rencana patch berikutnya ada di [ROADMAP](docs/ROADMAP.md).
 
-## v0.0.7 (sedang dikerjakan)
+## v0.0.7 (26 Desember 2026)
+
+**Baru**
+- Nomor versi terlihat di menu Esc dan layar loading
+- Setiap patch bisa dicoba di alamat pratinjau sebelum di-merge
 
 **Diperbaiki**
+- Patch bisa bercampur dengan file lama dari simpanan browser, sehingga game berhenti saat ada yang menyerang. Sekarang setiap file diunduh ulang dan dicocokkan isinya
 - Petualang yang berdiri dekat pemain tidak lagi mengambil alih tombol E dari pemberi quest
 - Portal kota bisa dipakai dari jarak sedikit lebih jauh, sehingga tidak gagal saat pemain terdorong petualang
 

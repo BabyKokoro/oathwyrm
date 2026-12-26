@@ -88,6 +88,7 @@ Keputusan lama tidak dihapus. Jika berubah, buat catatan baru dan sebutkan yang 
 | D-082 | 26 Des 2026 | Warrior mendapat 4 skill tambahan: Kick, Weapon Mastery, Leaping Strike, Second Wind. Total 11 | Usulan disetujui | Pengguna |
 | D-083 | 26 Des 2026 | Provoke bukan skill Warrior. Disimpan untuk class lain | Keputusan pengguna | Pengguna |
 | D-084 | 26 Des 2026 | Setiap class punya cerita berbeda dengan akhir yang sama: membunuh Dragon King. Pengerjaan game ditahan sampai konsep cerita dan class selesai dibahas | Permintaan pengguna | Pengguna |
+| D-085 | 26 Des 2026 | Setiap patch punya branch dan pratinjau sendiri. Pengguna mencoba, menyampaikan perubahan, lalu merge. Perubahan masuk patch berikutnya | Permintaan pengguna | Pengguna |
 
 ## Menunggu keputusan
 

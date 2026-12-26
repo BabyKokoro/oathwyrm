@@ -90,7 +90,7 @@ export class Windows {
 
   menu() {
     const g = this.game, b = (t, f, cls) => el('button', { class: cls, onclick: () => { sfx.click(); f(); } }, t);
-    return ['Menu', el('nav', {}, b('Character', () => { this.close('menu', true); this.show('character'); }), b('Inventory', () => { this.close('menu', true); this.show('inventory'); }), b('Skills', () => { this.close('menu', true); this.show('skills'); }), b('Shortkeys', () => this.show('shortkeys')), b('Settings', () => this.show('settings')), g.zone.name !== 'town' && g.save.tutorial_done ? b('Return to town', () => { this.closeAll(true); g.travel('town'); }) : null, b('Select character', () => { this.closeAll(true); g.toSelect(); }), b('Exit game', () => this.show('quit')))];
+    return ['Menu', el('nav', {}, b('Character', () => { this.close('menu', true); this.show('character'); }), b('Inventory', () => { this.close('menu', true); this.show('inventory'); }), b('Skills', () => { this.close('menu', true); this.show('skills'); }), b('Shortkeys', () => this.show('shortkeys')), b('Settings', () => this.show('settings')), g.zone.name !== 'town' && g.save.tutorial_done ? b('Return to town', () => { this.closeAll(true); g.travel('town'); }) : null, b('Select character', () => { this.closeAll(true); g.toSelect(); }), b('Exit game', () => this.show('quit'))), el('p', { class: 'version' }, `Version ${__VERSION__}`)];
   }
   quit() {
     const g = this.game, b = (t, f, cls) => el('button', { class: cls, onclick: () => { sfx.click(); f(); } }, t);
