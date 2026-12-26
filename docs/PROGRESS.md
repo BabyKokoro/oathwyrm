@@ -1,7 +1,7 @@
 # PROGRESS: status terakhir
 
 **Diperbarui:** 26 Desember 2026
-**Tahap:** v0.0.5 sudah tayang, v0.0.6 menunggu merge
+**Tahap:** v0.0.6 sudah tayang, v0.0.7 menunggu merge. Pengerjaan fitur ditahan sampai konsep cerita dan class dari pengguna masuk
 
 ## Selesai pada versi ini (T-012, T-007, T-008)
 
@@ -18,10 +18,13 @@
 
 ## Menunggu pengguna
 
-- [ ] Merge pull request v0.0.6
-- [ ] Memilih gambar Cleave: A, B, atau C
-- [ ] Mencoba combo dan memberi masukan
-- [ ] Persetujuan 5 skill tambahan di `DESIGN.md`
+- [x] Merge pull request v0.0.6
+- [x] Gambar Cleave: B
+- [x] Combo dipakai untuk sementara
+- [x] 4 skill tambahan disetujui, Provoke untuk class lain
+- [ ] Merge v0.0.7, lalu kabar apakah aplikasi bisa dibuka
+- [ ] Menghubungkan repo ke Cloudflare untuk pratinjau branch
+- [ ] File konsep cerita dan class yang sedang dibahas pengguna
 - [ ] Fps versi ini, dengan bayangan menyala dan mati
 
 ## Tugas berikutnya

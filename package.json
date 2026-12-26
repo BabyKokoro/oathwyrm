@@ -1,6 +1,6 @@
 {
   "name": "oathwyrm",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "description": "An offline 3D action RPG where your companions fight, level up, and remember the journey with you.",
   "type": "module",
   "private": true,
@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "npm run build && node --test test/*.test.mjs && node test/offline.mjs && node test/flow.mjs",
     "shots": "npm run build && node test/flow.mjs --shots",
+    "build:preview": "VITE_NO_SW=1 vite build --outDir dist-preview --emptyOutDir",
     "build:text": "VITE_TEXT_ASSETS=1 VITE_NO_SW=1 vite build --outDir dist-text --emptyOutDir && node tools/text-build.mjs dist-text"
   },
   "repository": {

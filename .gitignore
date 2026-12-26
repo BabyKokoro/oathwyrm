@@ -28,3 +28,4 @@ node_modules/
 dist/
 test/shots/
 dist-text
+dist-preview

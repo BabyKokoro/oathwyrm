@@ -40,13 +40,17 @@ Satu commit berisi satu perubahan yang dapat dijelaskan dalam satu kalimat.
 4. Pratinjau
 5. Hal yang perlu diperiksa pengguna
 
-## 5. Cara pengguna meninjau
+## 5. Alur setiap patch [DISETUJUI]
 
-1. Buka pull request dari tautan yang diberikan Claude.
-2. Baca bagian "Hal yang perlu diperiksa".
-3. Lihat pratinjau.
-4. Jika sesuai, tekan **Merge pull request**, lalu **Confirm merge**.
-5. Jika belum sesuai, tulis perubahan yang diinginkan di chat atau komentar.
+1. Claude mengerjakan patch di branch terpisah bernama `patch-x.y.z`, lalu membuat pull request.
+2. Claude memberi dua tautan di chat: **Pratinjau** untuk mencoba di web, dan **Merge** untuk pull request.
+3. Pengguna mencoba pratinjau. Aplikasi yang terpasang di laptop belum berubah.
+4. Pengguna menyampaikan perubahan yang diinginkan.
+5. Pengguna melakukan merge. Perubahan dari langkah 4 dikerjakan di patch berikutnya.
+6. Jika pratinjau rusak atau tidak bisa dimainkan, jangan merge. Claude memperbaikinya di branch yang sama.
+7. Setelah merge, aplikasi terpasang memperbarui dirinya: buka, tunggu satu menit, tutup, buka lagi.
+
+Pratinjau branch dibuat Cloudflare dari `wrangler.jsonc` setelah repo dihubungkan sekali oleh pengguna. Sebelum itu, pratinjau memakai game di kartu chat.
 
 ## 6. File besar
 
