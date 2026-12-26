@@ -29,21 +29,22 @@ Jika karakter sudah ada, langkah 2 sampai 5 diganti layar pilih karakter, lalu p
 | W A S D | Bergerak |
 | Mouse | Kamera dan arah serangan |
 | Roda mouse | Mendekatkan atau menjauhkan kamera, dengan batas |
-| Tab | Combat mode on atau off |
-| Klik kiri | Serangan biasa, dapat dirangkai |
+| Tab | Combat mode on atau off. Hanya tombol ini yang mengubahnya |
+| Klik kiri | Serangan biasa, dapat dirangkai sambil berjalan pelan atau melompat |
 | Klik kanan | Serangan khusus senjata |
 | Space | Lompat |
 | Shift, atau arah dua kali | Dodge ke depan, belakang, kiri, atau kanan. Untuk Warrior berupa berguling |
-| Ctrl | Memunculkan atau menyembunyikan kursor |
+| Ctrl | Memunculkan atau menyembunyikan kursor. Saat kursor tampil, menahan tombol mouse memutar kamera dan tidak menyerang |
 | X | Berjalan atau berlari |
 | 1 sampai 9, lalu 0 | 10 slot pada baris yang aktif, untuk skill, ultimate, dan item |
 | ~ | Berpindah antara dua baris slot |
-| F | Bicara, membaca, atau masuk portal |
+| E | Bicara, membaca, atau masuk portal |
+| F | Mengambil item di tanah. Karakter menunduk mengambilnya |
 | Enter | Mengobrol dengan orang di sekitar |
 | I, P, K | Inventory, karakter, skill tree |
 | Esc | Menu. Game tetap berjalan |
 
-Semua tombol dapat diganti lewat pengaturan.
+Semua tombol dapat diganti lewat pengaturan. Selama ada jendela terbuka, hanya WASD, Esc, dan tombol jendela itu sendiri yang bekerja.
 
 ## 3. Class Warrior
 
@@ -74,6 +75,18 @@ Mulai level 15, Oathblade memakai longsword, sedangkan Warbreaker memakai great 
 | 90 | Awakening | Skill khusus, tidak ada class lanjutan |
 
 ### Skill **[USULAN]**
+
+Tujuh skill Warrior sudah berfungsi sejak v0.0.6. Lima skill berikut diusulkan supaya class pertama punya 12 skill dan setiap level ganjil membuka sesuatu:
+
+| Level | Skill usulan | Jenis | Efek singkat |
+|---|---|---|---|
+| 2 | Kick | Aktif | Tendangan cepat tanpa MP, mematahkan serangan musuh |
+| 4 | Weapon Mastery | Pasif | Menaikkan damage senjata yang dipakai |
+| 7 | Leaping Strike | Aktif | Melompat ke arah musuh dan menghantam saat mendarat |
+| 9 | Second Wind | Aktif | Memulihkan sebagian HP saat terdesak |
+| 13 | Provoke | Aktif | Menarik perhatian musuh dan menaikkan pertahanan |
+
+Daftar skill sekarang:
 
 | Level | Skill | Class | Efek singkat |
 |---|---|---|---|

@@ -62,16 +62,19 @@ const LEATHER = new THREE.Color('#5a3a20'), STITCH = new THREE.Color('#8d6a42');
 const sheaths = {
   // A plain leather scabbard for the sword, two loops for shafts
   longsword: () => [
-    paint(at(new THREE.BoxGeometry(0.068, 0.7, 0.03), 0, 0.5, 0), LEATHER, 0.08), paint(at(new THREE.BoxGeometry(0.076, 0.05, 0.037), 0, 0.17, 0), STITCH, 0.1),
-    paint(at(new THREE.BoxGeometry(0.076, 0.03, 0.037), 0, 0.45, 0), STITCH, 0.1), paint(at(new THREE.ConeGeometry(0.04, 0.07, 4).rotateY(Math.PI / 4).rotateX(Math.PI).scale(1, 1, 0.5), 0, 0.88, 0), STITCH, 0.1),
+    paint(at(new THREE.BoxGeometry(0.068, 0.85, 0.03), 0, 0.575, 0), LEATHER, 0.08), paint(at(new THREE.BoxGeometry(0.076, 0.05, 0.037), 0, 0.17, 0), STITCH, 0.1),
+    paint(at(new THREE.BoxGeometry(0.076, 0.03, 0.037), 0, 0.45, 0), STITCH, 0.1), paint(at(new THREE.BoxGeometry(0.076, 0.03, 0.037), 0, 0.75, 0), STITCH, 0.1),
+    paint(at(new THREE.BoxGeometry(0.074, 0.06, 0.036), 0, 0.98, 0), STITCH, 0.1), paint(at(new THREE.ConeGeometry(0.052, 0.06, 4).rotateY(Math.PI / 4).scale(1, 1, 0.48), 0, 1.04, 0), STITCH, 0.1),
   ],
   axe: () => [0.1, 0.42].map((y) => paint(new THREE.TorusGeometry(0.03, 0.009, 6, 12).rotateX(Math.PI / 2).translate(0, y, 0), LEATHER, 0.1)),
 };
 sheaths.hammer = sheaths.axe;
-export function buildSheath(kind) { cache['sheath_' + kind] ??= mergeGeometries(sheaths[kind]()); const m = new THREE.Mesh(cache['sheath_' + kind], material); m.name = 'sheath'; return m; }
+export function buildSheath(kind) { cache['sheath_' + kind] ??= mergeGeometries(sheaths[kind]()); const m = new THREE.Mesh(cache['sheath_' + kind], material); m.name = 'sheath'; m.layers.enable(2); return m; }
 const cache = {};
 const material = new THREE.MeshLambertMaterial({ vertexColors: true });
 
+/** Attacks in order. The last one always ends with a turn. */
+export const COMBO = { longsword: ['sword1', 'sword2', 'thrust', 'sword3', 'sword4'], axe: ['axe1', 'axe2', 'axe_chop', 'axe3'], hammer: ['hammer1', 'hammer2', 'hammer3'] };
 export const WEAPONS = {
   longsword: { name: 'Wooden longsword', reach: 2.3, damage: 10, tip: 0.98, second: -0.105, pace: 1.22, paralyze: 2, stagger: 4 },
   axe: { name: 'Wooden great axe', reach: 2.5, damage: 13, tip: 0.85, second: -0.25, pace: 1.04, paralyze: 3, stagger: 8 },
@@ -79,8 +82,8 @@ export const WEAPONS = {
 };
 
 export function buildWeapon(kind) {
-  cache[kind] ??= mergeGeometries(recipes[kind]());
+  cache[kind] ??= mergeGeometries(recipes[kind]()).rotateY(-Math.PI / 2); // the edge, or the face of the hammer, points along the knuckles
   const m = new THREE.Mesh(cache[kind], material);
-  m.name = 'weapon';
+  m.name = 'weapon'; m.layers.enable(2);
   return m;
 }

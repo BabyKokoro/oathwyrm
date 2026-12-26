@@ -8,7 +8,7 @@ try {
   await page.evaluate(async () => { oathwyrm.manual = true; await navigator.serviceWorker.ready; while (!navigator.serviceWorker.controller) await new Promise((r) => setTimeout(r, 100)); });
   at = 'identity'; const cdp = await ctx.newCDPSession(page), { appId } = await cdp.send('Page.getAppId'); if (!appId?.endsWith('/oathwyrm/')) throw new Error('app identity is ' + appId); console.log('PASS  The app has its own identity');
   at = 'refill'; await page.evaluate(async () => { for (const k of await caches.keys()) await caches.delete(k); }); await page.reload(); await page.waitForSelector('#nick', { timeout: 60000 });
-  await page.evaluate(async () => { oathwyrm.manual = true; const files = 55; for (let i = 0; i < 200; i++) { const k = await caches.keys(); if (k.length && (await (await caches.open(k[0])).keys()).length >= files) return; await new Promise((f) => setTimeout(f, 100)); } throw new Error('files not stored again'); }); console.log('PASS  Deleted files are stored again');
+  await page.evaluate(async () => { oathwyrm.manual = true; const files = 56; for (let i = 0; i < 200; i++) { const k = await caches.keys(); if (k.length && (await (await caches.open(k[0])).keys()).length >= files) return; await new Promise((f) => setTimeout(f, 100)); } throw new Error('files not stored again'); }); console.log('PASS  Deleted files are stored again');
   at = 'patch'; const sw = new URL('../dist/sw.js', import.meta.url), old = readFileSync(sw, 'utf8');
   try {
     writeFileSync(sw, old.replace(/oathwyrm-\w+/, 'oathwyrm-patch')); await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); await r.update(); while (!r.waiting) await new Promise((f) => setTimeout(f, 100)); });

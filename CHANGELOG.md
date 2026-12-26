@@ -2,6 +2,34 @@
 
 Patch terbaru berada di atas. Rencana patch berikutnya ada di [ROADMAP](docs/ROADMAP.md).
 
+## v0.0.6 (26 Desember 2026)
+
+**Baru**
+- Combo berbeda untuk setiap senjata: longsword 5 pukulan, great axe 4, great hammer 3. Semuanya ditutup serangan memutar
+- Serangan biasa bisa sambil berjalan pelan dan sambil melompat
+- 5 skill Warrior: Shoulder Charge, War Cry, Iron Body, Rising Slash, dan Whirlwind
+- F untuk mengambil item di tanah, dengan animasi menunduk
+- Bayangan karakter mengikuti bentuk tubuh dan senjata. Bisa dimatikan di Settings
+- Warna celana saat membuat karakter
+- Petualang makin mahir bertarung seiring waktu
+- Pertanyaan konfirmasi sebelum keluar game
+
+**Diubah**
+- Tombol bicara pindah dari F ke E
+- Combat mode hanya berubah lewat Tab
+- Balasan setelah bertahan sekarang tebasan dari kiri atas ke kanan bawah
+- Cara mencabut dan menyarungkan senjata: tangan meraih gagang, menarik lurus dari sarung, lalu mengayunkannya ke depan
+- Selempang kulit dengan jahitan dan gesper, kelim baju, jahitan celana, dan saku
+- Bentuk badan Warrior wanita
+- Pilihan Skip tutorial dihapus
+
+**Diperbaiki**
+- Great axe memukul dengan sisi yang salah, dan great hammer tidak memukul dengan muka palunya
+- Ctrl kadang tidak berfungsi, karena satu klik saat kursor tampil diam-diam mengunci kursor lagi
+- Tombol lain ikut bekerja saat ada jendela terbuka
+- Pratinjau skill tetap menampilkan skill sebelumnya
+- Tab Costume harus digeser ke samping
+
 ## v0.0.5 (26 Desember 2026)
 
 **Diperbaiki**

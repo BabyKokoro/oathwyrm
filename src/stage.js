@@ -3,6 +3,7 @@ import { Player } from './player.js';
 import { Trail, Crescents, Particles, makeShadow } from './fx.js';
 import { Dummy } from './dummy.js';
 import { Character } from './character.js';
+import { SKILLS } from './data.js';
 
 /** Renders a scene in a corner of the game's canvas and copies it to a small one, before the game itself is drawn over it. */
 function paint(renderer, scene, camera, box) {
@@ -26,16 +27,16 @@ export class Stage {
     this.dummies = [new Dummy(this.zone, 0, 1.75, { x: 0, z: 0 })]; this.scene.add(this.dummies[0].root); const sh = makeShadow(); sh.position.set(0, 0.02, 1.75); this.scene.add(sh);
     this.player = new Player(this, game.save.player.appearance); this.scene.add(this.player.group); this.reset();
   }
-  reset() { const p = this.player; p.place(0, 0, 0); p.armed = true; p.body.draw(true); p.cam.yaw = Math.PI; p.cool = {}; p.refresh(true); this.next = 0.7; }
+  reset() { const p = this.player; p.place(0, 0, 0); p.armed = true; p.body.draw(true); p.cam.yaw = Math.PI; p.cool = {}; p.refresh(true); this.next = 0.45; this.queue = []; this.hitstop = 0; this.trail.stop(); this.trail.points = []; this.crescents.clear(); this.particles.clear(); p.body.gone.forEach((q) => q.a.stop()); p.body.gone = []; p.body.play(p.body.stance('ready'), 0); }
   after(s, f) { this.queue.push({ at: this.time + s, f }); }
   emit() {}
   nearestTarget() { return this.dummies[0].pos; }
-  strike(pos, dir, reach, half, damage, kind) { const d = this.dummies[0]; if (d.pos.distanceTo(pos) > reach) return 0; d.hit(pos, kind === 'cleave' || kind === 'slam' ? 4.4 : 2.4); const at = d.pos.clone(); at.y = 1.2; this.particles.burst(at, 10, { color: '#d9b96c', speed: 2.6, up: 2.4, size: 0.04 }); return 1; }
+  strike(pos, dir, reach, half, damage, kind, struck) { const d = this.dummies[0]; if (d.pos.distanceTo(pos) > reach) return 0; d.hit(pos, kind === 'cleave' || kind === 'slam' ? 4.4 : 2.4); if (struck?.has(d)) return 0; struck?.add(d); const at = d.pos.clone(); at.y = 1.2; this.particles.burst(at, 10, { color: '#d9b96c', speed: 2.6, up: 2.4, size: 0.04 }); return 1; }
   /** Draw into the canvas `box`. */
   render(renderer, box, dt) {
     dt = Math.min(dt, 0.05);
     this.time += dt; const due = this.queue.filter((q) => q.at <= this.time); this.queue = this.queue.filter((q) => q.at > this.time); due.forEach((q) => q.f());
-    if ((this.next -= dt) < 0 && !this.player.move) { this.next = 2.4; const p = this.player; p.pos.set(0, 0, 0); p.cool = {}; p.mp = p.stats.mp; this.save.player.skills[this.skill] ??= 1; p.skill(this.skill); }
+    if ((this.next -= dt) < 0 && !this.player.move && SKILLS[this.skill].type !== 'Passive') { this.next = 2.4; const p = this.player; p.pos.set(0, 0, 0); p.cool = {}; p.mp = p.stats.mp; this.save.player.skills[this.skill] ??= 1; p.skill(this.skill); }
     this.player.update(dt); for (const d of this.dummies) d.update(dt); this.crescents.update(dt); this.particles.update(dt);
     const a = Math.sin(this.time * 0.25) * 0.25 + 0.95; this.camera.position.set(Math.sin(a) * 5.2, 1.9, 0.6 + Math.cos(a) * 5.2 - 0.6); this.camera.lookAt(0, 0.95, 0.75);
     paint(renderer, this.scene, this.camera, box);

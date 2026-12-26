@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Character } from './character.js';
-import { WEAPONS } from './weapons.js';
+import { WEAPONS, COMBO } from './weapons.js';
+import { MOVES, STRIDE, clipOf } from './moves.js';
 import { SKILLS, ITEMS, powerAt } from './data.js';
 import { stats } from './stats.js';
 import { takeItem } from './save.js';
@@ -11,18 +12,6 @@ const UP = new THREE.Vector3(0, 1, 0);
 const damp = THREE.MathUtils.damp;
 const turn = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
 
-// `lunge` is how fast the attacker may close a gap to the target. Times are in seconds of the clip: when the blade starts, lands, and when the next move may begin.
-const MOVES = {
-  slash1: { from: 0.06, hit: 0.27, to: 0.42, next: 0.44, end: 0.73, lunge: 3.2, power: 1 },
-  slash2: { from: 0.2, hit: 0.36, to: 0.52, next: 0.54, end: 0.77, lunge: 3.2, power: 1.1 },
-  slash3: { from: 0.04, hit: 0.27, to: 0.42, next: 0.6, end: 0.9, lunge: 3.2, power: 1.5 },
-  cleave: { from: 0.1, hit: 0.42, to: 0.66, next: 0.78, end: 1.03, lunge: 3.2, skill: true, reach: 3.4, half: 1.35 },
-  ground_slam: { clip: 'slam', from: 0.3, hit: 0.47, to: 0.6, next: 0.8, end: 1.06, lunge: 2.4, skill: true, reach: 3.7, half: 3.2, slam: 1 },
-  // right click, one for each kind of weapon
-  riposte: { from: 0.1, hit: 0.24, to: 0.42, next: 0.48, end: 0.74, lunge: 4.6, power: 1.4, more: 0.6, half: 0.5, special: true },
-  hook: { from: 0.18, hit: 0.38, to: 0.62, next: 0.7, end: 0.98, lunge: 2.4, power: 1.2, more: 0.4, half: 0.95, special: true, pull: true },
-  slam: { from: 0.3, hit: 0.47, to: 0.6, next: 0.78, end: 1.06, lunge: 2.6, power: 1.9, more: 0.1, half: 1.0, special: true, slam: 0.55 },
-};
 const STYLE = {
   longsword: { color: '#3fe3a0', spark: '#b4ffdf', size: 3.2, tilt: 0.3, echo: true, ground: 2.6, cracks: 0, shake: 0.2 },
   axe: { color: '#ff9b3d', spark: '#ffd9a0', size: 3.5, tilt: 0.12, echo: false, ground: 3, cracks: 0.6, shake: 0.32 },
@@ -46,36 +35,38 @@ export class Player {
   refresh(full = false) { const s = (this.stats = stats(this.game.save.player)); this.hp = full ? s.hp : Math.min(this.hp, s.hp); this.mp = full ? s.mp : Math.min(this.mp, s.mp); }
   place(x, z, yaw = 0) {
     this.guard = null; this.pos.set(x, this.game.zone.height(x, z), z); this.yaw = this.lastYaw = yaw; this.vel.set(0, 0, 0); this.move = null; this.dodge = null; this.vy = 0; this.grounded = true;
-    this.cam.yaw = yaw + Math.PI; this.cam.pitch = 0.16; this.cam.look.copy(this.pos).y += 1.45; this.armed = false; this.body.reach = null; this.body.draw(false);
+    this.cam.yaw = yaw + Math.PI; this.cam.pitch = 0.16; this.body.overEnd(0.01); this.picking = null; this.cam.look.copy(this.pos).y += 1.45; this.armed = false; this.body.reach = null; this.body.draw(false);
   }
   get facing() { return new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw)); }
-  get busy() { return this.locked || this.dodge || !this.grounded || !!this.body.reach; }
+  get busy() { return this.locked || this.dodge || this.picking || !this.grounded || !!this.body.reach; }
 
-  /** Right click. Longsword: hold to guard, let go to thrust. Axe: hook and pull. Hammer: a blow that breaks a guard. */
+  /** Right click. Only in combat mode. Longsword: hold to guard, let go to cut back. Axe: hook and pull. Hammer: a blow that breaks a guard. */
   heavy(down) {
     if (!down) { if (this.guard) { this.guard = null; this.begin('riposte'); } return; }
-    if (this.locked || this.dodge || !this.grounded) return; if (!this.armed) { this.toggleWeapon(); return; }
+    if (this.locked || this.dodge || this.picking || !this.grounded || !this.ready) return;
     if (this.body.reach || (this.move && !this.move.free) || (this.cool.special ?? 0) > this.game.time) return;
-    const w = this.body.look.weapon; if (w === 'longsword') { this.move = null; this.guard = { t: 0 }; this.body.play('guard', 0.12); sfx.draw(true); } else this.begin(w === 'axe' ? 'hook' : 'slam');
+    const w = this.body.look.weapon; if (w === 'longsword') { this.drop(); this.guard = { t: 0 }; this.body.play('guard', 0.12); sfx.draw(true); } else this.begin(w === 'axe' ? 'hook' : 'slam');
   }
+  /** The mouse never turns combat mode on, only its key does. */
+  get ready() { if (this.armed) return true; const g = this.game; if (g.time - (this.told ?? -9) > 4) { this.told = g.time; g.ui.toast(`Combat mode is off (${g.controls.name('weapon')})`); } return false; }
   /** Tab: take the weapon in hand or put it away. */
   toggleWeapon() {
     if (this.busy || this.move) return;
     this.guard = null; this.armed = !this.armed; this.body.switchWeapon(this.armed); sfx.draw(this.armed); this.game.ui.mode?.(this.armed); this.game.emit('weapon', this.armed);
   }
   attack() {
-    if (this.locked || this.dodge || !this.grounded) return;
-    if (!this.armed) { this.toggleWeapon(); return; } // the first click only draws the weapon
+    if (this.locked || this.dodge || this.picking || !this.ready) return;
     if (this.guard) { this.heavy(false); return; }
+    if (!this.grounded && !this.move) { if (!this.air.cut) { this.air.cut = true; this.vy = Math.max(this.vy, this.vy * 0.4 + 1.1); this.begin(this.body.look.weapon === 'longsword' ? 'air_sword' : 'air_heavy'); } return; }
     if (this.body.reach) { this.queue = 'attack'; return; }
     if (this.move) { this.queue = 'attack'; return; }
-    this.begin(this.chain && this.game.time - this.chain.at < 0.55 ? this.chain.next : 'slash1');
+    this.begin(this.chain && this.game.time - this.chain.at < 0.55 ? this.chain.next : COMBO[this.body.look.weapon][0]);
   }
   /** Runs whatever sits on a slot: a skill or an item. */
   use(id) { return id?.startsWith('item.') ? this.consume(id) : this.skill(id); }
   skill(id) {
     const k = SKILLS[id], say = (t) => { this.game.ui.toast(t); return false; };
-    if (!k?.ready || this.locked) return false; const level = this.game.save.player.skills[id] ?? 0;
+    if (!k?.ready || this.locked || this.picking) return false; if (k.type === 'Passive') return say('Always active'); const level = this.game.save.player.skills[id] ?? 0;
     if (!level) return say(`Learn ${k.name} first`);
     if (this.game.zone.name === 'town') return say('Skills are sealed inside the town');
     if (!this.armed) return say(`Combat mode is off (${this.game.controls.name('weapon')})`);
@@ -97,19 +88,21 @@ export class Player {
     sfx.drink(); g.ui.fillBar(); g.emit('item', id); return true;
   }
   begin(name, power = MOVES[name].power) {
-    const m = MOVES[name], clip = m.clip ?? name, pace = m.special ? Math.max(1, WEAPONS[this.body.look.weapon].pace) : WEAPONS[this.body.look.weapon].pace; if (m.special) this.cool.special = this.game.time + 1.1;
-    this.body.play(clip, 0.1, { once: true, speed: pace, restart: true });
-    const free = this.inputYaw() ?? this.cam.yaw + Math.PI, aim = this.game.nearestTarget(this.pos, 3.8, free);
-    this.aimYaw = aim ? Math.atan2(aim.x - this.pos.x, aim.z - this.pos.z) : free;
-    this.move = { name, m, power, t: 0, pace, hit: false, trail: false, free: false, aim, root: this.body.info[clip].root, at: 0 }; this.queue = null;
+    const m = MOVES[name], b = this.body, clip = clipOf(name, b.look.weapon); if (m.special) this.cool.special = this.game.time + 1.1;
+    const free = this.cam.yaw + Math.PI, aim = this.game.nearestTarget(this.pos, 3.8, free);
+    this.move = { name, m, clip, power, t: 0, hit: 0, struck: new Set(), trail: false, free: false, aim, root: b.info[clip].root ?? [[0, 0]], at: 0, base: null }; this.queue = null;
+    this.aimYaw = aim ? Math.atan2(aim.x - this.pos.x, aim.z - this.pos.z) : m.air || m.light ? free : this.inputYaw() ?? free;
+    if (m.light) b.over(clip, { fade: 0.08 }); else { b.overEnd(0.1); b.play(clip, 0.1, { once: true, restart: true }); }
   }
+  /** Stop attacking, for whatever reason. */
+  drop() { this.move = null; this.body.overEnd(0.14); this.game.trail.stop(); }
   /**
    * Shift or a double tap: roll the way the keys point and stand up again.
    * Forward and to the sides the body dives into the roll, but it always ends facing where the camera looks. Backward it rolls over the back.
    */
   roll() {
     if (this.busy || (this.cool.roll ?? 0) > this.game.time || (this.move && this.move.t < this.move.m.from)) return;
-    this.cool.roll = this.game.time + ROLL.wait; this.move = this.guard = null; this.queue = null; this.game.trail.stop();
+    this.cool.roll = this.game.time + ROLL.wait; this.guard = null; this.queue = null; this.drop();
     const want = this.inputYaw(), front = want === null ? this.yaw : this.cam.yaw + Math.PI, off = want === null ? 0 : Math.atan2(Math.sin(want - front), Math.cos(want - front)), back = Math.abs(off) > 2;
     const name = back ? 'rollback' : 'roll', root = this.body.info[name].root, side = Math.abs(off) > 1.2 && !back;
     this.yaw = back ? want + Math.PI : side ? this.yaw : want ?? this.yaw;
@@ -118,11 +111,18 @@ export class Player {
     this.game.after(0.3, () => this.dust(12)); this.game.emit('dodge', this.dodge.kind);
   }
   jump() {
-    if (this.busy || this.move || this.guard) return;
+    if (this.busy || (this.move && !this.move.m.light) || this.guard) return;
     const moving = Math.hypot(this.vel.x, this.vel.z) > 2, name = moving ? 'jump' : 'hop', m = this.body.info[name].meta, air = (2 * JUMP) / GRAVITY;
     this.vy = JUMP; this.grounded = false; this.air = { name, moving };
     this.body.play(name, 0.08, { once: true, speed: (m.down - m.up) / air, restart: true }).time = Math.max(0, m.up - 0.03);
     sfx.jump(); this.game.emit('jump');
+  }
+  /** Bend down and take something from the ground. */
+  pick(drop) { if (this.busy || this.move || this.guard) return false; this.picking = { t: 0, drop }; this.vel.set(0, 0, 0); this.body.play('pickup', 0.16, { once: true, restart: true, speed: 1.15 }); return true; }
+  stepPick(dt) {
+    const p = this.picking, d = p.drop, a = Math.atan2(d.pos.x - this.pos.x, d.pos.z - this.pos.z), far = Math.hypot(d.pos.x - this.pos.x, d.pos.z - this.pos.z); p.t += dt * 1.15; this.yaw = turn(this.yaw, a + 0.12, 1 - Math.exp(-12 * dt));
+    if (p.t < 0.4 && far > 0.62) { const k = Math.min(far - 0.62, dt * 2.4); this.pos.x += Math.sin(a) * k; this.pos.z += Math.cos(a) * k; }
+    if (p.t > 0.54 && !p.got) { p.got = true; this.game.take(d); } if (p.t > 1.2) this.picking = null;
   }
   dust(n) { const p = this.pos.clone(); p.y += 0.05; this.game.particles.burst(p, n, { color: '#b9ab8c', speed: 1.4, up: 0.5, size: 0.2, life: 0.6, gravity: 0.3, grow: 1.7, alpha: 0.34 }); }
   /** Direction from the keys, relative to the camera, or null. */
@@ -146,6 +146,7 @@ export class Player {
       const d = this.dodge, late = d.front !== null && d.t > d.end * 0.66; d.t += dt * ROLL.rate; this.yaw = turn(this.yaw, late ? d.front : d.way, 1 - Math.exp(-(late ? 13 : 26) * dt)); this.travel(d, dt, ROLL.rate, d.kind === 'back' ? ROLL.back : ROLL.reach, d.way); this.vel.set(0, 0, 0);
       if (d.t > d.end || (d.t > d.end * 0.8 && want !== null)) { this.dodge = null; if (want !== null) this.vel.set(Math.sin(want), 0, Math.cos(want)).multiplyScalar(2.6); }
     } else if (this.move) this.stepMove(dt, target);
+    else if (this.picking) this.stepPick(dt);
     else if (this.guard) { this.guard.t += dt; this.yaw = turn(this.yaw, this.cam.yaw + Math.PI, 1 - Math.exp(-14 * dt)); }
     else if (want !== null) {
       target.set(Math.sin(want), 0, Math.cos(want)).multiplyScalar(this.walking ? 1.6 : 4.6);
@@ -161,7 +162,8 @@ export class Player {
     }
     this.land = Math.max(0, (this.land ?? 0) - dt);
     const real = Math.hypot(this.pos.x - prev.x, this.pos.z - prev.z) / Math.max(dt, 1e-4);
-    if (!this.move && !this.dodge && !this.guard && this.grounded && (this.land <= 0 || want !== null)) this.body.locomotion(Math.min(real, 5.4), this.armed && this.body.drawn);
+    if (this.move?.base === 'walk') { const a = Math.atan2(Math.sin(want - this.yaw), Math.cos(want - this.yaw)), back = Math.abs(a) > 1.9; this.legs = THREE.MathUtils.clamp(back ? a - Math.sign(a) * Math.PI : a, -1.15, 1.15); this.body.locomotion(Math.max(0.3, Math.min(real, 5.4)) * (back ? -1 : 1), true); } else this.legs = 0;
+    if (!this.move && !this.dodge && !this.guard && !this.picking && this.grounded && (this.land <= 0 || want !== null)) this.body.locomotion(Math.min(real, 5.4), this.armed && this.body.drawn);
     if (this.grounded && !this.dodge) { this.stepT += real * dt; if (this.stepT > (real > 3 ? 1.5 : 0.8)) { this.stepT = 0; sfx.step(); } }
     this.moved = (this.moved ?? 0) + real * dt;
     if (!this.body.reach && !this.move && this.queue && !this.busy) { const q = this.queue; this.queue = null; if (q === 'attack') this.attack(); else this.use(q); }
@@ -170,30 +172,49 @@ export class Player {
     this.body.root.position.copy(this.pos); this.body.root.rotation.y = this.yaw;
     const h = floor + 0.03; this.shadow.position.set(this.pos.x, h, this.pos.z); this.shadow.material.opacity = Math.max(0.25, 1 - (this.pos.y - floor) * 0.7);
     this.body.update(dt);
-    this.body.settle(dt, { lean: calmBody ? 0 : THREE.MathUtils.clamp(-spin * real * 0.012, -0.2, 0.2), pitch: calmBody ? 0 : THREE.MathUtils.clamp((ahead / Math.max(dt, 1e-3)) * 0.007, -0.12, 0.14), ground: (x, z) => g.zone.height(x, z), air: !this.grounded || !!this.dodge });
+    this.body.settle(dt, { lean: calmBody ? 0 : THREE.MathUtils.clamp(-spin * real * 0.012, -0.2, 0.2), pitch: calmBody ? 0 : THREE.MathUtils.clamp((ahead / Math.max(dt, 1e-3)) * 0.007, -0.12, 0.14), ground: (x, z) => g.zone.height(x, z), air: !this.grounded || !!this.dodge, legs: this.legs });
     this.weaponTrail(dt);
   }
   stepMove(dt, target) {
-    const s = this.move, m = s.m, g = this.game, w = WEAPONS[this.body.look.weapon], held = g.hitstop > 0;
-    if (g.hitstop > 0) { g.hitstop -= dt; this.body.current.timeScale = 0.04; } else { s.t += dt * s.pace; this.body.current.timeScale = s.pace; }
-    if (!s.trail && s.t >= m.from) { s.trail = true; g.trail.life = m.skill ? 0.3 : 0.17; g.trail.start(m.skill || m.special ? STYLE[this.body.look.weapon].color : '#fff0c4', m.skill ? 1.7 : m.special ? 1.3 : s.name === 'slash3' ? 1.15 : 0.8); if (m.skill) sfx.cleave(); else sfx.swing(this.body.look.weapon === 'longsword' ? 0 : 1); }
+    const s = this.move, m = s.m, g = this.game, b = this.body, kind = b.look.weapon, w = WEAPONS[kind], held = g.hitstop > 0, rate = held ? 0.04 : 1;
+    if (held) g.hitstop -= dt; else s.t += dt;
+    const go = this.inputYaw(), walks = m.light && go !== null; if (b.top) b.top.a.timeScale = rate;
+    if (m.light) {
+      // The legs do what the keys say. Standing still, they join the attack.
+      const base = !this.grounded ? 'air' : walks ? 'walk' : m.air ? 'stand' : 'full';
+      if (base === 'full' && s.base !== 'full') { b.play(s.clip, s.base ? 0.16 : 0.08, { once: true, restart: true }).time = s.t; s.at = Math.min(s.root.length - 1, s.t * 30); }
+      s.base = base; if (base === 'full') b.current.timeScale = rate; if (base === 'stand') b.locomotion(0, true);
+      if (walks) target.set(Math.sin(go), 0, Math.cos(go)).multiplyScalar(STRIDE[kind] * (s.t > m.from && s.t < m.to ? 0.72 : 1));
+      if (!s.aim) this.aimYaw = this.cam.yaw + Math.PI;
+    } else b.current.timeScale = rate;
+    if (!s.trail && s.t >= m.from) { s.trail = true; g.trail.life = m.skill ? 0.3 : 0.17; g.trail.start(m.skill || m.special ? STYLE[kind].color : '#fff0c4', m.skill ? 1.7 : m.special ? 1.3 : m.last ? 1.25 : 0.8); if (m.skill) sfx.cleave(); else sfx.swing(kind === 'longsword' ? 0 : 1); }
     this.yaw = turn(this.yaw, this.aimYaw, 1 - Math.exp(-18 * dt));
-    if (!held && s.root) this.travel(s, dt, s.pace, 1);
-    if (s.aim && s.t < m.hit && Math.hypot(s.aim.x - this.pos.x, s.aim.z - this.pos.z) > 1.55) target.copy(this.facing).multiplyScalar(m.lunge);
-    if (!s.hit && s.t >= m.hit) {
-      s.hit = true;
-      const style = STYLE[this.body.look.weapon]; if (m.slam) this.slam(style, m.slam); else if (m.skill) this.cleave(style); else if (m.special) this.sweep(style, m);
-      const n = g.strike(this.pos, this.facing, m.reach ?? w.reach + (m.more ?? 0), m.half ?? 0.95, this.damage(s.power), s.name === 'cleave' ? 'cleave' : m.skill ? 'slam' : m.pull ? 'pull' : 'attack');
-      if (n) { g.hitstop = m.skill ? 0.085 : 0.05; this.cam.shake = Math.max(this.cam.shake, m.skill ? 0.3 : 0.12); }
+    if (!held && !walks && this.grounded && !m.air) this.travel(s, dt, 1, 1);
+    if (!walks && this.grounded && s.aim && m.lunge && s.t < m.hits[0] && Math.hypot(s.aim.x - this.pos.x, s.aim.z - this.pos.z) > 1.55) target.copy(this.facing).multiplyScalar(m.lunge);
+    if (m.drift && go !== null) target.set(Math.sin(go), 0, Math.cos(go)).multiplyScalar(m.drift);
+    if (s.hit < m.hits.length && s.t >= m.hits[s.hit]) {
+      const final = ++s.hit === m.hits.length, style = STYLE[kind];
+      if (m.slam && final) this.slam(style, m.slam); if (m.look) this[m.look](style, s.hit); else if (m.special && !m.slam) this.sweep(style, m); else if (m.last) this.round(style);
+      const n = m.reach === 0 ? 0 : g.strike(this.pos, this.facing, m.reach ?? w.reach + (m.more ?? 0), m.half ?? 0.95, this.damage(s.power), s.name === 'cleave' ? 'cleave' : m.skill || (m.last && final) ? 'slam' : m.pull ? 'pull' : 'attack', m.once ? s.struck : null);
+      if (n) { g.hitstop = m.skill || m.last ? 0.08 : 0.05; this.cam.shake = Math.max(this.cam.shake, m.skill || m.last ? 0.28 : 0.12); }
     }
     if (s.trail && s.t > m.to) g.trail.stop();
     s.free = s.t >= m.next;
     if (s.free) {
-      if (!m.skill) this.chain = { next: s.name === 'slash1' ? 'slash2' : s.name === 'slash2' ? 'slash3' : 'slash1', at: g.time };
-      if (this.queue) { const q = this.queue; this.queue = null; if (q === 'attack') this.begin(m.skill ? 'slash1' : this.chain.next); else { this.move = null; this.use(q); } return; }
-      if (this.inputYaw() !== null || s.t >= m.end) { this.move = null; g.trail.stop(); }
+      const list = COMBO[kind]; if (list.includes(s.name)) this.chain = { next: list[(list.indexOf(s.name) + 1) % list.length], at: g.time };
+      if (this.queue) { const q = this.queue; this.queue = null; if (q === 'attack' && this.grounded) this.begin(list.includes(s.name) ? this.chain.next : list[0]); else { this.drop(); this.use(q); } return; }
+      if (go !== null || s.t >= m.end || !this.grounded) this.drop();
     }
   }
+  /** Every combo ends with a turn: a ring of light at hip height. */
+  round(style) { const g = this.game, p = this.pos.clone(); p.y += 0.95; for (const a of [0, 2.1, 4.2]) g.crescents.spawn(p, this.yaw + a, style.color, 1.75, 0.05); }
+  charge(style) { const g = this.game, p = this.pos.clone().addScaledVector(this.facing, 0.6); p.y += 0.9; g.particles.burst(p, 14, { color: style.spark, speed: 3, up: 0.8, size: 0.05, life: 0.4, gravity: 0 }); this.dust(14); }
+  cry(style) {
+    const g = this.game, p = this.pos.clone(), n = g.save.player.skills['skill.war_cry'] ?? 1, k = 0.2 + 0.03 * (n - 1); this.buff = { until: g.time + 15, k }; p.y += 0.03; g.crescents.shock(p, '#ffc648', 4.6, 0); g.after(0.14, () => g.crescents.shock(p, '#fff0b8', 6.2, 0));
+    g.particles.burst(p, 40, { color: '#ffcf6a', speed: 2.2, up: 3.6, size: 0.06, life: 1.2, gravity: 0.6 }); g.ui.toast(`Attack +${Math.round(k * 100)}% for 15 seconds`, 'good'); this.cam.shake = 0.3; sfx.level?.();
+  }
+  rise(style) { const g = this.game, p = this.pos.clone().addScaledVector(this.facing, 0.5); p.y += 1.05; g.crescents.spawn(p, this.yaw, style.color, 2.9, 1.35); g.particles.burst(p, 26, { color: style.spark, speed: 2.4, up: 5, size: 0.05, life: 0.6, gravity: 5 }); }
+  whirl(style, i) { const g = this.game, p = this.pos.clone(); p.y += 0.85 + 0.12 * (i % 2); for (const a of [0, 2.1, 4.2]) g.crescents.spawn(p, this.yaw + a + i, style.color, 2.7, 0.08 * (i % 2 ? 1 : -1)); this.dust(8); if (i > 1) sfx.swing(1); }
   /** The longsword cuts twice through the air; axe and hammer also shake the ground. */
   cleave(style) {
     const g = this.game, p = this.pos.clone(), front = this.pos.clone().addScaledVector(this.facing, 1.1); p.y += 0.92;
@@ -214,7 +235,7 @@ export class Player {
   }
   /** A small flash in the air for the thrust and the hook. */
   sweep(style, m) { const g = this.game, p = this.pos.clone().addScaledVector(this.facing, m.pull ? 0.7 : 1.3); p.y += 1.05; if (m.pull) g.crescents.spawn(p, this.yaw, style.color, 1.9, 0.1); g.particles.burst(p, 12, { color: style.spark, speed: 3.4, up: 0.6, size: 0.04, life: 0.35, gravity: 0 }); }
-  damage(power) { const crit = Math.random() * 100 < this.stats.critical; this.crit = crit; return Math.round(this.stats.attack * power * (crit ? this.stats.critDamage / 100 : 1) * (0.92 + Math.random() * 0.16)); }
+  damage(power) { const crit = Math.random() * 100 < this.stats.critical; this.crit = crit; const cry = this.buff?.until > this.game.time ? 1 + this.buff.k : 1; return Math.round(this.stats.attack * cry * power * (crit ? this.stats.critDamage / 100 : 1) * (0.92 + Math.random() * 0.16)); }
   weaponTrail(dt) {
     const w = this.body.weapon; if (!w) return;
     w.updateWorldMatrix(true, false);

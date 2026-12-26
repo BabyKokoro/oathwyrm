@@ -11,6 +11,8 @@ const lods = {};
 
 export const HAIR = { chestnut: '#6b3d22', black: '#2a2224', silver: '#a7a9b2', crimson: '#6d2217', blond: '#b98d4c', ash: '#8e867c', violet: '#5f4f7d', sky: '#6f83ba' };
 export const SKIN = { light: '#dfae90', tan: '#cf9871', brown: '#94603f', deep: '#5a3827' };
+export const TROUSERS = { sand: '#ae9b84', cream: '#cfc3a6', brown: '#74543a', charcoal: '#4b4c51', olive: '#696e48', navy: '#3d4d70', wine: '#733944' };
+const SAND = [0.42, 0.33, 0.23];
 export const CLOTH = { linen: '#d9d0ba', moss: '#4d7a5c', navy: '#40588c', wine: '#8a3446', ochre: '#b98a3a', slate: '#5c666c' };
 
 /** The same vertices with a shorter triangle list, made by tools/make-lods.mjs. */
@@ -42,13 +44,13 @@ export async function loadCharacters(onStep = () => {}) {
   await Promise.all([
     body('m'), body('f'),
     image('skin_m', 'skin_m.jpg'), image('skin_f', 'skin_f.jpg'),
-    image('face_m', 'face_m.jpg'), image('face_f', 'face_f.jpg'), image('eye', 'eye.png'), image('hair', 'hair.png'), image('weave', 'weave.png'),
+    image('face_m', 'face_m.jpg'), image('face_f', 'face_f.jpg'), image('eye', 'eye.png'), image('hair', 'hair.png'), image('weave', 'weave.png'), image('strap', 'strap.png'),
   ]);
   tex.weave.wrapS = tex.weave.wrapT = THREE.RepeatWrapping;
   tex.weave.repeat.set(14, 14);
-  tex.hair.wrapS = THREE.RepeatWrapping;
+  tex.hair.wrapS = tex.strap.wrapS = THREE.RepeatWrapping;
 }
-export const CHARACTER_STEPS = 9;
+export const CHARACTER_STEPS = 10;
 
 /** Height of the eyes in the resting model; source_art/game/face.py paints the face around it. */
 const EYES = { m: 1.69398, f: 1.58018 };
@@ -123,7 +125,7 @@ export class Character {
     this.root.add(this.model);
     this.parts = {}; this.bones = {}; this.lean = 0; this.pitch = 0; this.hold = 0; this.lift = { l: 0, r: 0, y: 0 };
     this.model.traverse((o) => {
-      if (o.isMesh) { this.parts[o.name] = o; o.frustumCulled = false; }
+      if (o.isMesh) { this.parts[o.name] = o; o.frustumCulled = false; if (o.name !== 'eyes') o.layers.enable(2); } // layer 2 casts the sun shadow
       if (o.name === 'grip') this.grip = o;
       if (o.isBone || o.name === 'grip_l') this.bones[o.name] = o;
       if (o.name === 'spine_03') this.back = o;
@@ -134,18 +136,19 @@ export class Character {
       skin: skinMaterial(L({ map: tex['skin_' + this.look.body] }), this.look.body),
       tank: L({ map: tex.weave, side: THREE.DoubleSide }),
       gear: L({ map: tex.weave, side: THREE.DoubleSide }),
-      gear2: L({ map: tex.weave, side: THREE.DoubleSide }),
+      shorts: L({ map: tex.weave, side: THREE.DoubleSide }),
+      strap: L({ map: tex.strap, color: new THREE.Color(1.95, 1.95, 1.95), side: THREE.DoubleSide }),
       eyes: eyeMaterial(new THREE.MeshLambertMaterial({ map: tex.eye })),
       hair: hairMaterial(L({ map: tex.hair, alphaTest: 0.42, side: THREE.DoubleSide })),
       bandana: L({ map: tex.weave }),
     };
-    for (const [name, mesh] of Object.entries(this.parts)) mesh.material = this.mats[name.startsWith('hair') ? 'hair' : name === 'strap' ? 'gear2' : name];
+    for (const [name, mesh] of Object.entries(this.parts)) mesh.material = this.mats[name.startsWith('hair') ? 'hair' : name];
     this.mixer = new THREE.AnimationMixer(this.model);
     this.actions = {};
     for (const clip of gltf.animations) this.actions[clip.name] = this.mixer.clipAction(clip);
     this.info = Object.fromEntries((gltf.parser.json.animations ?? []).map((a) => [a.name, a.extras ?? {}]));
     this.speeds = Object.fromEntries(Object.entries(this.info).map(([n, e]) => [n, e.speed ?? 0]));
-    this.current = null;
+    this.current = null; this.tops = {}; this.gone = []; this.top = null;
     this.setLook(this.look);
     this.play('stand', 0);
     this.mixer.setTime(Math.random() * 4);
@@ -175,8 +178,8 @@ export class Character {
     this.mats.hair.color = srgb(HAIR[l.hairColor] ?? l.hairColor);
     this.mats.tank.color = srgb(CLOTH[l.cloth] ?? l.cloth);
     this.mats.bandana.color = srgb(CLOTH[l.cloth === 'linen' ? 'wine' : l.cloth] ?? l.cloth);
-    this.mats.gear.color = srgb(l.trousers ?? '#ffffff');
-    this.base = Object.fromEntries(['skin', 'hair', 'tank', 'bandana', 'gear', 'gear2'].map((n) => [n, this.mats[n].color.clone()]));
+    this.mats.shorts.color = TROUSERS[l.trousers] ? srgb(TROUSERS[l.trousers]) : srgb(l.trousers ?? '#ffffff').multiply(new THREE.Color(...SAND));
+    this.base = Object.fromEntries(['skin', 'hair', 'tank', 'bandana', 'shorts', 'gear', 'strap'].map((n) => [n, this.mats[n].color.clone()]));
     this.lit = undefined;
     for (let i = 0; i < HAIRSTYLES.length; i++) this.parts['hair' + i].visible = i === l.hair;
     this.parts.bandana.visible = !!l.bandana;
@@ -196,21 +199,25 @@ export class Character {
 
   stowAt(o) {
     const s = this.weaponKind === 'longsword' ? 0 : 0.17; // long shafts sit lower
+    if (o === this.weapon) { this.stowAt(S); o.position.copy(S.position); o.quaternion.copy(S.quaternion).multiply(FLAT); return; }
     o.position.set(-0.175 + s * 0.62, 0.4 - s * 0.78, this.look.body === 'f' ? -0.09 : -0.1); o.rotation.set(-0.05, 0, -2.47);
   }
 
   /** Move the weapon between the hand and the back, at once. */
-  draw(on) {
+  draw(on, slide = false) {
     if (!this.weapon || this.drawn === on) return;
-    this.drawn = on;
-    if (on) { this.grip.add(this.weapon); this.weapon.position.set(0, 0, 0); this.weapon.rotation.set(0, 0, 0); } else { this.back.add(this.weapon); this.stowAt(this.weapon); }
+    this.drawn = on; const w = this.weapon;
+    if (slide) { w.updateWorldMatrix(true, false); M.copy(w.matrixWorld); }
+    if (on) { this.grip.add(w); w.position.set(0, 0, 0); w.rotation.set(0, 0, 0); } else { this.back.add(w); this.stowAt(w); }
+    this.slide = null;
+    if (slide) { const to = { p: w.position.clone(), q: w.quaternion.clone() }; w.parent.updateWorldMatrix(true, false); M.premultiply(M2.copy(w.parent.matrixWorld).invert()).decompose(w.position, w.quaternion, V); this.slide = { ...to, p0: w.position.clone(), q0: w.quaternion.clone(), t: 0 }; }
   }
 
   /** Reach over the shoulder, then take or stow the weapon. Works while walking. */
-  switchWeapon(on, speed = 1.25) {
+  switchWeapon(on, speed = 1.3) {
     const a = this.actions[(on ? 'draw' : 'stow') + (this.weaponKind === 'longsword' ? '' : '_heavy')];
     a.reset(); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; a.timeScale = speed; a.play();
-    this.reach = { a, on, t: 0, swap: (on ? 0.35 : 0.37) / speed, end: 0.72 / speed };
+    const long = a.getClip().duration; this.reach = { a, on, t: 0, grab: (on ? 0.38 : long - 0.38) / speed, swap: (on ? 0.64 : long - 0.64) / speed, end: long / speed };
   }
 
   play(name, fade = 0.2, { once = false, speed = 1, restart = false } = {}) {
@@ -230,15 +237,40 @@ export class Character {
     return next;
   }
 
+  /** Play only the upper body of a clip, over whatever the legs are doing: attacks while walking or in the air. */
+  over(name, { fade = 0.1, speed = 1, at = 0 } = {}) {
+    const a = this.upper(name); if (!a) return null; if (this.top && this.top.a !== a) this.gone.push({ ...this.top, end: this.top.t, out: 0.1 });
+    this.gone = this.gone.filter((q) => q.a !== a); a.reset(); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; a.timeScale = speed; a.time = at; a.play(); this.top = { a, t: 0, fade, k: 0 }; return a;
+  }
+  /** Let the upper body go back to the legs. */
+  overEnd(out = 0.18) { if (this.top) { this.gone.push({ ...this.top, end: this.top.t, out }); this.top = null; } }
+  layer(dt) {
+    const set = (a, k) => a.setEffectiveWeight(k >= 0.999 ? 60 : k / (1.001 - k));
+    if (this.top) { const u = this.top; u.t += dt; u.k = Math.min(1, u.k + dt / u.fade); set(u.a, u.k); }
+    if (this.gone.length) this.gone = this.gone.filter((u) => { u.k -= dt / u.out; if (u.k <= 0) { u.a.stop(); return false; } set(u.a, u.k); return true; });
+  }
+  /** The same clip without hips and legs. The turn of the hips goes into the spine, so the weapon follows the same path. */
+  upper(name) {
+    const key = this.look.body + name, from = this.actions[name]?.getClip(); if (!from) return null;
+    TOPS[key] ??= (() => {
+      const tracks = [], get = (b) => from.tracks.find((t) => t.name === b + '.quaternion'), hip = get('pelvis'), read = (t) => { const f = t.createInterpolant(new t.ValueBufferType(4)); return (x) => f.evaluate(x); };
+      for (const t of from.tracks) { const bone = t.name.split('.')[0]; if (!t.name.endsWith('quaternion') || /^(pelvis|thigh|calf|foot|ball)/.test(bone)) continue; if (bone !== 'spine_01') { tracks.push(t); continue; }
+        const times = hip.times.length > t.times.length ? hip.times : t.times, a = read(hip), b = read(t), out = new Float32Array(times.length * 4); times.forEach((x, i) => { q1.fromArray(a(x)); q2.fromArray(b(x)); q1.multiply(q2).toArray(out, i * 4); }); tracks.push(new THREE.QuaternionKeyframeTrack(t.name, times, out)); }
+      return new THREE.AnimationClip(name + '_top', from.duration, tracks);
+    })();
+    return (this.tops[name] ??= this.mixer.clipAction(TOPS[key]));
+  }
+
   /** Axe and hammer rest on the shoulder; the longsword is held low in one hand. */
   stance(name) { return this.weaponKind === 'longsword' ? name : name === 'ready' ? 'ready_heavy' : name.replace('_armed', '_heavy'); }
 
   /** Blend stand, walk and run so the feet match the ground speed. Walk and run stay in step with each other. */
   locomotion(speed, armed = false) {
+    const way = speed < 0 ? -1 : 1; speed = Math.abs(speed); // below zero: walk backwards
     if (speed < 0.15) return this.play(armed ? this.stance('ready') : 'stand', 0.24);
     const run = speed > (this.speeds.walk + this.speeds.run) * (this.currentName?.startsWith('run') ? 0.42 : 0.5);
     const name = armed ? this.stance(run ? 'run_armed' : 'walk_armed') : run ? 'run' : 'walk', before = this.current, was = this.currentName;
-    const a = this.play(name, 0.2, { speed: speed / this.speeds[name] });
+    const a = this.play(name, 0.2, { speed: way * speed / this.speeds[name] });
     if (was !== name && /^(walk|run)/.test(was ?? '')) a.time = (before.time / before.getClip().duration) * a.getClip().duration;
     return a;
   }
@@ -248,13 +280,19 @@ export class Character {
     if (r) {
       r.t += dt; const k = Math.min(1, r.t / 0.09, Math.max(0, (r.end + 0.14 - r.t) / 0.16));
       r.a.setEffectiveWeight(k >= 0.999 ? 60 : k / (1.001 - k));
-      if (r.t >= r.swap && this.drawn !== r.on) this.draw(r.on);
+      if (r.t >= r.swap && this.drawn !== r.on) this.draw(r.on, true);
       if (r.t > r.end + 0.14) { r.a.stop(); this.reach = null; }
     }
-    this.mixer.update(dt);
+    this.layer(dt); this.mixer.update(dt); if (r && this.reach) this.slideInSheath(r);
+    const s = this.slide; if (s) { s.t += dt / 0.12; const k = Math.min(1, s.t); this.weapon.position.lerpVectors(s.p0, s.p, k); this.weapon.quaternion.slerpQuaternions(s.q0, s.q, k); if (k === 1) this.slide = null; }
     if (!this.level) this.live(dt);
   }
 
+  /** Between grabbing the hilt and clearing the scabbard the weapon only moves along the scabbard, as far as the hand has come. */
+  slideInSheath(r) {
+    if (this.drawn || this.slide || !(r.on ? r.t > r.grab : r.t < r.grab)) { if (!this.drawn && !this.slide) this.stowAt(this.weapon); return; }
+    this.grip.updateWorldMatrix(true, false); this.back.updateWorldMatrix(false, false); this.stowAt(this.weapon); const p = this.weapon.position, out = V.set(0, -1, 0).applyQuaternion(this.weapon.quaternion), hand = this.back.worldToLocal(C.setFromMatrixPosition(this.grip.matrixWorld)); p.addScaledVector(out, THREE.MathUtils.clamp(hand.sub(p).dot(out), 0, 0.6));
+  }
   /** Mouth moves for about this many seconds. */
   speak(seconds) { this.speaking = seconds; }
   /** The small signs of life in a face: blinking, glances, a hint of a smile, and speech. */
@@ -270,16 +308,21 @@ export class Character {
   }
 
   /** Small corrections after the clip: lean, feet on slopes, second hand on the weapon. Only worth it up close. */
-  settle(dt, { lean = 0, pitch = 0, ground = null, air = false } = {}) {
+  settle(dt, { lean = 0, pitch = 0, ground = null, air = false, legs = 0 } = {}) {
     const B = this.bones, k = 1 - Math.exp(-9 * dt);
     this.lean += (lean - this.lean) * k; this.pitch += (pitch - this.pitch) * k;
     if (Math.abs(this.lean) + Math.abs(this.pitch) > 0.004) { B.spine_01.quaternion.multiply(q1.setFromEuler(e1.set(this.pitch, 0, this.lean))); B.pelvis.quaternion.premultiply(q1.setFromEuler(e1.set(this.pitch * 0.4, 0, this.lean * 0.5))); }
+    this.legs = (this.legs ?? 0) + (legs - (this.legs ?? 0)) * (1 - Math.exp(-12 * dt));
+    if (Math.abs(this.legs) > 0.01) { // hips and legs turn towards the steps, the chest stays on the target
+      const half = q4.setFromAxisAngle(V.set(0, 1, 0), -this.legs / 2), P = q3.copy(B.pelvis.quaternion), S1 = q2.copy(B.spine_01.quaternion);
+      q1.copy(P).invert().multiply(half).multiply(P); B.spine_01.quaternion.premultiply(q1); const PS = P.clone().multiply(S1); q1.copy(PS).invert().multiply(half).multiply(PS); B.spine_02.quaternion.premultiply(q1); B.pelvis.quaternion.premultiply(half.setFromAxisAngle(V.set(0, 1, 0), this.legs));
+    }
     this.root.updateWorldMatrix(true, true);
     if (ground && !air) this.plantFeet(ground, k);
-    const w = this.weapon, name = this.currentName; let want = 0;
+    const w = this.weapon, name = this.top ? this.top.a.getClip().name : this.currentName; let want = 0;
     if (w && this.drawn && !this.reach) {
       w.localToWorld(T.set(0, WEAPONS[this.weaponKind].second, 0)); B.grip_l.getWorldPosition(A);
-      want = /^(ready|roll|talk|walk|run|stand|guard|riposte)/.test(name) ? 0 : /^(hook|slam)/.test(name) ? 1 : A.distanceTo(T) < (this.hold > 0.5 ? 0.42 : 0.3) ? 1 : 0;
+      want = /^(axe|hammer|air_heavy|hook|slam|cleave_axe|rise|whirl)/.test(name) ? 1 : 0;
     }
     this.hold += (want - this.hold) * (1 - Math.exp(-16 * dt));
     if (this.hold > 0.02 && w) this.gripSecond(w);
@@ -303,6 +346,7 @@ export class Character {
   }
 }
 
+const S = new THREE.Object3D(), M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), TOPS = {}, FLAT = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
 const A = new THREE.Vector3(), C = new THREE.Vector3(), T = new THREE.Vector3(), V = new THREE.Vector3(), H = new THREE.Vector3(), K = new THREE.Vector3(), D = new THREE.Vector3(), N = new THREE.Vector3(), E = new THREE.Vector3(), E2 = new THREE.Vector3();
 const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion(), q4 = new THREE.Quaternion(), e1 = new THREE.Euler();
 function swing(bone, from, to) { q4.setFromUnitVectors(from.normalize(), to.normalize()); bone.getWorldQuaternion(q2); q4.multiply(q2); bone.parent.getWorldQuaternion(q2); bone.quaternion.copy(q2.invert().multiply(q4)); bone.updateWorldMatrix(false, true); }

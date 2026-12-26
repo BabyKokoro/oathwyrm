@@ -63,6 +63,20 @@ Maksimal 50 memori. Memori lama yang kurang penting dilupakan lebih dahulu. Memo
 3. Di level 15, rekan menghitung kecocokan setiap class Advanced dari kepribadian, senjata, dan gaya bermain yang sering dipakai.
 4. Rekan menyampaikan pilihannya kepada pemain. Pemain dapat berpendapat, tetapi keputusan akhir tetap milik rekan **[USULAN]**.
 
+### Kemahiran bertarung
+
+Setiap petualang punya kemahiran 0 sampai 1 yang tersimpan. Nilainya naik setiap mengayun senjata, setiap pulang misi, dan selama pemain tidak bermain. Kalah memberi pelajaran lebih banyak daripada menang.
+
+| Kemahiran | Cara bertarung |
+|---|---|
+| 0 | Satu ayunan, sering meleset, jeda panjang |
+| 0,20 | Dua serangan berturut-turut |
+| 0,42 | Combo penuh sampai putaran penutup |
+| 0,62 | Menambahkan serangan klik kanan |
+| 0,80 | Mundur dari jangkauan, lalu menyerang lagi |
+
+Musuh akan memakai tangga yang sama saat ditambahkan **[USULAN]**: musuh di daerah level tinggi bereaksi lebih cepat, mengelak lebih sering, dan bekerja sama. Musuh yang sering dikalahkan dengan cara yang sama belajar menghindarinya, dengan batas supaya tetap adil.
+
 ## 7. Dialog
 
 1. Pemain memilih topik dan nada: friendly, neutral, atau blunt.

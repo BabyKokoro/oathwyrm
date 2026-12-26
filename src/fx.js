@@ -84,6 +84,7 @@ export class Crescents {
     this.geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); this.geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); this.geo.setIndex(idx);
     this.disc = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
   }
+  clear() { for (const m of this.live) { m.removeFromParent(); m.material.dispose(); } this.live = []; }
   add(geo, shader, color, size, speed, grow) {
     const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ ...GLOW, uniforms: { t: { value: 0 }, color: { value: new THREE.Color(color) }, seed: { value: Math.random() * 50 } }, vertexShader: VERT, fragmentShader: `uniform float t, seed; uniform vec3 color; varying vec2 u; ${NOISE} ${shader}` }));
     m.userData = { t: 0, size, speed, grow }; m.scale.setScalar(size * (1 - grow)); m.renderOrder = 5; this.scene.add(m); this.live.push(m); return m;
@@ -127,6 +128,7 @@ export class Particles {
     }));
     this.points.frustumCulled = false; scene.add(this.points);
   }
+  clear() { this.items = []; }
   burst(at, n, { color = '#d8c08a', speed = 2.4, up = 1.6, size = 0.05, life = 0.6, gravity = 7, grow = 0, alpha = 1 } = {}) {
     const c = new THREE.Color(color);
     for (let i = 0; i < n; i++) {
